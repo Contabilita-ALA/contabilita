@@ -5201,11 +5201,12 @@ function pagamentiFisc(Y,va1){
   if(P1){add('f24g','06-30',`F24 SALDO ${Y-1} + 1° ACCONTO ${Y}`,'tasse stato',P1.giugno);add('f24n','11-30',`F24 2° ACCONTO ${Y}`,'tasse stato',P1.novembre)}
   return L;
 }
-function rinumeraFatture(){ // Paolo 26/11: le fatture non ancora incassate non sono emesse: numeri in ordine di data, dopo l'ultima incassata
+function rinumeraFatture(){ // Paolo 26/11 + 30/11: numeri sempre consecutivi 1, 2, 3… senza buchi: prima le incassate (emesse) in ordine di data, poi quelle da incassare in ordine di data d'incasso
   let cambiato=false;const aOra=new Date().getFullYear();
   for(const a of [...new Set(S.fatture.map(f=>annoDi(f.data)))].filter(a=>a>=aOra)){
-    const L=datiFatture(a), base=Math.max(0,...L.filter(x=>x.inc).map(x=>+x.f.n||0));
-    L.filter(x=>!x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||x.f.n-y.f.n).forEach((x,i)=>{if(x.f.n!==base+i+1){x.f.n=base+i+1;cambiato=true}})}
+    const L=datiFatture(a), inc=L.filter(x=>x.inc).sort((x,y)=>x.f.data.localeCompare(y.f.data)||(+x.f.n||0)-(+y.f.n||0)),
+      prev=L.filter(x=>!x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||(+x.f.n||0)-(+y.f.n||0));
+    [...inc,...prev].forEach((x,i)=>{if(x.f.n!==i+1){x.f.n=i+1;cambiato=true}})}
   return cambiato}
 function aggiornaAutoFisc(){ // allinea gli importi dei pagamenti automatici non ancora pagati; crea quelli nuovi (es. rate del conguaglio)
   let cambiato=false;
