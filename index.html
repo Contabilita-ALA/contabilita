@@ -1537,6 +1537,11 @@ table.mov td{overflow:hidden}table.mov td select,table.mov td input{max-width:10
 #selbox .sb-x:hover{background:var(--grigio)}
 .mov tr.div td:first-child{box-shadow:inset 4px 0 0 var(--riga-forte,var(--corallo))}
 .mov .c-nota select{background:var(--g,var(--cella));border-color:rgba(0,0,0,0.15)}
+.mov tr.mov-gr td,.mov tr.mov-gr:hover td{background:var(--panna);border-bottom:1.5px solid var(--grigio-chiaro);border-top:14px solid var(--carta);padding:6px 12px;overflow:visible}
+.mov tr.mov-gr.primo td{border-top-width:0}
+.mov tr.mov-gr .mg-t{font:700 var(--f-piccolo) var(--font-titoli,var(--font));text-transform:uppercase;letter-spacing:.5px;color:var(--inchiostro);display:inline-flex;align-items:center;gap:7px}
+.mov tr.mov-gr .mg-t i{width:12px;height:12px;border-radius:50%;background:var(--b);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.mov tr.mov-gr .mg-n{float:right;font-size:var(--f-piccolo);color:var(--grigio)}.mov tr.mov-gr .mg-n b{color:var(--inchiostro)}.mov tr.mov-gr .mg-n b.pos{color:var(--verde)}
 .det-w{display:flex;align-items:center;gap:6px}.det-w .ed{flex:1;min-width:0}
 .chip-alt{flex:none;border:0;border-radius:999px;padding:2px 9px;font:inherit;font-size:11.5px;font-weight:600;line-height:1.5;white-space:nowrap;cursor:pointer;background:#f6dfb8;color:#6b4a12}
 .chip-alt.ok{background:#d5ebd9;color:#2f5b38}.chip-alt.rim{background:#e4e0f3;color:#4a3f78}
@@ -6148,10 +6153,34 @@ function rigaCoi(r,ON,OCC){
     <td class="c-chk"></td>
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
+/* Paolo 1/12: uno "stacco" tra un gruppo e l'altro secondo l'ordine scelto (giorno, categoria, conto/carta, nota…), come sul telefono */
+const GIORNI_SETT=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+function gruppoStacco(m){
+  const c=(UI.ord||{c:'data'}).c;
+  if(c==='data'){const d=new Date(+m.data.slice(0,4),+m.data.slice(5,7)-1,+m.data.slice(8,10));
+    return {k:m.data,t:(m.data===oggiISO()?'oggi · ':'')+GIORNI_SETT[d.getDay()]+' '+d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}}
+  if(c==='cat'){if(m.giro)return {k:'~giro',t:'Giroconti',col:'var(--grigino)'};
+    if(m.coi)return {k:'coi:'+m.cat,t:(m.cat||'senza categoria').toLowerCase()+' · cointestato',col:'var(--coi)'};
+    return {k:m.cat||'',t:m.cat?nomeCat(m.cat):'Senza categoria',col:coloreCat(m.cat)||'var(--grigino)'}}
+  if(c==='conto'){const k=S.conti.find(x=>x.id===m.conto)||{};return {k:m.conto,t:k.nome||m.conto||'Senza conto',col:k.colore||'var(--grigino)'}}
+  if(c==='ok')return {k:m.ok?1:0,t:m.ok?'Pagati e incassati':'Previsti'};
+  if(c==='nota'){const n=notaDi(m.nota);return {k:m.nota||'',t:m.nota||'Senza nota',col:n?n.colore:''}}
+  if(c==='rip')return {k:m.rip?1:0,t:m.rip?"Si ripetono l'anno dopo":'Una volta sola'};
+  return null; // dettaglio e importo: nessuno stacco
+}
+function conStacchi(righe,fRiga){
+  const G=[];let cur=null;
+  for(const m of righe){const g=gruppoStacco(m);if(!g){G.push({r:[m]});continue}
+    if(!cur||cur.k!==g.k){cur={...g,r:[]};G.push(cur)}cur.r.push(m)}
+  if(G.length<2||!G[0].t)return righe.map(fRiga).join('');
+  return G.map((g,i)=>{const sp=g.r.filter(m=>!m.giro&&m.eur>0).reduce((s,m)=>s+m.eur,0), en=-g.r.filter(m=>!m.giro&&m.eur<0).reduce((s,m)=>s+m.eur,0);
+    const tot=[sp>0.005?`<b>${euro(sp)}</b> uscite`:'',en>0.005?`<b class="pos">${euro(en)}</b> entrate`:''].filter(Boolean).join(' · ');
+    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${g.r.length} ${g.r.length===1?'movimento':'movimenti'}${tot?' · '+tot:''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
+}
 function renderTabella(){
   const OC=opzioniCat(),OK=opzioniConto(),ON=opzioniNota();
   const righe=filtrati().concat(righeCoi()).sort(ordinaMov), OCC=catCoi().map(k=>`<option value="${esc(k)}">${esc(k.toLowerCase())}</option>`).join('');
-  $('#tb').innerHTML=righe.length?righe.map(m=>m.coi?rigaCoi(m,ON,OCC):rigaMov(m,OC,OK,ON)).join(''):'<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--grigio)">Nessun movimento con questi filtri.</td></tr>';
+  $('#tb').innerHTML=righe.length?conStacchi(righe,m=>m.coi?rigaCoi(m,ON,OCC):rigaMov(m,OC,OK,ON)):'<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--grigio)">Nessun movimento con questi filtri.</td></tr>';
   renderTotali();aggiornaSel();
 }
 function renderTotali(){
