@@ -243,6 +243,46 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .tb-t.tb-clic:hover{box-shadow:0 2px 0 var(--inchiostro);transform:translateY(-1px)}
 .tb-t strong em.tb-az{display:block;font:700 var(--f-piccolo) var(--font);font-style:normal;color:var(--grigio);margin-top:2px;opacity:.75}
 .tb-t.tb-clic:hover strong em.tb-az{opacity:1;text-decoration:underline}
+/* Home semplice (Paolo 1/12) */
+.h4w{display:flex;flex-direction:column;height:calc(100vh - 90px);gap:10px}
+.h4w .h3-sal{flex:0 0 auto}
+.h4{flex:1 1 auto;min-height:0;display:grid;gap:12px}
+.h4 .tq-p{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.h4A{grid-template-columns:1.5fr 1fr}.h4A .h4-sx{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;min-height:0}
+.h4-dx{display:flex;flex-direction:column;gap:12px;min-height:0}
+.h4B{grid-template-columns:1.2fr 1fr 1fr}
+.h4C{grid-template-rows:auto minmax(0,1fr)}.h4C .h4-giu{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;min-height:0}
+.h4D{grid-template-rows:auto minmax(0,1fr)}.h4D .h4-giu3{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;min-height:0}
+.h4-anno{flex:0 0 auto}.h4-tt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.h4-t{border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;background:var(--b,var(--grigino))}.h4-t small{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.3px}.h4-t b{font:800 20px var(--font)}.h4-t span{font-size:var(--f-mini);color:var(--inchiostro);opacity:.75}
+.h4-t.k-vol{--b:var(--azzurro)}.h4-t.k-net{--b:var(--salvia-ch)}.h4-t.k-a{--b:var(--grigino)}.h4-t.k-r2{--b:var(--salvia)}.h4-t.k-s{--b:var(--corallo)}
+.h4-band.E{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px}.h4-band.E>.h4-bud{grid-column:1/3}
+.h4-bud.col2 .h4-rr{flex-direction:column!important;gap:6px}.h4-bud.col2 .h4-r{padding:6px 10px}
+.h4-mese{padding:12px 14px!important}.h4-mt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+.h4-m.m-entrate{background:var(--salvia)}.h4-m.m-variabili{background:var(--corallo)}.h4-m.m-calendario{background:var(--cappuccino)}.h4-m.m-conto{background:var(--giallo)}.h4-m{background:var(--grigino);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column}.h4-m small{display:flex;align-items:center;gap:5px;font:700 var(--f-mini) var(--font);text-transform:uppercase}.h4-m small .ico{transform:scale(.8)}.h4-m b{font:800 18px var(--font)}.h4-m span{font-size:var(--f-mini);opacity:.75}
+.h4-bud.mese .h4-rr.col{flex-direction:column;gap:6px;flex:1.3}.h4-bud.mese .h4-r{padding:6px 10px}.h4-bud.mese .h4-mt.sc{flex:1.1;margin:0}.h4-bud.mese .h4-m{background:rgba(255,255,255,.09)}.h4-bud.mese .h4-m span,.h4-bud.mese .h4-m small{color:var(--grigio-chiaro)}.h4-bud.mese .h4-m b{color:#fff}
+.h4-bud.oriz{padding:12px 16px!important}.h4-bud{background:var(--inchiostro)!important;color:#fff;cursor:pointer;gap:12px;padding:16px 18px!important}
+.h4-bt small{display:flex;align-items:center;gap:6px;font:700 var(--f-piccolo) var(--font);text-transform:uppercase;letter-spacing:.4px;color:#fff}
+.h4-bt small .ico{background:rgba(255,255,255,.16)}
+.h4-bt b{display:block;font:800 40px var(--font);color:var(--salvia);margin:4px 0 0}.h4-bud.no .h4-bt b{color:var(--corallo)}
+.h4-bt span{color:var(--grigio-chiaro);font-size:var(--f-piccolo)}
+.h4-rr{display:flex;flex-direction:column;gap:10px}
+.h4-r{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 11px}
+.h4-rt{display:flex;justify-content:space-between;gap:10px;align-items:flex-end}
+.h4-rt span{display:flex;flex-direction:column}.h4-rt small{color:var(--grigio-chiaro);font-size:var(--f-mini)}
+.h4-rv{text-align:right;align-items:flex-end}.h4-rv b{font-size:20px}.h4-rv em{font-style:normal;color:var(--grigio-chiaro);font-weight:700}
+.h4-r.st .h4-rv b{color:var(--salvia)}.h4-r.ri .h4-rv b{color:#e3b48f}
+.h4-bar{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:6px}
+.h4-bar i{display:block;height:100%;border-radius:999px}.h4-r.st .h4-bar i{background:var(--salvia)}.h4-r.ri .h4-bar i{background:#e3b48f}
+.h4-over{margin:0;color:var(--corallo);font-weight:700}
+.h4-bud.oriz{flex-direction:row;align-items:center;gap:24px}.h4-bud.oriz .h4-bt{flex:0 0 auto}.h4-bud.oriz .h4-rr{flex:1;flex-direction:row}.h4-bud.oriz .h4-r{flex:1}
+.h4-mm{display:flex;gap:12px}.h4-mm>span{flex:1;background:var(--carta);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--f-piccolo)}.h4-mm b{font-size:var(--f-testo)}.h4-mm small{color:var(--grigio)}
+.h4-conti{gap:2px;flex:1 1 auto}.h4-conti .h4-c{flex:1 1 0;max-height:40px}.h4D .h4-anno{flex:0 0 auto}.h4D .h4-t{padding:10px 12px}.h4D .h4-conti{flex:1 1 auto}.h4D .h4-conti .h4-c{max-height:48px}.h4-us{display:block;margin-top:4px;color:var(--grigio-chiaro);font-size:var(--f-mini)}.h4-c{display:flex;align-items:center;gap:8px;padding:3px 2px;min-height:24px;border-bottom:1px solid var(--linea);font-size:var(--f-testo)}.h4-c b{font-size:var(--f-testo)}
+.h4-c>i{width:10px;height:10px;border-radius:50%;background:var(--b)}.h4-c span{flex:1}.h4-c b.neg{color:var(--rosso)}.h4-c.tot{border:0;font-weight:800}
+.h4 .h4-cal .h3-cal{flex:1 1 auto}
+
+.h4w .h3-sal{grid-template-columns:1.25fr 1fr 1fr!important}.h4w .h3-sal .h3-sal-t{grid-column:span 2!important}.h4w .h3-disp{display:none}
+
 .tbt-fin{width:580px}
 /* Paolo 1/12: budget variabili legato allo stipendio (stipendio − fisse; il di più dai risparmi) */
 .tbr{display:grid;grid-template-columns:80px 1.4fr 110px 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--grigio-chiaro);font-size:var(--f-piccolo)}
@@ -7093,7 +7133,7 @@ function h3BudgetVecchio(X){const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.
 const h3K=(cls,ic,tit,val,sub,att)=>`<div class="tq-k ${cls}" ${att||''}><div class="tq-k-t"><span>${ico(ic)}${tit}</span></div><div class="tq-k-v">${val}</div><div class="tq-k-s">${sub}</div></div>`;
 
 /* ---- B: oggi · questo mese · quest'anno ---- */
-function renderHomeB(){
+function renderHomeB0(){ // Home a tre colonne fino al 1/12/2026
   const X=h3Dati(), {e0,m,a,resta,D,lim,B}=X, Y=h3Anno(X), nM=MESI[m-1];
   const pil=(t,c)=>`<div class="h3-pil ${c}"><span>${t}</span></div>`;
   const k3=`<div class="h3-k3">${h3K('k-e','entrate','Entrate',e0(B.entrate.pag),B.accant>0.5?`accant. ${e0(B.accant)}`+(B.entrate.prv>0.5?` · + ${e0(B.entrate.prv)} attese`:''):B.entrate.prv>0.5?`+ ${e0(B.entrate.prv)} attese`:'incassate')}${h3K('k-s','variabili','Spese',e0(X.tF+X.tV),'fisse + variabili')}${X.corr?h3Budget(X):D.completo?h3K('k-nero','salvadanaio',resta>=-0.5?'Restano':'Sfori di',e0(Math.abs(resta)),`di ${e0(lim)} stipendio`+h3Tetto(X),`data-perche="${m}"`):h3K('k-a','netto','Stipendio','—','manca il trim. prima')}</div>`;
@@ -7115,6 +7155,34 @@ function renderHomeB(){
     </div></div>`;
   h3Fit();
 }
+// ---- Home semplice (Paolo 1/12/2026) ----
+const eE=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
+function budCard(X,oriz){const P=budStip(X.a,X.m), q=`${X.a}-${Math.ceil(X.m/3)}`, nm=MESI[X.m-1];
+  if(P.T==null||!P.completo)return `<section class="tq-p h4-bud"><h3>${ico('salvadanaio')} Budget di ${nm}</h3><p>Non hai ancora fissato il budget. <button class="btn piccolo" data-tb-tet="${q}">Fissa il budget</button></p></section>`;
+  const base=Math.max(0,P.base), usS=Math.min(P.sp,base), usR=Math.max(0,Math.min(P.sp-base,P.ext)), over=P.rim<-0.5;
+  const rS=base-usS, rR=P.ext-usR;
+  const riga=(cls,tit,sub,tot,us,resta,fin)=>`<div class="h4-r ${cls}"><div class="h4-rt"><span><b>${tit}</b><small>${sub}</small></span><span class="h4-rv">${fin?'<em>finito</em>':`<b>${eE(resta)}</b><small>restano</small>`}</span></div><i class="h4-bar"><i style="width:${tot>0?Math.min(100,us/tot*100):0}%"></i></i><small class="h4-us">${us>0.5?`usati ${eE(us)} di ${eE(tot)}`:`${eE(tot)}, non ancora toccati`}</small></div>`;
+  const r1=riga('st','1 · Dallo stipendio',`stipendio ${eE(P.stip)} − fisse ${eE(P.fisse)}`,base,usS,rS,rS<0.5&&P.sp>0);
+  const r2=P.ext>0.5?riga('ri','2 · Poi dai risparmi',rS>0.5?'li tocchi quando lo stipendio è finito':'stai usando i risparmi',P.ext,usR,rR,rR<0.5&&usR>0):'';
+  if(oriz==='mese') return `<section class="tq-p h4-bud oriz mese ${over?'no':''}" data-tb-tet="${q}"><div class="h4-bt"><small>${ico('salvadanaio')} Puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T)} − spese fatte ${eE(P.sp)}</span></div><div class="h4-rr col">${r1}${r2}</div><div class="h4-mt sc">${meseTiles(X)}</div></section>`;
+  return `<section class="tq-p h4-bud ${over?'no':''} ${oriz===true?'oriz':''} ${oriz==='stretto'?'oriz col2':''}" data-tb-tet="${q}" title="Clicca per cambiare il budget">
+    <div class="h4-bt"><small>${ico('salvadanaio')} Questo mese puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T)} − spese fatte ${eE(P.sp)}</span></div>
+    <div class="h4-rr">${r1}${r2}${over?`<p class="h4-over">Hai superato il budget di ${eE(-P.rim)}</p>`:''}</div></section>`}
+function meseTiles(X){const {B,e0}=X, dp=X.F.prv+X.V.prv, carte=X.conti.filter(r=>r.carta).reduce((t,r)=>t+r.cifra,0);
+  const t=(ic,tit,v,sub,att)=>`<div class="h4-m m-${ic}" ${att||''}><small>${ico(ic)}${tit}</small><b>${v}</b><span>${sub}</span></div>`;
+  return t('entrate','Entrate',e0(B.entrate.pag),B.entrate.prv>0.5?`+ ${e0(B.entrate.prv)} attese`:'incassate')+t('variabili','Spese',e0(X.tF+X.tV),'fisse + variabili')+t('calendario','Da pagare',e0(dp),dp>0.5?'segnate, non pagate':'niente')+t('conto','Carte Unicredit',e0(carte),`escono a ${MESI[X.m%12]}`)}
+function contiCard(X){return `<section class="tq-p h4-conti"><h3>${ico('conto')} I tuoi conti oggi</h3>${X.conti.map(r=>`<div class="h4-c" style="--b:${r.c.colore}"><i></i><span>${esc(r.tit.replace(/<[^>]+>/g,''))}</span><b class="${r.cifra<-0.5?'neg':''}">${euro(r.cifra)}</b></div>`).join('')}<div class="h4-c tot"><span>In tutto</span><b>${euro(X.tuoi)}</b></div></section>`}
+function mesePill(X){const {B,e0}=X;return `<div class="h4-mm"><span>${ico('entrate')} Entrate di ${MESI[X.m-1]} <b>${e0(B.entrate.pag)}</b>${B.entrate.prv>0.5?` <small>+ ${e0(B.entrate.prv)} attese</small>`:''}</span><span>${ico('variabili')} Spese <b>${e0(X.tF+X.tV)}</b> <small>fisse + variabili</small></span></div>`}
+function renderHomeB(){ // Paolo 1/12/2026: Home semplice: fascia budget (prima stipendio, poi risparmi) + Dicembre | calendario | prossime spese | il 2026 + conti
+  const X=h3Dati(), nM=MESI[X.m-1];
+  const cal=`<section class="tq-p h3-calp h4-cal">${h3Tit(`${ico('calendario')} Calendario di ${nM}`,'calendario','Calendario')}${h3MiniCal(X)}</section>`;
+  const ag=`<section class="tq-p cl-ag h3-ag h4-ag">${h3Tit(`${ico('calendario')} Prossime spese`,'calendario','Calendario')}${h3Agenda(X,45).replace(/<button class="cl-r ob-prom[\s\S]*?<\/button>/,'')}</section>`;
+  let body;
+  {const Y=h3Anno(X), e0=X.e0, t=(cls,tit,v,sub)=>`<div class="h4-t ${cls}"><small>${tit}</small><b>${v}</b><span>${sub}</span></div>`;
+    const anno=`<section class="tq-p h4-anno">${h3Tit(`${ico('anno')} Il ${X.a}`,'anno','Anno')}<div class="h4-tt">${t('k-vol','Fatturato',e0(Y.vol),Y.sTxt)}${t('k-net','Netto',e0(Y.netto),'tolto accantonamento')}${t('k-a','Accantonato',e0(Y.spo),`${Y.acc?Math.round(Y.spo/Y.acc*100):100}% di ${e0(Y.acc)}`)}${t(Y.ris<-0.5?'k-s':'k-r2','Risparmio',e0(Y.ris),'stipendio − spese, finora')}</div></section>`;
+    const banda=`<div class="h4-band E">${budCard(X,'stretto')}<section class="tq-p h4-mese"><h3>${ico('calendario')} ${MESI[X.m-1][0].toUpperCase()+MESI[X.m-1].slice(1)}</h3><div class="h4-mt">${meseTiles(X)}</div></section></div>`;
+    body=`<div class="h4 h4D">${banda}<div class="h4-giu3">${cal}${ag}<div class="h4-dx">${anno}${contiCard(X)}</div></div></div>`}
+  $('#main').innerHTML=`<div class="tq hm2 h3 h4w">${h3Saluto(X)}${body}</div>`;h3Fit()}
 function h3Fit(){requestAnimationFrame(()=>{fitCal();h3FitAg()});setTimeout(()=>{fitCal();h3FitAg()},250)}
 function h3FitAg(){document.querySelectorAll('.h3 .tq-p').forEach(p=>{const L=[...p.querySelectorAll('.cl-r,.h3-t,.hm-cr')];L.forEach(e=>e.hidden=false);
   const lim=p.getBoundingClientRect().bottom-parseFloat(getComputedStyle(p).paddingBottom)+1.5; // 18/11: senza tolleranza le righe che si allargano sparivano tutte
@@ -8567,7 +8635,9 @@ function bvDomande(){ // Paolo 26/11: due domande sul mese; la risposta compare 
   // Paolo 1/12: un numero solo, come il computer: quanto resta per le variabili e da dove arriva (stipendio − fisse + parte dai risparmi)
   const bud2=()=>{const P=X.corr?budStip(X.a,X.m):null;if(!P||P.T==null||!P.completo)return bud();const f=v=>e0(v);
     if(P.rim<-0.5)return {v:'− '+f(-P.rim),s:`hai superato il budget di ${f(P.T)}`,cl:'no'};
-    return {v:f(P.rim),s:`budget ${f(P.T)} − spese fatte ${f(P.sp)}`}};
+    // Paolo 1/12 sera: prima lo stipendio, poi i risparmi
+    const rS=Math.max(0,P.base)-Math.min(P.sp,Math.max(0,P.base));
+    return {v:f(P.rim),s:rS>0.5?`<b class="mb-sti">${f(rS)} dallo stipendio</b>${P.ext>0.5?`, poi <b class="mb-ris">${f(P.ext)} dai risparmi</b>`:''}`:`stipendio finito · <b class="mb-ris">${f(P.rim)} dai risparmi</b>`,cl:rS>0.5?'':'ris'}};
   return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud2)).replace('class="mb-bv-t mb-bv-q','class="mb-bv-t mb-bv-q mb-bv-2')}
 function pBenvenuto(){ // schermata di saluto: niente cifre, solo le cose da fare al volo (anche davanti a un cliente)
   const o=new Date(), hh=o.getHours(), nome=(S.impostazioni.nome??'').trim(), sal=hh>=5&&hh<13?'Buongiorno':hh<18?'Buon pomeriggio':'Buonasera';
@@ -8607,7 +8677,7 @@ function pAnnoRighe(){
   h+=conBase('eff',()=>{const X=h3Dati(), o=new Date();let r=pil(MESI[X.m-1]+(X.corr?' · oggi '+o.getDate():''),'mese');const K=[];
     const PB=X.corr?budStip(X.a,X.m):null, unico=PB&&PB.T!=null&&PB.completo; // Paolo 1/12: un numero solo (budget legato allo stipendio)
     if(unico){const P=PB;K.push(kb(P.rim<-0.5?'spe':'var','variabili',P.rim<-0.5?'Oltre il budget':'Puoi spendere',(P.rim<-0.5?'− ':'')+e0(Math.abs(P.rim)),
-      `budget ${e0(P.T)} − spese ${e0(P.sp)}`,P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
+      (()=>{const rS=Math.max(0,P.base)-Math.min(P.sp,Math.max(0,P.base));return rS>0.5?`${e0(rS)} stipendio${P.ext>0.5?`, poi <i class="mb-ris" style="font-style:normal">${e0(P.ext)} risparmi</i>`:''}`:`stipendio finito, <i class="mb-ris" style="font-style:normal">ora dai risparmi</i>`})(),P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
     if(!unico&&X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, rr=X.resta, us=(X.F.pag+X.V.pag)/X.lim;
       K.push(kb(rr<-0.5?'spe':'ent','netto','Stipendio',(rr<-0.5?'− ':'')+e0(Math.abs(rr)),`${rr<-0.5?'sfori':'restano'} di ${e0(X.lim)} · usato ${Math.round(us*100)}%`,spT/X.lim,'var(--inchiostro)','data-mb-tab="movimenti"'))}
     if(!unico&&X.corr&&X.TV>0){const rb=X.TV-X.VT.pag;K.push(kb(rb<-0.5?'spe':'var','variabili','Budget variabili',(rb<-0.5?'− ':'')+e0(Math.abs(rb)),`${rb<-0.5?'sforato':'restano'} di ${e0(X.TV)}`,X.VT.pag/X.TV,'var(--inchiostro)','data-mb-tab="movimenti" data-mb-solo="variabili"'))}
