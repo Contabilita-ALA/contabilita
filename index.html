@@ -3197,6 +3197,9 @@ body.mob #modale .finestra:has(.mb-ok) .azioni:not(:has([data-act="m-elimina"],[
 #mob .mb-bv-q.on.no{background:var(--corallo-ch)}
 #mob .mb-bv-q.on small:first-child{font-weight:700;opacity:1}
 #mob .mb-bv-q .mb-bv-v{font:700 28px var(--font);letter-spacing:-.5px}
+#mob .mb-bv-2{grid-column:span 2}#mob .mb-bv-q.on.ris{background:#f1e2d3}
+#mob .mb-sti{color:var(--verde)}#mob .mb-ris{color:#8a5a33}#mob .mb-ris.no{color:var(--rosso)}
+@media (max-width:640px){.tbt-fin{width:auto}.tbr{grid-template-columns:76px 1fr 96px;gap:6px}.tbr .esito{grid-column:2/4;text-align:right;margin-top:-4px}.tbr.h span:last-child{display:none}.tbr input{width:70px!important}}
 #mob .mb-bv-q .mb-bv-c{display:inline-block;margin-top:4px;font-size:var(--mb-f5);font-weight:700}
 /* Categoria sul telefono (Paolo 26/11): campo come gli altri, scelta in un pannello dal basso con sfondo scuro */
 body.mob .finestra .cp-btn{min-height:44px;border:0;border-radius:99px;padding:9px 38px 9px 14px;font:500 17px var(--font);background-position:right 14px center;background-size:12px 8px}
@@ -8557,7 +8560,12 @@ function bvDomande(){ // Paolo 26/11: due domande sul mese; la risposta compare 
     return `<br><b class="mb-bv-c">usato ${Math.round((X.F.pag+X.V.pag)/X.lim*100)}%, mese ${alPerc(tempo)}</b>`}; // Paolo 26/11: come la striscia Restano del computer
   const sti=()=>{if(!(X.D&&X.D.completo&&X.lim>0))return {v:'—',s:'manca lo stipendio del mese'};const r=X.resta, dp=X.F.prv+X.V.prv;
     return {v:(r<-0.5?'− ':'')+e0(Math.abs(r)),cl:r<-0.5?'no':'',s:(r<-0.5?`sfori lo stipendio di ${MESI[X.m-1]}`:`di ${e0(X.lim)}`)+usoMese()}};
-  return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud))+q('sti','var(--mb-bianco)','Quanto mi resta dello stipendio?',sti)}
+  // Paolo 1/12: un numero solo, come il computer: quanto resta per le variabili e da dove arriva (stipendio − fisse + parte dai risparmi)
+  const bud2=()=>{const P=X.corr?budStip(X.a,X.m):null;if(!P||P.T==null||!P.completo)return bud();const f=v=>e0(v);
+    if(P.rim<-0.5)return {v:'− '+f(-P.rim),s:`hai superato il budget di ${f(P.T)}`,cl:'no'};
+    const da=P.restaStip>=-0.5?(P.ext>0.5?`<b class="mb-sti">${f(P.restaStip)} stipendio</b> + <b class="mb-ris${P.troppo?' no':''}">${f(P.ext)} risparmi</b>`:`<b class="mb-sti">tutti dallo stipendio</b>`):`<b class="mb-ris${P.troppo?' no':''}">tutti dai risparmi</b> · già usati ${f(P.usatiRis)} di ${f(P.ext)}`;
+    return {v:f(P.rim),s:`${da}${P.troppo?`<br><b class="mb-ris no">risparmio dell'anno solo ${f(Math.max(0,P.risp))}</b>`:''}`,cl:P.restaStip<-0.5?'ris':''}};
+  return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud2)).replace('class="mb-bv-t mb-bv-q','class="mb-bv-t mb-bv-q mb-bv-2')}
 function pBenvenuto(){ // schermata di saluto: niente cifre, solo le cose da fare al volo (anche davanti a un cliente)
   const o=new Date(), hh=o.getHours(), nome=(S.impostazioni.nome??'').trim(), sal=hh>=5&&hh<13?'Buongiorno':hh<18?'Buon pomeriggio':'Buonasera';
   const t=(att,ic,col,tt,ss)=>`<button class="mb-bv-t" ${att} style="--b:${col}">${icoC(ic,'rgba(255,255,255,.55)')}<b>${tt}</b><small>${ss}</small></button>`;
@@ -8594,9 +8602,12 @@ function pAnnoRighe(){
   let h='';
   // 1. il mese
   h+=conBase('eff',()=>{const X=h3Dati(), o=new Date();let r=pil(MESI[X.m-1]+(X.corr?' · oggi '+o.getDate():''),'mese');const K=[];
-    if(X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, rr=X.resta, us=(X.F.pag+X.V.pag)/X.lim;
+    const PB=X.corr?budStip(X.a,X.m):null, unico=PB&&PB.T!=null&&PB.completo; // Paolo 1/12: un numero solo (budget legato allo stipendio)
+    if(unico){const P=PB;K.push(kb(P.rim<-0.5?'spe':'var','variabili',P.rim<-0.5?'Variabili sforate':'Per le variabili',(P.rim<-0.5?'− ':'')+e0(Math.abs(P.rim)),
+      P.rim<-0.5?`oltre il budget di ${e0(P.T)}`:P.ext>0.5?`${P.restaStip>=-0.5?e0(P.restaStip)+' stipendio':'stipendio finito'} + <i class="mb-ris${P.troppo?' no':''}" style="font-style:normal">${e0(P.ext)} risparmi</i>`:`dallo stipendio, budget ${e0(P.T)}`,P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
+    if(!unico&&X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, rr=X.resta, us=(X.F.pag+X.V.pag)/X.lim;
       K.push(kb(rr<-0.5?'spe':'ent','netto','Stipendio',(rr<-0.5?'− ':'')+e0(Math.abs(rr)),`${rr<-0.5?'sfori':'restano'} di ${e0(X.lim)} · usato ${Math.round(us*100)}%`,spT/X.lim,'var(--inchiostro)','data-mb-tab="movimenti"'))}
-    if(X.corr&&X.TV>0){const rb=X.TV-X.VT.pag;K.push(kb(rb<-0.5?'spe':'var','variabili','Budget variabili',(rb<-0.5?'− ':'')+e0(Math.abs(rb)),`${rb<-0.5?'sforato':'restano'} di ${e0(X.TV)}`,X.VT.pag/X.TV,'var(--inchiostro)','data-mb-tab="movimenti" data-mb-solo="variabili"'))}
+    if(!unico&&X.corr&&X.TV>0){const rb=X.TV-X.VT.pag;K.push(kb(rb<-0.5?'spe':'var','variabili','Budget variabili',(rb<-0.5?'− ':'')+e0(Math.abs(rb)),`${rb<-0.5?'sforato':'restano'} di ${e0(X.TV)}`,X.VT.pag/X.TV,'var(--inchiostro)','data-mb-tab="movimenti" data-mb-solo="variabili"'))}
     const dp=X.F.prv+X.V.prv;K.push(bol('bia','calendario','Da pagare',e0(dp),dp>0.5?'segnate, non ancora pagate':'niente da pagare','data-mb-tab="movimenti" data-mb-solo="prev"'));
     if(X.corr){const fM=X.gOggi/X.giorniMese;K.push(kb('acc','calendario','Il mese',Math.round(fM*100)+'%',`passato · mancano ${X.gRest} giorni`,fM,'var(--inchiostro)'))}
     r+=riga_(...K);
