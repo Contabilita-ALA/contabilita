@@ -248,14 +248,12 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .h4-calg .h3-cd{padding:4px 5px;gap:2px}
 .h4-dt{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.h4-dt span{font:700 var(--f-medio) var(--font)}
 .h4-dt em{margin:0!important;font:700 var(--f-piccolo) var(--font)!important;color:var(--inchiostro)!important}.h4-dt em.pos{color:var(--verde)!important}
-.h4-pt{gap:4px;margin-top:6px}.h4-calg .h4-pt i{width:calc(11px*var(--k)*var(--kh));height:calc(11px*var(--k)*var(--kh))}.h4w .h4-ag .cl-r{grid-template-columns:calc(62px*var(--kh)) 11px minmax(0,1fr) auto;flex:1 1 auto;max-height:calc(56px*var(--kh))}.h4w .h4-ag .cl-ag-l{display:flex;flex-direction:column}.h4-pp{display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:hidden}.h4-calg .h3-cd{min-width:0}
+.h4-pp{display:flex;flex-direction:column;gap:2px;min-height:0;min-width:0;overflow:hidden}.h4-calg .h3-cd{min-width:0}
 .h4-pp i{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-all;flex:0 0 auto;min-width:0;max-width:100%;box-sizing:border-box;font:500 var(--f-piccolo) var(--font);font-style:normal;white-space:normal;overflow:hidden;background:color-mix(in srgb,var(--pc) 45%,#fff);border-radius:5px;padding:1px 5px;line-height:1.4}
 .h4-pp i.p{background:#fff;box-shadow:inset 0 0 0 1px var(--pc);border:0}
 .h4-piu{font:700 var(--f-mini) var(--font);color:var(--grigio)}
 .h3-cd.passato .h4-pp i{opacity:.55}
 .h4w{display:flex;flex-direction:column;height:calc(100vh - 90px);gap:10px}
-/* Paolo 1/12: sugli schermi alti scritte e righe crescono con la pagina (--kh lo calcola h4Scala) */
-.h4w{--kh:1;--f-mini:max(8.5px,calc(10px*var(--k)*var(--kh)));--f-piccolo:calc(12px*var(--k)*var(--kh));--f-testo:calc(14px*var(--k)*var(--kh));--f-medio:calc(16px*var(--k)*var(--kh));--f-cifra:calc(22px*var(--k)*var(--kh));--f-titolo:calc(26px*var(--k)*var(--kh))}
 .h4w .h3-sal{flex:0 0 auto}
 .h4{flex:1 1 auto;min-height:0;display:grid;gap:12px}
 .h4 .tq-p{min-height:0;overflow:hidden;display:flex;flex-direction:column}
@@ -288,7 +286,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .h4-over{margin:0;color:var(--corallo);font-weight:700}
 .h4-bud.oriz{flex-direction:row;align-items:center;gap:24px}.h4-bud.oriz .h4-bt{flex:0 0 auto}.h4-bud.oriz .h4-rr{flex:1;flex-direction:row}.h4-bud.oriz .h4-r{flex:1}
 .h4-mm{display:flex;gap:12px}.h4-mm>span{flex:1;background:var(--carta);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--f-piccolo)}.h4-mm b{font-size:var(--f-testo)}.h4-mm small{color:var(--grigio)}
-.h4-conti{gap:2px;flex:1 1 auto}.h4-conti .h4-c{flex:1 1 0;max-height:40px}.h4D .h4-anno{flex:0 0 auto}.h4D .h4-t{padding:10px 12px}.h4D .h4-conti{flex:1 1 auto}.h4D .h4-conti .h4-c{max-height:calc(60px*var(--kh))}.h4-us{display:block;margin-top:4px;color:var(--grigio-chiaro);font-size:var(--f-mini)}.h4-c{display:flex;align-items:center;gap:10px;padding:3px 2px;min-height:26px;border-bottom:1px solid var(--linea);font-size:var(--f-medio)}.h4-c b{font-size:var(--f-medio)}.h4-c>i{width:12px!important;height:12px!important}.h4-conti h3{margin-bottom:4px}
+.h4-conti{gap:2px;flex:1 1 auto}.h4-conti .h4-c{flex:1 1 0;max-height:40px}.h4D .h4-anno{flex:0 0 auto}.h4D .h4-t{padding:10px 12px}.h4D .h4-conti{flex:1 1 auto}.h4D .h4-conti .h4-c{max-height:48px}.h4-us{display:block;margin-top:4px;color:var(--grigio-chiaro);font-size:var(--f-mini)}.h4-c{display:flex;align-items:center;gap:10px;padding:3px 2px;min-height:26px;border-bottom:1px solid var(--linea);font-size:var(--f-medio)}.h4-c b{font-size:var(--f-medio)}.h4-c>i{width:12px!important;height:12px!important}.h4-conti h3{margin-bottom:4px}
 .h4-c>i{width:10px;height:10px;border-radius:50%;background:var(--b)}.h4-c span{flex:1}.h4-c b.neg{color:var(--rosso)}.h4-c.tot{border:0;font-weight:800}
 .h4 .h4-cal .h3-cal{flex:1 1 auto}
 
@@ -7317,14 +7315,14 @@ function meseTiles(X){const {B,e0}=X, dp=X.F.prv+X.V.prv, carte=X.conti.filter(r
   return t('entrate','Entrate',e0(B.entrate.pag),B.entrate.prv>0.5?`+ ${e0(B.entrate.prv)} attese`:'incassate')+t('variabili','Spese',e0(X.tF+X.tV),'fisse + variabili')+t('calendario','Da pagare',e0(dp),dp>0.5?'segnate, non pagate':'niente')+t('conto','Carte Unicredit',e0(carte),`escono a ${MESI[X.m%12]}`)}
 function contiCard(X){return `<section class="tq-p h4-conti"><h3>${ico('conto')} I tuoi conti oggi</h3>${X.conti.map(r=>`<div class="h4-c" style="--b:${r.c.colore}"><i></i><span>${esc(r.tit.replace(/<[^>]+>/g,''))}</span><b class="${r.cifra<-0.5?'neg':''}">${euro(r.cifra)}</b></div>`).join('')}<div class="h4-c tot"><span>In tutto</span><b>${euro(X.tuoi)}</b></div></section>`}
 function mesePill(X){const {B,e0}=X;return `<div class="h4-mm"><span>${ico('entrate')} Entrate di ${MESI[X.m-1]} <b>${e0(B.entrate.pag)}</b>${B.entrate.prv>0.5?` <small>+ ${e0(B.entrate.prv)} attese</small>`:''}</span><span>${ico('variabili')} Spese <b>${e0(X.tF+X.tV)}</b> <small>fisse + variabili</small></span></div>`}
-function h4MiniCal(X){ // Paolo 1/12 sera: pallini come prima (non i nomi), ma numero, cifra e pallini più grandi
+function h4MiniCal(X){ // Paolo 1/12 sera: caselle più piene: numero grande, il nome delle voci, la cifra del giorno
   const {a,m}=X, mm=String(m).padStart(2,'0'), giorni=new Date(a,m,0).getDate(), primo=(new Date(a,m-1,1).getDay()+6)%7, fest=festivi(a);
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   let g=['lun','mar','mer','gio','ven','sab','dom'].map(s=>`<div class="cl-gs">${s}</div>`).join('');
   for(let i=0;i<primo;i++) g+='<div class="h3-cd vuoto"></div>';
   for(let d=1;d<=giorni;d++){const iso=`${a}-${mm}-${String(d).padStart(2,'0')}`, L=E.filter(x=>x.data===iso), wd=(primo+d-1)%7;
     const usc=L.filter(x=>x.tipo==='spe'||x.tipo==='tas').reduce((s,x)=>s+x.eur,0), ent=L.filter(x=>x.tipo==='ent').reduce((s,x)=>s+x.eur,0);
-    g+=`<div class="h3-cd ${wd>4||fest.has(iso)?'we':''} ${iso===X.oggi?'oggi':''} ${iso<X.oggi?'passato':''}" data-giorno="${iso}" title="${L.map(x=>esc(x.det)+' '+euro(x.eur)).join('\n')}"><div class="h4-dt"><span>${d}</span>${ent>0.5?`<em class="pos">+${numIt(Math.round(ent)).replace(/,00$/,'')}</em>`:usc>0.5?`<em>${numIt(Math.round(usc)).replace(/,00$/,'')}</em>`:''}</div><div class="h3-pt h4-pt">${L.slice(0,8).map(x=>`<i class="${x.ok?'f':'p'} ${x.tipo}" style="--pc:${x.col}"></i>`).join('')}</div></div>`}
+    g+=`<div class="h3-cd ${wd>4||fest.has(iso)?'we':''} ${iso===X.oggi?'oggi':''} ${iso<X.oggi?'passato':''}" data-giorno="${iso}" title="${L.map(x=>esc(x.det)+' '+euro(x.eur)).join('\n')}"><div class="h4-dt"><span>${d}</span>${ent>0.5?`<em class="pos">+${numIt(Math.round(ent)).replace(/,00$/,'')}</em>`:usc>0.5?`<em>${numIt(Math.round(usc)).replace(/,00$/,'')}</em>`:''}</div><div class="h4-pp">${L.map(x=>`<i class="${x.ok?'f':'p'}" style="--pc:${x.col}">${esc(String(x.det||'').toLowerCase())}</i>`).join('')}</div></div>`}
   return `<div class="h3-cal h4-calg">${g}</div>`}
 function h4FitCal(){document.querySelectorAll('.h4-calg .h4-pp').forEach(pp=>{pp.querySelectorAll('.h4-piu').forEach(e=>e.remove());const P=[...pp.children];P.forEach(e=>e.hidden=false);
   const lim=pp.parentElement.getBoundingClientRect().bottom-2;if(!P.length||P[P.length-1].getBoundingClientRect().bottom<=lim)return;
@@ -7333,23 +7331,14 @@ function h4FitCal(){document.querySelectorAll('.h4-calg .h4-pp').forEach(pp=>{pp
 function renderHomeB(){ // Paolo 1/12/2026: Home semplice: fascia budget (prima stipendio, poi risparmi) + Dicembre | calendario | prossime spese | il 2026 + conti
   const X=h3Dati(), nM=MESI[X.m-1];
   const cal=`<section class="tq-p h3-calp h4-cal">${h3Tit(`${ico('calendario')} Calendario di ${nM}`,'calendario','Calendario')}${h4MiniCal(X)}</section>`;
-  const ag=`<section class="tq-p cl-ag h3-ag h4-ag">${h3Tit(`${ico('calendario')} Prossime spese`,'calendario','Calendario')}${h3Agenda(X,90).replace(/<button class="cl-r ob-prom[\s\S]*?<\/button>/,'')}</section>`;
+  const ag=`<section class="tq-p cl-ag h3-ag h4-ag">${h3Tit(`${ico('calendario')} Prossime spese`,'calendario','Calendario')}${h3Agenda(X,45).replace(/<button class="cl-r ob-prom[\s\S]*?<\/button>/,'')}</section>`;
   let body;
   {const Y=h3Anno(X), e0=X.e0, t=(cls,tit,v,sub)=>`<div class="h4-t ${cls}"><small>${tit}</small><b>${v}</b><span>${sub}</span></div>`;
     const anno=`<section class="tq-p h4-anno">${h3Tit(`${ico('anno')} Il ${X.a}`,'anno','Anno')}<div class="h4-tt">${t('k-vol','Fatturato',e0(Y.vol),Y.sTxt)}${t('k-net','Netto',e0(Y.netto),'tolto accantonamento')}${t('k-a','Accantonato',e0(Y.spo),`${Y.acc?Math.round(Y.spo/Y.acc*100):100}% di ${e0(Y.acc)}`)}${t(Y.ris<-0.5?'k-s':'k-r2','Risparmio',e0(Y.ris),'stipendio − spese, finora')}</div></section>`;
     const banda=`<div class="h4-band E">${budCard(X,'stretto')}<section class="tq-p h4-mese"><h3>${ico('calendario')} ${MESI[X.m-1][0].toUpperCase()+MESI[X.m-1].slice(1)}</h3><div class="h4-mt">${meseTiles(X)}</div></section></div>`;
     body=`<div class="h4 h4D">${banda}<div class="h4-giu3">${cal}${ag}<div class="h4-dx">${anno}${contiCard(X)}</div></div></div>`}
   $('#main').innerHTML=`<div class="tq hm2 h3 h4w">${h3Saluto(X)}${body}</div>`;h3Fit()}
-function h3Fit(){requestAnimationFrame(()=>{h4Scala();fitCal();h3FitAg();h4FitCal()});setTimeout(()=>{h4Scala();fitCal();h3FitAg();h4FitCal()},250)}
-function h4Scala(){ // Paolo 1/12: scritte tarate sulla grandezza della pagina: le più grandi che ci stanno senza tagliare i riquadri
-  const w=document.querySelector('.h4w');if(!w||window.MOB)return;
-  const pieno=()=>{if(document.documentElement.scrollHeight>innerHeight+1)return true;
-    for(const p of w.querySelectorAll('.tq-p:not(.h4-ag):not(.h4-cal),.h4-bud,.h3-sal>*'))if(p.scrollHeight>p.clientHeight+1||p.scrollWidth>p.clientWidth+1)return true;
-    for(const e of w.querySelectorAll('.h4-c,.h4-t,.h4-mt>*,.h4-bud *'))if(e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible')return true;
-    return false};
-  const max=Math.min(1.35,Math.max(1,innerHeight/(860*parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')||1))));
-  let k=max;w.style.setProperty('--kh',k);
-  while(k>1&&pieno()){k=Math.max(1,+(k-.03).toFixed(2));w.style.setProperty('--kh',k)}}
+function h3Fit(){requestAnimationFrame(()=>{fitCal();h3FitAg();h4FitCal()});setTimeout(()=>{fitCal();h3FitAg();h4FitCal()},250)}
 function h3FitAg(){document.querySelectorAll('.h3 .tq-p').forEach(p=>{const L=[...p.querySelectorAll('.cl-r,.h3-t,.hm-cr')];L.forEach(e=>e.hidden=false);
   const lim=p.getBoundingClientRect().bottom-parseFloat(getComputedStyle(p).paddingBottom)+1.5; // 18/11: senza tolleranza le righe che si allargano sparivano tutte
   for(let i=L.length-1;i>=0&&L[i].getBoundingClientRect().bottom>lim;i--)L[i].hidden=true})}
