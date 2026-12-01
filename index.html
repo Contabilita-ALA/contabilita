@@ -243,7 +243,17 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .tb-t.tb-clic:hover{box-shadow:0 2px 0 var(--inchiostro);transform:translateY(-1px)}
 .tb-t strong em.tb-az{display:block;font:700 var(--f-piccolo) var(--font);font-style:normal;color:var(--grigio);margin-top:2px;opacity:.75}
 .tb-t.tb-clic:hover strong em.tb-az{opacity:1;text-decoration:underline}
-.tbt-fin{width:440px}
+.tbt-fin{width:580px}
+/* Paolo 1/12: budget variabili legato allo stipendio (stipendio − fisse; il di più dai risparmi) */
+.tbr{display:grid;grid-template-columns:80px 1.4fr 110px 1fr;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--grigio-chiaro);font-size:var(--f-piccolo)}
+.tbr.h{border:0;color:var(--grigio);font-weight:700;padding-bottom:2px}.tbr b{font-size:var(--f-testo)}
+.tbr .esito{font-weight:700}.tbr .esito.r{color:#8a5a33}.tbr .esito.v{color:var(--verde)}.tbr .esito.no{color:var(--rosso)}
+.b2{position:relative;display:flex;height:8px;border-radius:999px;overflow:hidden;margin-top:6px;background:rgba(255,255,255,.15)}
+.b2 .b2s{background:var(--salvia)}.b2 .b2r{background:var(--lavanda)}
+.b2 .b2u{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.85) 0 3px,rgba(255,255,255,.55) 3px 6px)}
+.h3-bud .tq-k-s .ris{color:#e3b48f;font-weight:700}.h3-bud .tq-k-s .ris.no{color:var(--corallo)}
+.bd-disp.ris2{background:#f1e2d3}.bd-disp.ris2>b{background:var(--lavanda)}
+.bd-disp .ris{color:#8a5a33;font-weight:700}.bd-disp .sti{color:var(--verde);font-weight:700}.bd-disp .ris.no{color:var(--rosso)}
 .tbt-base{display:flex;align-items:center;justify-content:space-between;font-weight:700;margin:10px 0 12px}
 .tbt-fin .dp-eur{display:inline-flex;align-items:center;gap:4px}
 .tbt-fin input{font:700 var(--f-testo) var(--font);padding:6px 8px;border:1.5px solid var(--grigio-chiaro);border-radius:7px;background:var(--carta);width:100px;text-align:right}
@@ -4392,15 +4402,19 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('[data-cal-vai]');if(v){UI.calM=v.dataset.calVai;salvaUI();renderCalendario();adattaTesti();return}
 });
 window.addEventListener('resize',()=>{if(UI.pagina==='calendario')requestAnimationFrame(fitCal)});
+function tbtRighe(a,q){const e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), T=((S.impostazioni.tetto||{})[a])||{base:null,m:{}}, n=v=>v!=null?numIt(v).replace(/,00$/,''):'';
+  return `<div class="tbr h"><span></span><span>stipendio − fisse</span><span>budget del mese</span><span></span></div>`+[q*3-2,q*3-1,q*3].map(m=>{const P=budStip(a,m), d=P.T!=null&&P.completo?P.T-Math.max(0,P.base):null;
+    return `<div class="tbr"><b>${MESI[m-1]}</b><span>${P.completo?`${e(P.stip)} − ${e(P.fisse)} = <b>${e(P.base)}</b>`:'manca il trim. prima'}</span><span class="dp-eur">€<input data-tetto-m="${a}-${m}" value="${n(T.m&&T.m[m]!=null?T.m[m]:null)}" placeholder="${n(T.base)||'—'}" inputmode="decimal"></span>
+    <span class="esito ${d==null?'':d>0.5?(P.troppo?'no':'r'):'v'}"${P.troppo?` title="Risparmio dell'anno finora: ${e(Math.max(0,P.risp))}"`:''}>${d==null?'':d>0.5?e(d)+' dai risparmi':d<-0.5?'metti via '+e(-d):'pari'}</span></div>`}).join('')}
 function apriTettoTrim(a,q){ // Paolo 13/11: il tetto si fissa anche dal Trimestre (stessi dati di Impostazioni)
   const T=((S.impostazioni.tetto||{})[a])||{base:null,m:{}}, ms=[q*3-2,q*3-1,q*3];
   const n=v=>v!=null?numIt(v).replace(/,00$/,''):'';
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra tbt-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
-    <h3>Tetto alle variabili</h3>
-    <p class="aiuto">Quanto ti concedi al mese per le spese <b>variabili</b> (le fisse non contano, e nemmeno le spese di coppia con la nota DA DIVIDERE). È lo stesso tetto di Impostazioni: vale per Home, Previsione e "Posso permettermelo?".</p>
-    <label class="tbt-base">Tetto mensile del ${a}<span class="dp-eur">€<input data-tetto="${a}" value="${n(T.base)}" placeholder="nessuno" inputmode="decimal"></span></label>
+    <h3>Budget per le variabili</h3>
+    <p class="aiuto">Dallo stipendio, tolte le spese fisse, ti resta una cifra per le <b>variabili</b>. Se fissi un budget <b>più alto</b>, la differenza la prendi <b>dai risparmi</b>; se lo fissi <b>più basso</b>, la differenza la <b>metti via</b>. Le spese di coppia (DA DIVIDERE) restano fuori. È lo stesso budget di Impostazioni.</p>
+    <label class="tbt-base">Budget di base del ${a}<span class="dp-eur">€<input data-tetto="${a}" value="${n(T.base)}" placeholder="nessuno" inputmode="decimal"></span></label>
     <div class="tbt-sub">Nel ${ROMANI[q-1]} trim ${a} un mese diverso? <small>(vuoto = come sopra)</small></div>
-    <div class="tbt-mesi">${ms.map(m=>`<label>${MESI[m-1]}<span class="dp-eur">€<input data-tetto-m="${a}-${m}" value="${n(T.m&&T.m[m]!=null?T.m[m]:null)}" placeholder="${n(T.base)||'—'}" inputmode="decimal"></span></label>`).join('')}</div>
+    <div class="tbt-righe" data-a="${a}" data-q="${q}">${tbtRighe(a,q)}</div>
     <div class="azioni"><button class="btn" data-act="chiudi">Fatto</button></div>
   </div></div>`;
   const i=$('.tbt-fin [data-tetto]');if(i)i.focus();
@@ -7033,14 +7047,37 @@ function h3Saluto(X){const d=new Date(), gs=['domenica','lunedì','martedì','me
         <span class="h3-al-i">${cl==='ok'?'✓':'!'}</span><span><b>Spese variabili: ${cl===''?'tetto superato':cl==='att'?'quasi al tetto':'sei dentro'}</b>
         <small>${e(sp)} di ${e(pl)} a ${nm}${perG!=null?` · ${e(perG)} al giorno`:''}</small><i class="h3-al-bar"><i style="width:${Math.min(100,sp/pl*100)}%"></i></i></span>
         <strong>${r>=-0.5?'restano '+e(r):'oltre di '+e(-r)}</strong></div>`}}
-  return `<header class="saluto h3-sal"><div class="h3-sal-t"><h1>Ciao${nome?' '+esc(nome):''},</h1><p>${corr?`ecco la situazione ad oggi, ${gs[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}.`:`stai guardando il ${S.anno}.`}</p></div>${corr?`<div class="h3-disp">${badgeDisp(d.getFullYear(),[d.getMonth()+1])}</div>`:''}${al||'<span></span>'}</header>`}
+  return `<header class="saluto h3-sal"><div class="h3-sal-t"><h1>Ciao${nome?' '+esc(nome):''},</h1><p>${corr?`ecco la situazione ad oggi, ${gs[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}.`:`stai guardando il ${S.anno}.`}</p></div>${corr?`<div class="h3-disp">${stripBudget(d.getFullYear(),d.getMonth()+1)}</div>`:''}${al||'<span></span>'}</header>`}
 // Paolo 16/11: il tetto delle variabili sta nel riquadro Restano (niente più avviso sopra la colonna)
 function h3Tetto(X){if(!X.corr)return '';const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
   if(pl==null) return `<span class="h3-tet att" data-tb-tet="${q}" title="Fissa quanto vuoi spendere al mese per le spese variabili">budget variabili: <b>fissa →</b></span>`;
   const r=pl-sp, cl=sp>pl+0.5?'no':sp>pl*0.8?'att':'ok', perG=X.gRest&&r>0.5?r/X.gRest:null;
   return `<span class="h3-tet ${cl}" data-tb-tet="${q}" title="Spese variabili ${e(sp)} sul tetto di ${e(pl)}. Clicca per cambiare il tetto">budget:<b class="h3-tet-v">${r>=-0.5?'ancora '+e(r)+' di '+e(pl):e(-r)+' oltre i '+e(pl)}</b><i class="h3-al-bar"><i style="width:${Math.min(100,sp/pl*100)}%"></i></i></span>`}
+// Paolo 1/12/2026: il budget delle variabili parte da stipendio − fisse (e spese di coppia). Se il budget del mese è più alto,
+// la differenza viene dai risparmi (avanzi dei mesi prima, NON il deposito Revolut); se è più basso, la differenza si mette via.
+function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=speseUni(a,[m],'coppia'), VT=speseUni(a,[m],'tetto');
+  const stip=D.bud, fisse=F.pag+F.prv+CP.pag+CP.prv, base=stip-fisse, T=tettoMese(a,m), sp=VT.pag+VT.prv;
+  const ext=T!=null?Math.max(0,T-Math.max(0,base)):0, dalStip=T!=null?Math.min(T,Math.max(0,base)):Math.max(0,base);
+  let risp=0;for(let q=1;q<=Math.ceil(m/3);q++){const Q=trimB(a,q);if(Q&&Q.avanzo!=null)risp+=Q.avanzo} // = riquadro Risparmio dell'anno della Home
+  return {stip,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
+function barra2(P){const T=P.T||1;return `<i class="b2"><i class="b2s" style="width:${P.dalStip/T*100}%"></i><i class="b2r" style="width:${P.ext/T*100}%"></i><i class="b2u" style="width:${Math.min(100,P.sp/T*100)}%"></i></i>`}
+function stripBudget(a,m){ // Home: un numero solo, quanto puoi ancora spendere per le variabili e da dove arriva
+  const P=budStip(a,m);if(P.T==null||!P.completo)return badgeDisp(a,[m]);
+  const e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), nm=MESI[m-1], tr=P.troppo?' no':'';
+  const avv=P.troppo?` title="Prendi ${e(P.ext)} dai risparmi, ma il risparmio dell'anno finora è ${e(Math.max(0,P.risp))}: è più di quanto hai messo da parte."`:'';
+  const cls=P.rim<-0.5?'no':P.restaStip<-0.5?'ris2':'ok';
+  const det=P.rim<-0.5?`hai superato il budget di ${e(P.T)}`
+    :P.restaStip>=-0.5?(P.ext>0.5?`<span class="sti">${e(P.restaStip)} dallo stipendio</span> + <span class="ris${tr}">${e(P.ext)} dai risparmi</span>`:`<span class="sti">tutti dallo stipendio</span>`)
+    :`<span class="ris${tr}">tutti dai risparmi</span> · già usati ${e(P.usatiRis)} di ${e(P.ext)}`;
+
+  return `<span class="bd-disp ${cls}" data-tb-tet="${a}-${Math.ceil(m/3)}"${avv||` title="Stipendio ${e(P.stip)} − fisse ${e(P.fisse)} = ${e(P.base)} per le variabili; budget di ${nm} ${e(P.T)}. Clicca per cambiare il budget."`} style="cursor:pointer"><b>${P.rim<-0.5?'Sfori di '+e(-P.rim):'Restano '+e(P.rim)}</b><span><i class="bd-a">per le variabili di ${nm}${P.troppo&&P.rim>=-0.5?` · <span class="ris no">risparmio dell'anno solo ${e(Math.max(0,P.risp))}</span>`:''}:</i> <i class="bd-a">${det}</i></span></span>`}
 // Paolo 23/11: il Restano è nella striscia in alto; il riquadro nero mostra solo quanto budget delle variabili rimane nel mese
-function h3Budget(X){const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
+// Paolo 1/12: il riquadro nero mostra le variabili spese sul budget, con la barra stipendio (verde) + risparmi (caramello)
+function h3Budget(X){const P=budStip(X.a,X.m);if(P.T!=null&&P.completo){const q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), cl=P.rim<-0.5?'no':P.sp>P.T*0.8?'att':'ok';
+    return h3K('k-nero h3-bud '+cl,'salvadanaio',P.rim<-0.5?'Variabili oltre il budget':'Variabili spese',e(P.sp),`di ${e(P.T)}${P.ext>0.5?`, <span class="ris${P.troppo?' no':''}">${e(P.ext)} dai risparmi</span>`:''}${barra2(P)}`,
+      `data-tb-tet="${q}" title="Spese variabili fatte ${e(P.sp)} sul budget di ${e(P.T)}: ${e(P.dalStip)} dallo stipendio (stipendio − fisse) + ${e(P.ext)} dai risparmi. Senza attività e spese di coppia. Clicca per cambiare il budget"`)}
+  return h3BudgetVecchio(X)}
+function h3BudgetVecchio(X){const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
   if(pl==null) return h3K('k-nero h3-bud att','salvadanaio','Budget','—','spese variabili: <b>fissa il budget →</b>',`data-tb-tet="${q}" title="Fissa quanto vuoi spendere al mese per le spese variabili"`);
   const r=pl-sp, cl=sp>pl+0.5?'no':sp>pl*0.8?'att':'ok';
   return h3K('k-nero h3-bud '+cl,'salvadanaio',r>=-0.5?'Budget rimasto':'Budget sforato',r>=-0.5?e(r):'− '+e(-r),
@@ -8104,7 +8141,8 @@ document.addEventListener('change',e=>{
   if(el.dataset.tetto||el.dataset.tettoM){const raw=el.value.trim(), v=raw===''?null:parseNum(raw);if(v!=null&&(isNaN(v)||v<0)){toast('Importo non valido');return}
     const [y,k]=(el.dataset.tetto||el.dataset.tettoM).split('-');
     modifica(()=>{const T=S.impostazioni.tetto||(S.impostazioni.tetto={}), x=T[y]||(T[y]={base:null,m:{}});x.m=x.m||{};if(k){if(v==null)delete x.m[k];else x.m[k]=v}else x.base=v});
-    toast(v==null?'Tetto tolto':'Tetto aggiornato',true);return}
+    {const R=$('.tbt-fin .tbt-righe');if(R)R.innerHTML=tbtRighe(+R.dataset.a,+R.dataset.q)}
+    toast(v==null?'Budget tolto':'Budget aggiornato',true);return}
   if(el.dataset.perc){const v=parseNum(el.value.replace('%',''));if(isNaN(v)){toast('Percentuale non valida');return}
     modifica(()=>S.impostazioni.accantonamento[el.dataset.perc]=v/100,{ridisegna:false});el.value=numIt(v).replace(/,00$/,'');toast('Percentuale aggiornata',true);return}
   if(id==='in-bkdrive'){modifica(()=>{S.impostazioni.backupDrive=el.checked},{ridisegna:false});renderAvviso();misuraTesta();return}
