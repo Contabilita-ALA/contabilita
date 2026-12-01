@@ -3339,6 +3339,26 @@ body.mob .finestra.mb-fin input[type=date]::-webkit-datetime-edit{padding:0}
 .t4-ok.si{background:var(--menta);color:var(--verde)}.t4-ok.no{background:var(--corallo-ch);color:var(--rosso)}.t4-ok.da{background:var(--cappuccino-ch);color:var(--ambra)}
 .t4-ok.tb-clic{cursor:pointer;text-decoration:underline}
 
+
+/* Da fare (Paolo 1/12): accantonamento Revolut e cointestato in un posto solo */
+.btn-dafare{position:relative;white-space:nowrap}
+.btn-dafare .df-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--rosso);color:#fff;font:800 11px/18px var(--font);font-style:normal;text-align:center;padding:0 4px}
+.finestra.df-fin{max-width:540px}
+.df-fin h3{margin:0 0 4px}
+.df-sez{border-top:1px solid var(--div);padding:12px 0 10px}
+.df-sez:first-of-type{border-top:0}
+.df-sez h4{margin:0 0 8px;font:700 14px var(--font-titoli);font-variant:small-caps;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.df-sez h4 .df-x{margin-left:auto;font:400 12.5px var(--font);font-variant:normal;color:var(--grigio)}
+.df-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.df-r .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--font);background:var(--grigino);color:var(--grigio)}
+.df-r.ok .c{background:var(--menta);color:var(--verde)}
+.df-r.no .c{background:var(--corallo-ch);color:var(--rosso)}
+.df-r b{display:block;font-weight:700}
+.df-r small{display:block;color:var(--grigio);font-size:12px;line-height:1.3}
+.df-r .n{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.df-r button.btn{white-space:nowrap}
+.df-az{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+
 </style>
 <style id="tema-intelly">
 :root{--bd-card:transparent;--div:#ded7c9;--r-card:22px;--r-mid:16px}
@@ -3799,6 +3819,7 @@ function renderTop(){
     <button class="btn" data-act="nuova-spesa" title="Spesa, entrata (non da fattura), giroconto tra conti o voce del conto cointestato">+ Movimento</button>
     <button class="btn" data-act="nuova-fattura" title="Fattura: crea da sola l'incasso in Movimenti">+ Fattura</button>
     <button class="btn chiaro piccolo btn-posso" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>
+    ${(()=>{let n=0;try{n=datiDaFare().n}catch(e){}return `<button class="btn chiaro piccolo btn-dafare" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito: tutto quello da aggiornare a mano">Da fare${n?`<i class="df-n">${n}</i>`:''}</button>`})()}
     <span class="spazio"></span>${(()=>{const A=d.getFullYear();return `<span class="an-filt top-base" title="Vale per tutte le pagine: su quale fatturato ${A} fare i conti (Inarcassa e tasse, accantonamento, Previsione, Conti e risparmi, Annuario)"><span class="tb-l">fatturato ${A}</span><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}" title="Solo le fatture ${A} già incassate">incassato <b>${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</b></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}" title="Tutte le fatture ${A}, anche da incassare (o il volume previsto nel Riepilogo fiscale)">previsto <b>${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</b></button></span>`})()}
     <span class="oggi">${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}</span>
     <span class="salvato" id="salvato"></span>`;
@@ -4237,7 +4258,7 @@ function renderTrimestri(){(()=>{ // trimestre in corso sempre intero (pagato + 
     Q.forEach(x=>{const r=x.r,d=x.d;let c='';
       if(i===0)c=`<div class="v">${eu(r.inc)}</div><div class="s">${x.nF} fattur${x.nF===1?'a':'e'}</div>`;
       if(i===1){const res=d.accant-d.spostato, pass=x.stato!=='fut';
-        c=`<div class="v">${eu(d.accant)}</div><div class="s">${d.accant<0.5?'niente da accantonare':res<0.5?'<span class="t4-ok si">✓ spostato</span>':pass?`<span class="t4-ok no tb-clic" data-tb-acc="${Math.round(res*100)/100}" data-tb-per="${a}-${x.q}" title="Clicca per registrare il giroconto Unicredit → Revolut">da spostare ${eu(res)}</span>`:`<span class="t4-ok da">a ${MESI3[x.q*3%12]}</span>`}</div>`}
+        c=`<div class="v">${eu(d.accant)}</div><div class="s">${d.accant<0.5?'niente da accantonare':res<0.5?'<span class="t4-ok si">✓ spostato</span>':pass?`<span class="t4-ok no tb-clic" data-act="dafare" title="Si registra da Da fare, in alto">da spostare ${eu(res)}</span>`:`<span class="t4-ok da">a ${MESI3[x.q*3%12]}</span>`}</div>`}
       if(i===2)c=`<div class="v">${eu(r.netto)}</div><div class="s">${eu(r.netto/3)} al mese da ${MESI3[x.q*3%12]}</div>`;
       if(i===3)c=spese(r.fis,r.vari);
       if(i===4)c=avz(r.avanzo,r.stip);
@@ -4434,7 +4455,7 @@ function renderCalendario(){
     ${kpi('k-t','fiscali','Tasse, Inarcassa',e0(tas30),tas30>0.5?(rev>=tas30-0.5?`<span class="ok">Revolut ${e0(rev)}: bastano</span>`:`<span class="no">Revolut ${e0(rev)}: mancano ${e0(tas30-rev)}</span>`):`sul Revolut ${e0(rev)}`)}</div>`;
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
-  const riga=(x,r)=>{const att=x.tipo==='acc'?`data-tb-acc="${Math.round(x.eur*100)/100}" data-tb-per="${x.a}-${x.q}" title="Clicca per registrare il giroconto Unicredit → Revolut"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
+  const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
     return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
@@ -5022,6 +5043,42 @@ function pp2Righe(X){const e0=v=>(v<-0.5?'− ':'')+euro(Math.round(Math.abs(v))
   return L.map(r=>({...r,pt:e0(r.p),dt:e0(r.d),no:r.d<-0.5}));
 }
 // computer: finestra piccola, un solo campo
+// Paolo 1/12/2026: un posto solo per le cose da aggiornare a mano: accantonamento sul Revolut e conto cointestato
+// (più il saldo del deposito, che si aggiorna a inizio mese). Pulsante "Da fare" nella barra in alto.
+function datiDaFare(){
+  const o=new Date(), a=o.getFullYear(), oQ=Math.ceil((o.getMonth()+1)/3), oggi=oggiISO();
+  const acc=[];
+  const trim=[];for(let q=1;q<=4;q++)trim.push([a,q]);trim.unshift([a-1,4]);
+  for(const [aa,qq] of trim){if(aa===a&&qq>oQ)continue;let T=null;try{T=datiTrim(aa,qq)}catch(e){}
+    if(!T||T.a!==aa||T.q!==qq||T.accant<0.5)continue;const res=T.accant-T.spostato, corso=aa===a&&qq===oQ;
+    if(corso)acc.push({st:'',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa} · in corso`,sub:`dovuti finora ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}: si spostano a inizio ${MESI[(qq*3)%12]}`,res});
+    else if(res>=0.5)acc.push({st:'no',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: da spostare`,sub:`dovuti ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res,fare:true});
+    else if(aa===a&&qq===oQ-1||(oQ===1&&aa===a-1))acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: spostato`,sub:`${euro(T.spostato)} sul Revolut`,res:0})}
+  const C=datiCoi(a), coiRit=C.L.filter(c=>!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
+  const dep=S.conti.find(c=>c.id==='DEPOSITO'), D=dep?infoDeposito(dep,a):null;
+  const n=acc.filter(x=>x.fare).length+coiRit.length+(D&&D.daAgg?1:0);
+  return {acc,C,coiRit,coiMese,dep,D,n};
+}
+function apriDaFare(){
+  const X=datiDaFare(), r=(st,tit,sub,dx)=>`<div class="df-r ${st}"><span class="c">${st==='ok'?'✓':st==='no'?'!':'·'}</span><span><b>${tit}</b><small>${sub}</small></span>${dx||''}</div>`;
+  const rev=S.conti.find(c=>c.tipo==='salvadanaio');
+  let h=`<div class="df-sez"><h4>${ico('salvadanaio')}Accantonamento sul Revolut<span class="df-x">sul Revolut oggi ${euro(saldoContoAl(rev?rev.id:'REVOLUT',oggiISO()))}</span></h4>`
+    +(X.acc.length?X.acc.map(x=>r(x.st,x.tit,x.sub,x.fare?`<button class="btn piccolo" data-tb-acc="${Math.round(x.res*100)/100}" data-tb-per="${x.a}-${x.q}" title="Registra il giroconto Unicredit → Revolut">registra ${euro(x.res)}</button>`:`<span class="n">${x.res>=0.5?euro(x.res):''}</span>`)).join(''):r('ok','Niente da spostare','nessun accantonamento in sospeso'))+'</div>';
+  const coi=X.C.coi, q=X.C.q;
+  h+=`<div class="df-sez"><h4>${ico('cointestato')}${esc(coi.nome||'Conto cointestato')}<span class="df-x">saldo oggi ${euro(X.C.saldoOggi)} · tua metà ${euro(X.C.saldoOggi*q)}</span></h4>`
+    +(X.coiRit.length?X.coiRit.map(c=>r('no',esc(nomeCoi(c.ogg)||nomeCoi(c.cat)),`${dataIt(c.data).slice(0,5)} · passata: è fatta?`,`<span class="n">${+c.acc?'+ '+euro(+c.acc):'− '+euro(+c.add)}</span><button class="btn chiaro piccolo" data-df-coi="${c.id}" title="Segna come fatta">✓ fatta</button>`)).join(''):r('ok','Voci passate tutte segnate',X.coiMese.length?`ancora ${X.coiMese.length} ${X.coiMese.length===1?'voce prevista':'voci previste'} entro fine mese`:'confronta il saldo con la banca'))
+    +`<div class="df-az"><button class="btn chiaro piccolo" data-df-coi-nuova>+ voce del cointestato</button><button class="btn chiaro piccolo" data-df-pag="cointestato">apri la pagina →</button></div></div>`;
+  if(X.dep&&X.D)h+=`<div class="df-sez"><h4>${ico('deposito')}${esc(X.dep.nome)}</h4>`+r(X.D.daAgg?'no':'ok',X.D.daAgg?`Aggiorna il saldo di ${MESI[new Date().getMonth()]}`:'Saldo aggiornato',X.D.ult?`ultimo aggiornamento ${dataIt(X.D.ult)}`:'mai aggiornato',`<button class="btn ${X.D.daAgg?'':'chiaro '}piccolo" data-dep-agg="${esc(X.dep.id)}">⟳ aggiorna</button>`)+'</div>';
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra df-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <h3>Da fare</h3>${h}<div class="azioni"><button class="btn" data-act="chiudi">Chiudi</button></div></div></div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-act="dafare"]')){e.preventDefault();e.stopPropagation();apriDaFare();return}
+  const k=e.target.closest('[data-df-coi]');if(k){e.stopPropagation();const c=S.cointestato.find(x=>x.id===+k.dataset.dfCoi);if(c)modifica(()=>c.ok=true);apriDaFare();return}
+  if(e.target.closest('[data-df-coi-nuova]')){e.stopPropagation();apriMovimento(null,'coi');return}
+  const p=e.target.closest('[data-df-pag]');if(p){e.stopPropagation();chiudi();UI.pagina=p.dataset.dfPag;salvaUI();render();window.scrollTo(0,0);return}
+},true);
+
 function apriPosso(){
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra pp-fin pp2" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>Posso permettermelo?</h3>
