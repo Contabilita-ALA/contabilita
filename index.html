@@ -2300,7 +2300,8 @@ i.p-ent-prev{background:#fff;border:1.5px dashed var(--verde)}.legenda span.p-en
 .h3B .h3-g>section.h3-bb.h3-r5{grid-row:3}
 .h3B .h3-g>section.h3-conti{grid-row:4/6}
 .h3 .h3-sal .h3-sal-t{grid-column:span 2}
-.h3 .h3-sal:has(>.h3-disp) .h3-sal-t{grid-column:span 1}
+.h3 .h3-sal:has(>.h3-disp) .h3-sal-t{grid-column:span 1}.h3 .h3-sal:has(>.h3-disp:empty) .h3-sal-t{grid-column:span 2}.h3-disp:empty{display:none}
+.v2c{display:grid;grid-template-columns:1fr auto;column-gap:8px;font-size:var(--f-piccolo);line-height:1.35}.v2c b{color:#fff!important;font-weight:600}
 /* Paolo 23/11: striscia Restano del mese sopra la colonna del mese */
 .h3-disp{display:flex;align-items:center;min-width:0}
 .h3-disp .bd-disp{margin:0;width:100%;align-self:stretch;border-radius:var(--r-mid);padding:5px 12px 5px 6px}
@@ -7064,7 +7065,9 @@ function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=sp
   let risp=0;for(let q=1;q<=Math.ceil(m/3);q++){const Q=trimB(a,q);if(Q&&Q.avanzo!=null)risp+=Q.avanzo} // = riquadro Risparmio dell'anno della Home
   return {stip,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
 function barra2(P){const T=P.T||1;return `<i class="b2"><i class="b2s" style="width:${P.dalStip/T*100}%"></i><i class="b2r" style="width:${P.ext/T*100}%"></i><i class="b2u" style="width:${Math.min(100,P.sp/T*100)}%"></i></i>`}
-function stripBudget(a,m){ // Home: un numero solo, quanto puoi ancora spendere per le variabili e da dove arriva
+function stripBudget(a,m){if(budStip(a,m).T!=null&&budStip(a,m).completo)return ''; // Paolo 1/12 pomeriggio (C): niente striscia, il numero sta solo nel riquadro nero
+  return stripBudget0(a,m)}
+function stripBudget0(a,m){ // Home: un numero solo, quanto puoi ancora spendere per le variabili e da dove arriva
   const P=budStip(a,m);if(P.T==null||!P.completo)return badgeDisp(a,[m]);
   const e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), nm=MESI[m-1], tr=P.troppo?' no':'';
   const avv=P.troppo?` title="Prendi ${e(P.ext)} dai risparmi, ma il risparmio dell'anno finora è ${e(Math.max(0,P.risp))}: è più di quanto hai messo da parte."`:'';
@@ -7077,7 +7080,8 @@ function stripBudget(a,m){ // Home: un numero solo, quanto puoi ancora spendere 
 // Paolo 23/11: il Restano è nella striscia in alto; il riquadro nero mostra solo quanto budget delle variabili rimane nel mese
 // Paolo 1/12: il riquadro nero mostra le variabili spese sul budget, con la barra stipendio (verde) + risparmi (caramello)
 function h3Budget(X){const P=budStip(X.a,X.m);if(P.T!=null&&P.completo){const q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), cl=P.rim<-0.5?'no':P.sp>P.T*0.8?'att':'ok';
-    return h3K('k-nero h3-bud '+cl,'salvadanaio',P.rim<-0.5?'Variabili oltre il budget':'Variabili spese',e(P.sp),`di ${e(P.T)}${P.ext>0.5?`, <span class="ris${P.troppo?' no':''}">${e(P.ext)} dai risparmi</span>`:''}${barra2(P)}`,
+    // Paolo 1/12 pomeriggio (C): un numero solo, quanto puoi ancora spendere, con sotto il conto budget − spese fatte
+    return h3K('k-nero h3-bud '+cl,'salvadanaio',P.rim<-0.5?'Oltre il budget':'Puoi ancora spendere',P.rim<-0.5?'− '+e(-P.rim):e(P.rim),`<span class="v2c"><span>budget ${MESI[X.m-1].slice(0,3)}</span><b>${e(P.T)}</b><span>− spese fatte</span><b>${e(P.sp)}</b></span><i class="h3-al-bar"><i style="width:${Math.min(100,P.sp/P.T*100)}%"></i></i>`,
       `data-tb-tet="${q}" title="Spese variabili fatte ${e(P.sp)} sul budget di ${e(P.T)}: ${e(P.dalStip)} dallo stipendio (stipendio − fisse) + ${e(P.ext)} dai risparmi. Senza attività e spese di coppia. Clicca per cambiare il budget"`)}
   return h3BudgetVecchio(X)}
 function h3BudgetVecchio(X){const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
@@ -8563,8 +8567,7 @@ function bvDomande(){ // Paolo 26/11: due domande sul mese; la risposta compare 
   // Paolo 1/12: un numero solo, come il computer: quanto resta per le variabili e da dove arriva (stipendio − fisse + parte dai risparmi)
   const bud2=()=>{const P=X.corr?budStip(X.a,X.m):null;if(!P||P.T==null||!P.completo)return bud();const f=v=>e0(v);
     if(P.rim<-0.5)return {v:'− '+f(-P.rim),s:`hai superato il budget di ${f(P.T)}`,cl:'no'};
-    const da=P.restaStip>=-0.5?(P.ext>0.5?`<b class="mb-sti">${f(P.restaStip)} stipendio</b> + <b class="mb-ris${P.troppo?' no':''}">${f(P.ext)} risparmi</b>`:`<b class="mb-sti">tutti dallo stipendio</b>`):`<b class="mb-ris${P.troppo?' no':''}">tutti dai risparmi</b> · già usati ${f(P.usatiRis)} di ${f(P.ext)}`;
-    return {v:f(P.rim),s:`${da}`,cl:P.restaStip<-0.5?'ris':''}};
+    return {v:f(P.rim),s:`budget ${f(P.T)} − spese fatte ${f(P.sp)}`}};
   return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud2)).replace('class="mb-bv-t mb-bv-q','class="mb-bv-t mb-bv-q mb-bv-2')}
 function pBenvenuto(){ // schermata di saluto: niente cifre, solo le cose da fare al volo (anche davanti a un cliente)
   const o=new Date(), hh=o.getHours(), nome=(S.impostazioni.nome??'').trim(), sal=hh>=5&&hh<13?'Buongiorno':hh<18?'Buon pomeriggio':'Buonasera';
@@ -8603,8 +8606,8 @@ function pAnnoRighe(){
   // 1. il mese
   h+=conBase('eff',()=>{const X=h3Dati(), o=new Date();let r=pil(MESI[X.m-1]+(X.corr?' · oggi '+o.getDate():''),'mese');const K=[];
     const PB=X.corr?budStip(X.a,X.m):null, unico=PB&&PB.T!=null&&PB.completo; // Paolo 1/12: un numero solo (budget legato allo stipendio)
-    if(unico){const P=PB;K.push(kb(P.rim<-0.5?'spe':'var','variabili',P.rim<-0.5?'Variabili sforate':'Per le variabili',(P.rim<-0.5?'− ':'')+e0(Math.abs(P.rim)),
-      P.rim<-0.5?`oltre il budget di ${e0(P.T)}`:P.ext>0.5?`${P.restaStip>=-0.5?e0(P.restaStip)+' stipendio':'stipendio finito'} + <i class="mb-ris${P.troppo?' no':''}" style="font-style:normal">${e0(P.ext)} risparmi</i>`:`dallo stipendio, budget ${e0(P.T)}`,P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
+    if(unico){const P=PB;K.push(kb(P.rim<-0.5?'spe':'var','variabili',P.rim<-0.5?'Oltre il budget':'Puoi spendere',(P.rim<-0.5?'− ':'')+e0(Math.abs(P.rim)),
+      `budget ${e0(P.T)} − spese ${e0(P.sp)}`,P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
     if(!unico&&X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, rr=X.resta, us=(X.F.pag+X.V.pag)/X.lim;
       K.push(kb(rr<-0.5?'spe':'ent','netto','Stipendio',(rr<-0.5?'− ':'')+e0(Math.abs(rr)),`${rr<-0.5?'sfori':'restano'} di ${e0(X.lim)} · usato ${Math.round(us*100)}%`,spT/X.lim,'var(--inchiostro)','data-mb-tab="movimenti"'))}
     if(!unico&&X.corr&&X.TV>0){const rb=X.TV-X.VT.pag;K.push(kb(rb<-0.5?'spe':'var','variabili','Budget variabili',(rb<-0.5?'− ':'')+e0(Math.abs(rb)),`${rb<-0.5?'sforato':'restano'} di ${e0(X.TV)}`,X.VT.pag/X.TV,'var(--inchiostro)','data-mb-tab="movimenti" data-mb-solo="variabili"'))}
