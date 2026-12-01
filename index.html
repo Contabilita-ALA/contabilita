@@ -53,7 +53,7 @@ button,input,select{font:inherit;color:inherit}
 .anno-sel{display:flex;align-items:center;gap:8px;margin:0 6px 14px;padding:6px 8px;border:1.5px solid var(--grigio);border-radius:var(--r-mid)}
 .mesi-side{margin:8px 6px 12px;padding-bottom:10px;border-bottom:1px solid var(--div)}
 .ms-tit{font-size:var(--f-piccolo);text-transform:uppercase;letter-spacing:.5px;opacity:.7;margin:0 4px 6px}
-.ms-griglia{display:grid;grid-template-columns:repeat(3,1fr) 1.15fr;gap:4px}
+.ms-griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .mesi-side button.ms-trim{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.3px;border-color:var(--grigio);color:var(--pesca)}
 .mesi-side button.ms-trim.fut{color:var(--grigio)}
 .mesi-side button.ms-trim.on{color:var(--inchiostro)}
@@ -3369,6 +3369,48 @@ body.mob .finestra.mb-fin input[type=date]::-webkit-datetime-edit{padding:0}
 #mob .mb-kgr>.mb-k{width:108px}
 #mob .mb-kanno>.mb-k,#mob .mb-kanno .mb-kgr>.mb-k{width:136px}
 #mob .mb-kgr{flex:0 0 auto;width:max-content}
+
+/* Trimestri (Paolo 1/12): una pagina, una colonna per trimestre + anno + I trim dell'anno dopo */
+.t4{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - 80px);min-height:560px}
+.t4-g{display:grid;grid-template-columns:140px repeat(6,minmax(0,1fr));gap:0 10px;flex:1;min-height:0;grid-template-rows:auto repeat(6,minmax(0,1fr))}
+.t4-h{background:var(--inchiostro);color:#fff;border-radius:18px 18px 0 0;padding:9px 14px;display:flex;flex-direction:column;white-space:nowrap;min-width:0}
+.t4-h b{font:800 17px var(--font-titoli)}.t4-h small{font-size:11.5px;opacity:.85}
+.t4-h.corso{background:var(--verde)}.t4-h.fut{background:#7d8a84}.t4-h.anno{background:var(--grigino);color:var(--inchiostro)}
+.t4-l{display:flex;flex-direction:column;justify-content:center;padding:0 4px;border-bottom:1px solid var(--div);min-width:0}
+.t4-l b{font:700 15px var(--font-titoli)}.t4-l small{font-size:12px;color:var(--grigio);line-height:1.25}
+.t4-c{background:var(--carta);padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px;border-bottom:1px solid var(--div);font-variant-numeric:tabular-nums;min-width:0;min-height:0}
+.t4-c.last{border-radius:0 0 18px 18px;border-bottom:0}
+.t4-c.anno{background:var(--panna)}
+.t4-c .v{font:800 22px var(--font-titoli);white-space:nowrap}
+.t4-c .s{font-size:12.5px;color:var(--grigio);line-height:1.3}
+.t4-c.fut .v{color:#6f7a73;font-style:italic;font-weight:700}
+.t4-c .pos{color:var(--verde)}.t4-c .neg{color:var(--rosso)}
+.t4-bar{height:9px;margin:3px 0;width:100%;flex:none;border-radius:4px;background:var(--grigino);overflow:hidden;display:flex}
+.t4-bar i{display:block;height:100%}
+.t4-ok{font:700 11.5px var(--font);border-radius:12px;padding:2px 9px;white-space:nowrap;display:inline-block}
+.t4-ok.si{background:var(--menta);color:var(--verde)}.t4-ok.no{background:var(--corallo-ch);color:var(--rosso)}.t4-ok.da{background:var(--cappuccino-ch);color:var(--ambra)}
+.t4-ok.tb-clic{cursor:pointer;text-decoration:underline}
+
+
+/* Da fare (Paolo 1/12): accantonamento Revolut e cointestato in un posto solo */
+.btn-dafare{position:relative;white-space:nowrap}
+.btn-dafare .df-n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--rosso);color:#fff;font:800 11px/18px var(--font);font-style:normal;text-align:center;padding:0 4px}
+.finestra.df-fin{max-width:540px}
+.df-fin h3{margin:0 0 4px}
+.df-sez{border-top:1px solid var(--div);padding:12px 0 10px}
+.df-sez:first-of-type{border-top:0}
+.df-sez h4{margin:0 0 8px;font:700 14px var(--font-titoli);font-variant:small-caps;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.df-sez h4 .df-x{margin-left:auto;font:400 12.5px var(--font);font-variant:normal;color:var(--grigio)}
+.df-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.df-r .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--font);background:var(--grigino);color:var(--grigio)}
+.df-r.ok .c{background:var(--menta);color:var(--verde)}
+.df-r.no .c{background:var(--corallo-ch);color:var(--rosso)}
+.df-r b{display:block;font-weight:700}
+.df-r small{display:block;color:var(--grigio);font-size:12px;line-height:1.3}
+.df-r .n{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.df-r button.btn{white-space:nowrap}
+.df-az{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+
 </style>
 <style id="tema-intelly">
 :root{--bd-card:transparent;--div:#ded7c9;--r-card:22px;--r-mid:16px}
@@ -3489,11 +3531,11 @@ const NOTE_BASE=[{nome:'OBBLIGATORIO',colore:'#e2dccd',evidenzia:false},{nome:'I
 const noteNomi=()=>S.note.map(n=>n.nome);
 const PAGINE=[
   ['home','Home'],['movimenti','Movimenti'],['fatture','Fatture'],['radames','Radames'],
-  ['anno','Anno (totali)'],['calendario','Calendario'],['previsione','Previsione anno prossimo'],['fatturare','Fatturare e risparmiare'],
+  ['anno','Anno (totali)'],['trimestre','Trimestri'],['calendario','Calendario'],['previsione','Previsione anno prossimo'],['fatturare','Fatturare e risparmiare'],
   ['fiscale','Riepilogo fiscale'],['annuario','Annuario contributi'],['cointestato','Conto cointestato'],['conti','Conti e risparmi'],['obiettivi','Obiettivi di risparmio'],
   ['impostazioni','Impostazioni e backup']];
 const SIDE_STACCO=new Set(['anno','fiscale','cointestato','impostazioni']); // una linea sopra queste voci
-const PRONTE=new Set(['obiettivi','fatturare','home','movimenti','impostazioni','fatture','radames','anno','cointestato','fiscale','annuario','previsione','conti','calendario']);
+const PRONTE=new Set(['trimestre','obiettivi','fatturare','home','movimenti','impostazioni','fatture','radames','anno','cointestato','fiscale','annuario','previsione','conti','calendario']);
 
 /* ====== Utilità ====== */
 const $=s=>document.querySelector(s);
@@ -3787,11 +3829,12 @@ function mesiSide(){
   const ROM=['I','II','III','IV'], inTrim=UI.pagina==='trimestre';
   const btnMese=k=>`<button data-mese-side="${k}" class="${inMov&&+UI.mese===k?'on':''} ${k===mo?'oggi':''} ${fut(k)?'fut':''}" title="Movimenti di ${MESI[k-1]} ${S.anno}${k===mo?' (mese in corso)':''}">${MESI3[k-1][0].toUpperCase()+MESI3[k-1].slice(1)}</button>`;
   return `<div class="mesi-side"><div class="ms-tit">Mesi ${S.anno}</div><div class="ms-griglia">${[1,2,3,4].map(q=>[1,2,3].map(x=>btnMese((q-1)*3+x)).join('')+
-    `<button data-trim-side="${q}" class="ms-trim ${(inTrim&&+UI.trim===q)||(inMov&&UI.mese==='q'+q)?'on':''} ${fut((q-1)*3+1)?'fut':''}" title="Bilancio del ${ROM[q-1]} trimestre ${S.anno}">${ROM[q-1]} trim</button>`).join('')}</div>
+'').join('')}</div>
     <button data-mese-side="0" class="ms-anno ${inMov&&!UI.mese?'on':''}" title="Tutti i movimenti del ${S.anno}"><b>${S.anno}</b><small>tutto l'anno</small></button></div>`;
 }
 const APP_VER='4.0';
 const SIDE_ICO={
+ trimestre:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.75 5v14M12 5v14M16.25 5v14"/>',
  home:'<path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',
  calendario:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>',
  fatture:'<path d="M6.5 3.5h8l4 4V20.5h-12z"/><path d="M14.5 3.5v4h4M9.5 12h6M9.5 15.5h6"/>',
@@ -3805,8 +3848,8 @@ const SIDE_ICO={
  conti:'<path d="M4 7.5a2 2 0 0 1 2-2h11.5v3"/><rect x="4" y="8.5" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h2"/>',
  obiettivi:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
  impostazioni:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'};
-const SIDE_GRUPPI=[['Generale',['home','calendario']],['Registri',['fatture','radames','cointestato']],['Analisi',['anno','previsione']],['Fisco',['fiscale','annuario']],['Risparmi',['conti','fatturare']]];
-const SIDE_NOMI={previsione:()=>'Previsione '+(S.anno+1),anno:()=>'Anno (totali)',impostazioni:()=>'Impostazioni'};
+const SIDE_GRUPPI=[['Generale',['home','calendario']],['Registri',['fatture','radames','cointestato']],['Analisi',['anno','trimestre','previsione']],['Fisco',['fiscale','annuario']],['Risparmi',['conti','fatturare']]];
+const SIDE_NOMI={trimestre:()=>'Trimestri '+S.anno,previsione:()=>'Previsione '+(S.anno+1),anno:()=>'Anno (totali)',impostazioni:()=>'Impostazioni'};
 function voceSide(id){
   const p=PAGINE.find(x=>x[0]===id); if(!p)return '';
   const n=SIDE_NOMI[id]?SIDE_NOMI[id]():p[1];
@@ -3828,6 +3871,7 @@ function renderTop(){
     <button class="btn" data-act="nuova-spesa" title="Spesa, entrata (non da fattura), giroconto tra conti o voce del conto cointestato">+ Movimento</button>
     <button class="btn" data-act="nuova-fattura" title="Fattura: crea da sola l'incasso in Movimenti">+ Fattura</button>
     <button class="btn chiaro piccolo btn-posso" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>
+    ${(()=>{let n=0;try{n=datiDaFare().n}catch(e){}return `<button class="btn chiaro piccolo btn-dafare" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito: tutto quello da aggiornare a mano">Da fare${n?`<i class="df-n">${n}</i>`:''}</button>`})()}
     <span class="spazio"></span>${(()=>{const A=d.getFullYear();return `<span class="an-filt top-base" title="Vale per tutte le pagine: su quale fatturato ${A} fare i conti (Inarcassa e tasse, accantonamento, Previsione, Conti e risparmi, Annuario)"><span class="tb-l">fatturato ${A}</span><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}" title="Solo le fatture ${A} già incassate">incassato <b>${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</b></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}" title="Tutte le fatture ${A}, anche da incassare (o il volume previsto nel Riepilogo fiscale)">previsto <b>${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</b></button></span>`})()}
     <span class="oggi">${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}</span>
     <span class="salvato" id="salvato"></span>`;
@@ -4242,6 +4286,58 @@ function pnFit(){const g=document.querySelector('.tq.pn .pn-g');if(!g)return;g.s
   if(se.scrollHeight>se.clientHeight+1)g.style.height=Math.max(430,g.offsetHeight-(se.scrollHeight-se.clientHeight)-2)+'px'}
 window.addEventListener('resize',()=>{if(UI.pagina==='fatturare')requestAnimationFrame(pnFit)});
 
+// Paolo 1/12/2026: al posto delle 4 pagine Trimestre una sola pagina con una colonna per trimestre,
+// la colonna dell'anno e il I trimestre dell'anno dopo (stima dalla Previsione).
+function renderTrimestri(){(()=>{ // trimestre in corso sempre intero (pagato + previsto), come deciso il 19/11
+  const a=S.anno, N=a+1, o=new Date(), oQ=o.getFullYear()===a?Math.ceil((o.getMonth()+1)/3):(o.getFullYear()>a?5:0);
+  const nf=v=>numIt(Math.round(v)).replace(/,00$/,''), eu=v=>(v<-0.5?'− ':'')+'€ '+nf(Math.abs(v));
+  const fis=['inarcassa','tasse stato'];
+  const Q=[1,2,3,4].map(q=>{const r=trimB(a,q), d=datiTrim(a,q), mesi=[q*3-2,q*3-1,q*3];
+    const fisc=S.movimenti.filter(x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data))&&fis.includes(x.cat));
+    return {q,r:r||{inc:0,att:0,netto:0,stip:null,fis:0,vari:0,avanzo:null},d:d||{accant:0,spostato:0},fisc,nF:S.fatture.filter(f=>annoDi(f.data)===a&&Math.ceil(meseDi(f.data)/3)===q).length,stato:q<oQ?'chiuso':q===oQ?'corso':'fut'}});
+  // I trimestre dell'anno dopo: dalla Previsione (entrate scritte lì, altrimenti come il I trim di quest'anno)
+  const D=datiPrevisione(a,pvVaX(N)), s3=v=>(v[1]||0)+(v[2]||0)+(v[3]||0), perc=S.impostazioni.accantonamento[N]??S.impostazioni.accantonamento[a]??0.25;
+  const incP=s3(D.totE), ipotesi=incP<0.5, inc=ipotesi?Q[0].r.inc:incP, acc=inc*perc, stip=Q[3].r.netto, fN=s3(D.fisse), vN=s3(D.vari);
+  const pagN=D.pag.filter(x=>meseDi(x.data)<=3);
+  const P={inc,acc,netto:inc-acc,stip,fis:fN,vari:vN,avanzo:stip==null?null:stip-fN-vN,tFis:s3(D.fis),mesiFis:[...new Set(pagN.map(x=>meseDi(x.data)))]};
+  const L=[['Incassato','fatture incassate nel trimestre'],['Accantonamento','da spostare sul Revolut'],['Netto','= stipendio del trimestre dopo'],['Spese','fisse + variabili, da Unicredit'],['Avanza / manca','stipendio − spese'],['Tasse e Inarcassa','pagamenti del trimestre']];
+  const mesiTxt=ms=>ms.map(m=>MESI3[m-1]).join(', ');
+  const spese=(f,v)=>{const t=Math.max(f+v,1);return `<div class="v">${eu(f+v)}</div><div class="t4-bar"><i style="width:${f/t*100}%;background:var(--azzurro)"></i><i style="width:${v/t*100}%;background:var(--lavanda)"></i></div><div class="s">fisse ${eu(f)} · variabili ${eu(v)}</div>`};
+  const avz=(v,stip)=>v==null?`<div class="v">—</div><div class="s">manca lo stipendio del trimestre prima</div>`:`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+ ':''}${eu(v)}</span></div><div class="s">stipendio ${eu(stip/3)} al mese</div>`;
+  let h='<div></div>'+Q.map(x=>`<div class="t4-h ${x.stato}"><b>${ROMANI[x.q-1]} trimestre</b><small>${MESI3[x.q*3-3]}–${MESI3[x.q*3-1]} · ${x.stato==='chiuso'?'chiuso':x.stato==='corso'?'in corso':'da venire'}</small></div>`).join('')
+    +`<div class="t4-h anno"><b>Anno ${a}</b><small>totale</small></div><div class="t4-h fut" title="Stima dalla Previsione ${N}"><b>I trim ${N}</b><small>gen–mar · stima</small></div>`;
+  L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+    Q.forEach(x=>{const r=x.r,d=x.d;let c='';
+      if(i===0)c=`<div class="v">${eu(r.inc)}</div><div class="s">${x.nF} fattur${x.nF===1?'a':'e'}</div>`;
+      if(i===1){const res=d.accant-d.spostato, pass=x.stato!=='fut';
+        c=`<div class="v">${eu(d.accant)}</div><div class="s">${d.accant<0.5?'niente da accantonare':res<0.5?'<span class="t4-ok si">✓ spostato</span>':pass?`<span class="t4-ok no tb-clic" data-act="dafare" title="Si registra da Da fare, in alto">da spostare ${eu(res)}</span>`:`<span class="t4-ok da">a ${MESI3[x.q*3%12]}</span>`}</div>`}
+      if(i===2)c=`<div class="v">${eu(r.netto)}</div><div class="s">${eu(r.netto/3)} al mese da ${MESI3[x.q*3%12]}</div>`;
+      if(i===3)c=spese(r.fis,r.vari);
+      if(i===4)c=avz(r.avanzo,r.stip);
+      if(i===5){const t=x.fisc.reduce((s,m)=>s+m.eur,0);c=`<div class="v">${t>0.5?eu(t):'—'}</div><div class="s">${x.fisc.length?x.fisc.length+(x.fisc.length>1?' pagamenti':' pagamento')+': '+mesiTxt([...new Set(x.fisc.map(m=>meseDi(m.data)))]):'nessun pagamento'}</div>`}
+      h+=`<div class="t4-c${last}">${c}</div>`});
+    // colonna anno
+    const sm=k=>Q.reduce((t,x)=>t+(k(x)||0),0);let c='';
+    if(i===0)c=`<div class="v">${eu(sm(x=>x.r.inc))}</div><div class="s">${sm(x=>x.nF)} fatture</div>`;
+    if(i===1)c=`<div class="v">${eu(sm(x=>x.d.accant))}</div><div class="s">spostati ${eu(sm(x=>x.d.spostato))}</div>`;
+    if(i===2)c=`<div class="v">${eu(sm(x=>x.r.netto))}</div><div class="s">${eu(sm(x=>x.r.netto)/12)} al mese</div>`;
+    if(i===3)c=`<div class="v">${eu(sm(x=>x.r.fis+x.r.vari))}</div><div class="s">${eu(sm(x=>x.r.fis+x.r.vari)/12)} al mese</div>`;
+    if(i===4){const ok=Q.filter(x=>x.r.avanzo!=null), v=ok.reduce((t,x)=>t+x.r.avanzo,0);c=`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+ ':''}${eu(v)}</span></div><div class="s">${ok.filter(x=>x.r.avanzo>=0).length} su ${ok.length} in attivo</div>`}
+    if(i===5)c=`<div class="v">${eu(sm(x=>x.fisc.reduce((t,m)=>t+m.eur,0)))}</div><div class="s">${sm(x=>x.fisc.length)} pagamenti</div>`;
+    h+=`<div class="t4-c anno${last}">${c}</div>`;
+    // I trimestre dell'anno dopo
+    c='';
+    if(i===0)c=`<div class="v">${eu(P.inc)}</div><div class="s">${ipotesi?`come il I trim ${a}`:`entrate della Previsione ${N}`}</div>`;
+    if(i===1)c=`<div class="v">${eu(P.acc)}</div><div class="s"><span class="t4-ok da">${Math.round(perc*100)}% · ad apr</span></div>`;
+    if(i===2)c=`<div class="v">${eu(P.netto)}</div><div class="s">${eu(P.netto/3)} al mese da apr</div>`;
+    if(i===3)c=spese(P.fis,P.vari);
+    if(i===4)c=avz(P.avanzo,P.stip);
+    if(i===5)c=`<div class="v">${P.tFis>0.5?eu(P.tFis):'—'}</div><div class="s">${P.mesiFis.length?'dal Revolut: '+mesiTxt(P.mesiFis):'nessun pagamento'}</div>`;
+    h+=`<div class="t4-c fut${last}">${c}</div>`;
+  });
+  $('#main').innerHTML=`<div class="t4"><div class="tq-testa"><h1>Trimestri ${a}</h1><span class="tq-mesi">i numeri di ogni trimestre</span><span class="tb-scen" title="La colonna in grigio è una stima: spese dalla Previsione ${N}, stipendio = netto del IV trim ${a}">in grigio: stima</span></div><div class="t4-g">${h}</div></div>`;
+})()}
+
 function renderTrimestreB(){conScen(()=>{
   const a=S.anno, q=+UI.trim||1, o=new Date(), e0=v=>(v<-0.5?'− ':'')+'€ '+numIt(Math.abs(Math.round(v))).replace(/,00$/,'');
   const oggiK=o.getFullYear()===a?o.getMonth()+1:(o.getFullYear()>a?13:0);
@@ -4411,7 +4507,7 @@ function renderCalendario(){
     ${kpi('k-t','fiscali','Tasse, Inarcassa',e0(tas30),tas30>0.5?(rev>=tas30-0.5?`<span class="ok">Revolut ${e0(rev)}: bastano</span>`:`<span class="no">Revolut ${e0(rev)}: mancano ${e0(tas30-rev)}</span>`):`sul Revolut ${e0(rev)}`)}</div>`;
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
-  const riga=(x,r)=>{const att=x.tipo==='acc'?`data-tb-acc="${Math.round(x.eur*100)/100}" data-tb-per="${x.a}-${x.q}" title="Clicca per registrare il giroconto Unicredit → Revolut"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
+  const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
     return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
@@ -4502,7 +4598,8 @@ function renderTrimestreInArrivo(){
 function renderPagina(){
   const p=UI.pagina;
   if(p==='home') return renderHome();
-  if(p==='trimestre') return renderTrimestreB(); // Paolo 13/11: proposta B "Bilancio e cose da fare" (il vecchio renderTrimestre resta nel codice)
+  if(p==='trimestre') return renderTrimestri(); // Paolo 1/12: una pagina, 4 colonne + anno + I trim dell'anno dopo
+  if(p==='trimestreB') return renderTrimestreB(); // Paolo 13/11: proposta B "Bilancio e cose da fare" (il vecchio renderTrimestre resta nel codice)
   if(p==='movimenti') return renderMovimenti();
   if(p==='impostazioni') return renderImpostazioni();
   if(p==='fatture') return renderFatture();
@@ -4998,6 +5095,42 @@ function pp2Righe(X){const e0=v=>(v<-0.5?'− ':'')+euro(Math.round(Math.abs(v))
   return L.map(r=>({...r,pt:e0(r.p),dt:e0(r.d),no:r.d<-0.5}));
 }
 // computer: finestra piccola, un solo campo
+// Paolo 1/12/2026: un posto solo per le cose da aggiornare a mano: accantonamento sul Revolut e conto cointestato
+// (più il saldo del deposito, che si aggiorna a inizio mese). Pulsante "Da fare" nella barra in alto.
+function datiDaFare(){
+  const o=new Date(), a=o.getFullYear(), oQ=Math.ceil((o.getMonth()+1)/3), oggi=oggiISO();
+  const acc=[];
+  const trim=[];for(let q=1;q<=4;q++)trim.push([a,q]);trim.unshift([a-1,4]);
+  for(const [aa,qq] of trim){if(aa===a&&qq>oQ)continue;let T=null;try{T=datiTrim(aa,qq)}catch(e){}
+    if(!T||T.a!==aa||T.q!==qq||T.accant<0.5)continue;const res=T.accant-T.spostato, corso=aa===a&&qq===oQ;
+    if(corso)acc.push({st:'',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa} · in corso`,sub:`dovuti finora ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}: si spostano a inizio ${MESI[(qq*3)%12]}`,res});
+    else if(res>=0.5)acc.push({st:'no',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: da spostare`,sub:`dovuti ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res,fare:true});
+    else if(aa===a&&qq===oQ-1||(oQ===1&&aa===a-1))acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: spostato`,sub:`${euro(T.spostato)} sul Revolut`,res:0})}
+  const C=datiCoi(a), coiRit=C.L.filter(c=>!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
+  const dep=S.conti.find(c=>c.id==='DEPOSITO'), D=dep?infoDeposito(dep,a):null;
+  const n=acc.filter(x=>x.fare).length+coiRit.length+(D&&D.daAgg?1:0);
+  return {acc,C,coiRit,coiMese,dep,D,n};
+}
+function apriDaFare(){
+  const X=datiDaFare(), r=(st,tit,sub,dx)=>`<div class="df-r ${st}"><span class="c">${st==='ok'?'✓':st==='no'?'!':'·'}</span><span><b>${tit}</b><small>${sub}</small></span>${dx||''}</div>`;
+  const rev=S.conti.find(c=>c.tipo==='salvadanaio');
+  let h=`<div class="df-sez"><h4>${ico('salvadanaio')}Accantonamento sul Revolut<span class="df-x">sul Revolut oggi ${euro(saldoContoAl(rev?rev.id:'REVOLUT',oggiISO()))}</span></h4>`
+    +(X.acc.length?X.acc.map(x=>r(x.st,x.tit,x.sub,x.fare?`<button class="btn piccolo" data-tb-acc="${Math.round(x.res*100)/100}" data-tb-per="${x.a}-${x.q}" title="Registra il giroconto Unicredit → Revolut">registra ${euro(x.res)}</button>`:`<span class="n">${x.res>=0.5?euro(x.res):''}</span>`)).join(''):r('ok','Niente da spostare','nessun accantonamento in sospeso'))+'</div>';
+  const coi=X.C.coi, q=X.C.q;
+  h+=`<div class="df-sez"><h4>${ico('cointestato')}${esc(coi.nome||'Conto cointestato')}<span class="df-x">saldo oggi ${euro(X.C.saldoOggi)} · tua metà ${euro(X.C.saldoOggi*q)}</span></h4>`
+    +(X.coiRit.length?X.coiRit.map(c=>r('no',esc(nomeCoi(c.ogg)||nomeCoi(c.cat)),`${dataIt(c.data).slice(0,5)} · passata: è fatta?`,`<span class="n">${+c.acc?'+ '+euro(+c.acc):'− '+euro(+c.add)}</span><button class="btn chiaro piccolo" data-df-coi="${c.id}" title="Segna come fatta">✓ fatta</button>`)).join(''):r('ok','Voci passate tutte segnate',X.coiMese.length?`ancora ${X.coiMese.length} ${X.coiMese.length===1?'voce prevista':'voci previste'} entro fine mese`:'confronta il saldo con la banca'))
+    +`<div class="df-az"><button class="btn chiaro piccolo" data-df-coi-nuova>+ voce del cointestato</button><button class="btn chiaro piccolo" data-df-pag="cointestato">apri la pagina →</button></div></div>`;
+  if(X.dep&&X.D)h+=`<div class="df-sez"><h4>${ico('deposito')}${esc(X.dep.nome)}</h4>`+r(X.D.daAgg?'no':'ok',X.D.daAgg?`Aggiorna il saldo di ${MESI[new Date().getMonth()]}`:'Saldo aggiornato',X.D.ult?`ultimo aggiornamento ${dataIt(X.D.ult)}`:'mai aggiornato',`<button class="btn ${X.D.daAgg?'':'chiaro '}piccolo" data-dep-agg="${esc(X.dep.id)}">⟳ aggiorna</button>`)+'</div>';
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra df-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <h3>Da fare</h3>${h}<div class="azioni"><button class="btn" data-act="chiudi">Chiudi</button></div></div></div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-act="dafare"]')){e.preventDefault();e.stopPropagation();apriDaFare();return}
+  const k=e.target.closest('[data-df-coi]');if(k){e.stopPropagation();const c=S.cointestato.find(x=>x.id===+k.dataset.dfCoi);if(c)modifica(()=>c.ok=true);apriDaFare();return}
+  if(e.target.closest('[data-df-coi-nuova]')){e.stopPropagation();apriMovimento(null,'coi');return}
+  const p=e.target.closest('[data-df-pag]');if(p){e.stopPropagation();chiudi();UI.pagina=p.dataset.dfPag;salvaUI();render();window.scrollTo(0,0);return}
+},true);
+
 function apriPosso(){
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra pp-fin pp2" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>Posso permettermelo?</h3>
@@ -6023,8 +6156,8 @@ function misuraTesta(){
   const av=$('#avviso');if(av) r.setProperty('--avviso-h',av.offsetHeight+'px');
   if(te) r.setProperty('--testa-h',te.getBoundingClientRect().height+'px');
 }
-let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestreB();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
-if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestreB();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});
+let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
+if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});
 /* Selezione di più righe: somma come nei fogli di calcolo */
 const SEL=new Set(); let ultimoSel=null;
 const chiaveRiga=tr=>tr.dataset.id?+tr.dataset.id:'c'+tr.dataset.coiId;
