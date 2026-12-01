@@ -8564,7 +8564,7 @@ function bvDomande(){ // Paolo 26/11: due domande sul mese; la risposta compare 
   const bud2=()=>{const P=X.corr?budStip(X.a,X.m):null;if(!P||P.T==null||!P.completo)return bud();const f=v=>e0(v);
     if(P.rim<-0.5)return {v:'− '+f(-P.rim),s:`hai superato il budget di ${f(P.T)}`,cl:'no'};
     const da=P.restaStip>=-0.5?(P.ext>0.5?`<b class="mb-sti">${f(P.restaStip)} stipendio</b> + <b class="mb-ris${P.troppo?' no':''}">${f(P.ext)} risparmi</b>`:`<b class="mb-sti">tutti dallo stipendio</b>`):`<b class="mb-ris${P.troppo?' no':''}">tutti dai risparmi</b> · già usati ${f(P.usatiRis)} di ${f(P.ext)}`;
-    return {v:f(P.rim),s:`${da}${P.troppo?`<br><b class="mb-ris no">risparmio dell'anno solo ${f(Math.max(0,P.risp))}</b>`:''}`,cl:P.restaStip<-0.5?'ris':''}};
+    return {v:f(P.rim),s:`${da}`,cl:P.restaStip<-0.5?'ris':''}};
   return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud2)).replace('class="mb-bv-t mb-bv-q','class="mb-bv-t mb-bv-q mb-bv-2')}
 function pBenvenuto(){ // schermata di saluto: niente cifre, solo le cose da fare al volo (anche davanti a un cliente)
   const o=new Date(), hh=o.getHours(), nome=(S.impostazioni.nome??'').trim(), sal=hh>=5&&hh<13?'Buongiorno':hh<18?'Buon pomeriggio':'Buonasera';
