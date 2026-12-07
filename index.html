@@ -895,8 +895,9 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .fm-n{font-size:var(--f-mini);color:var(--grigio);margin-top:3px;border-top:1.5px solid var(--div);width:100%;text-align:center;padding-top:2px}
 .fm-col.ora .fm-n{color:var(--inchiostro);font-weight:700}
 .fm-leg{gap:8px !important}.fm-leg span{display:inline-flex;align-items:center;gap:3px}.fm-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid var(--inchiostro)}
-.ft-ttab{grid-template-columns:auto 26px repeat(5,minmax(0,1fr));column-gap:6px;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums}
-.ft-ttab>.r>.ft-md:nth-child(6){border-left:1.5px solid var(--div);padding-left:6px}
+.ft-ttab{grid-template-columns:auto minmax(40px,100px) 26px repeat(5,auto);column-gap:0;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums}
+.ft-ttab>.r>.tq-cr-b{margin-left:10px}
+.ft-ttab>.r>.ft-md:nth-child(7){border-left:1.5px solid var(--div);padding-left:12px}
 .ft-ttab>.r.tot>*{font-weight:700;border-top:1.5px solid var(--div);border-bottom:0}
 .ft-ttab>.r.tot>:first-child{font-size:var(--f-mini);text-transform:uppercase;color:var(--grigio)}
 .ft-ttab>.r.h>*{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;color:var(--grigio);border-bottom:1.5px solid var(--div);padding:2px 0}
@@ -4718,8 +4719,8 @@ function renderFatture(){
   // per tipo
   const perT=tipiFat().map(([t,nm,col])=>{const xs=L.filter(x=>x.f.tipo===t), v=xs.reduce((s,x)=>s+x.c.conBollo,0), pr=xs.reduce((s,x)=>s+(+x.f.prest||0),0), nt=xs.reduce((s,x)=>s+x.c.netto,0);return {t,nm,col,n:xs.length,v,pr,nt,media:xs.length?pr/xs.length:0,mNet:xs.length?nt/xs.length:0}});
   const i0=v=>numIt(Math.round(v)).replace(/,00$/,''), totN=L.length, totPr=perT.reduce((s,r)=>s+r.pr,0);
-  const tipoR=perT.map(r=>`<div class="r" title="${r.nm}: ${r.n} ${r.n===1?'pratica':'pratiche'} · ${vol?Math.round(r.v/vol*100):0}% del volume"><span><i class="ft-tipo" style="--c:${r.col}">${r.nm}</i></span><span class="n">${r.n}</span><span class="n">${i0(r.pr)}</span><b class="n">${i0(r.v)}</b><span class="n ft-nt">${i0(r.nt)}</span><span class="n ft-md">${r.n?i0(r.media):'—'}</span><span class="n ft-nt ft-md">${r.n?i0(r.mNet):'—'}</span></div>`).join('')
-    +`<div class="r tot"><span>totale</span><span class="n">${totN}</span><span class="n">${i0(totPr)}</span><b class="n">${i0(vol)}</b><span class="n ft-nt">${i0(netto)}</span><span class="n ft-md">${totN?i0(totPr/totN):'—'}</span><span class="n ft-nt ft-md">${totN?i0(netto/totN):'—'}</span></div>`;
+  const tipoR=perT.map(r=>`<div class="r" title="${r.nm}: ${r.n} ${r.n===1?'pratica':'pratiche'} · ${vol?Math.round(r.v/vol*100):0}% del volume"><span><i class="ft-tipo" style="--c:${r.col}">${r.nm}</i></span><span class="tq-cr-b"><i style="width:${vol?r.v/vol*100:0}%;background:${r.col}"></i></span><span class="n">${r.n}</span><span class="n">${i0(r.pr)}</span><b class="n">${i0(r.v)}</b><span class="n ft-nt">${i0(r.nt)}</span><span class="n ft-md">${r.n?i0(r.media):'—'}</span><span class="n ft-nt ft-md">${r.n?i0(r.mNet):'—'}</span></div>`).join('')
+    +`<div class="r tot"><span>totale</span><span></span><span class="n">${totN}</span><span class="n">${i0(totPr)}</span><b class="n">${i0(vol)}</b><span class="n ft-nt">${i0(netto)}</span><span class="n ft-md">${totN?i0(totPr/totN):'—'}</span><span class="n ft-nt ft-md">${totN?i0(netto/totN):'—'}</span></div>`;
   const calcSalv=UI.fcX||'', daSalv=UI.fcDa||'prest';
   $('#main').innerHTML=`<div class="tq ft">
     <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">fatture per data di emissione · l'incasso si segna con la spunta</span></div>
@@ -4728,7 +4729,7 @@ function renderFatture(){
       <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
-        <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab"><div class="r h"><span></span><span class="n" title="numero di pratiche">n.</span><span class="n" title="totale delle prestazioni">prestaz.</span><span class="n" title="volume d'affari = prestazioni + bolli">volume</span><span class="n" title="totale netto (lordo − accantonamento)">netto</span><span class="n ft-md" title="prestazione media per pratica">media</span><span class="n ft-md" title="netto medio per pratica (lordo − ${Math.round(perc*100)}%)">media netta</span></div>${tipoR}</div></section>
+        <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab"><div class="r h"><span></span><span title="quota del volume d'affari">quota</span><span class="n" title="numero di pratiche">n.</span><span class="n" title="totale delle prestazioni">prestaz.</span><span class="n" title="volume d'affari = prestazioni + bolli">volume</span><span class="n" title="totale netto (lordo − accantonamento)">netto</span><span class="n ft-md" title="prestazione media per pratica">media</span><span class="n ft-md" title="netto medio per pratica (lordo − ${Math.round(perc*100)}%)">media netta</span></div>${tipoR}</div></section>
         <section class="tq-p ft-calc"><h3>${ico('netto')} Calcola una fattura<small class="pp-w">accantono ${pillPerc('calc',percCalc())}${UI.fcPerc!=null&&Math.abs(UI.fcPerc-perc)>1e-9?`<button class="pp-r" data-pp-reset title="Torna alla percentuale dell'anno (${Math.round(perc*100)}%)">↺</button>`:''}</small></h3>
           <div class="fc-in"><span class="fc-da">${[['prest','prestazione'],['lordo','lordo'],['netto','netto']].map(([v,n])=>`<button data-fc-da="${v}" class="${daSalv===v?'on':''}">${n}</button>`).join('')}</span><label>€<input id="fc-x" inputmode="decimal" placeholder="importo" value="${esc(calcSalv)}"></label></div>
           <div id="fc-out"></div></section>
