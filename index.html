@@ -5068,8 +5068,8 @@ function ppCalcola(imp,m0,nr){ // m0 = mese della (prima) spesa, nr = rate mensi
   const rata=imp/nr, mesiR=[];for(let i=0;i<nr;i++)mesiR.push(m0+i);
   const dentro=mesiR.filter(m=>m<=12);
   const spM=m=>{const F=speseUni(a,[m],'fisse'),V=speseUni(a,[m],'variabili'),T=speseUni(a,[m],'tetto');return {f:F.pag+F.prv,v:V.pag+V.prv,vt:T.pag+T.prv,t:F.pag+F.prv+V.pag+V.prv}};
-  const limM=m=>{const n=nettoTrim(a,Math.ceil(m/3)-1);return n==null?null:n/3};
-  const q=Math.ceil(m0/3), msQ=[q*3-2,q*3-1,q*3], stQ=nettoTrim(a,q-1);
+  const limM=m=>{const n=nettoTrim(a,Math.ceil(m/3)-1);return n==null?null:n/3+aggiuntiUni(a,[m])}; // Paolo 16/12: + soldi girati su Unicredit dagli altri conti
+  const q=Math.ceil(m0/3), msQ=[q*3-2,q*3-1,q*3], stQ0=nettoTrim(a,q-1), stQ=stQ0==null?null:stQ0+aggiuntiUni(a,msQ);
   const spQ=msQ.reduce((s,m)=>s+spM(m).t,0), rateQ=dentro.filter(m=>msQ.includes(m)).length*rata;
   const restaQ=stQ==null?null:stQ-spQ, dopoQ=restaQ==null?null:restaQ-rateQ;
   const lim=limM(m0), sm=spM(m0), restaM=lim==null?null:lim-sm.t, dopoM=restaM==null?null:restaM-rata;
@@ -6417,7 +6417,9 @@ const BOLLE=[
 let HM=null;
 function movMese(a,m){return S.movimenti.filter(x=>annoDi(x.data)===a&&meseDi(x.data)===m)}
 // tetto mensile delle spese variabili: S.impostazioni.tetto[anno]={base, m:{mese:importo}}
-function tettoMese(a,k){const T=((S.impostazioni.tetto||{})[a]);if(!T)return null;const v=T.m&&T.m[k]!=null?+T.m[k]:T.base!=null?+T.base:null;return v!=null&&v>0?v:null}
+// Paolo 16/12: i soldi girati su Unicredit dagli altri conti si aggiungono anche al budget delle variabili del mese
+function tettoMese(a,k){const v=tettoMese0(a,k);return v==null?null:v+aggiuntiUni(a,[k])}
+function tettoMese0(a,k){const T=((S.impostazioni.tetto||{})[a]);if(!T)return null;const v=T.m&&T.m[k]!=null?+T.m[k]:T.base!=null?+T.base:null;return v!=null&&v>0?v:null}
 function tettoVar(a,ms){const L=ms==null?[1,2,3,4,5,6,7,8,9,10,11,12]:[].concat(ms);let s=0;for(const k of L){const v=tettoMese(a,k);if(v==null)return null;s+=v}return s}
 function tettoCl(v,t){return t==null?'':v>t+0.5?'no':v>t*0.8?'att':'ok'}
 function limiteBudget(a,m,cat){const b=((S.budget||{})[a]||{})[cat];return b&&b[m]!=null?b[m]:null}
@@ -7340,10 +7342,10 @@ function h3Tetto(X){if(!X.corr)return '';const sp=X.VT.pag, pl=X.TV, q=`${X.a}-$
 // Paolo 1/12/2026: il budget delle variabili parte da stipendio − fisse (e spese di coppia). Se il budget del mese è più alto,
 // la differenza viene dai risparmi (avanzi dei mesi prima, NON il deposito Revolut); se è più basso, la differenza si mette via.
 function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=speseUni(a,[m],'coppia'), VT=speseUni(a,[m],'tetto');
-  const stip=D.bud, fisse=F.pag+F.prv+CP.pag+CP.prv, base=stip-fisse, T=tettoMese(a,m), sp=VT.pag+VT.prv;
+  const stip=D.bud, fisse=F.pag+F.prv+CP.pag+CP.prv, base=stip-fisse, T=tettoMese(a,m), T0=tettoMese0(a,m), sp=VT.pag+VT.prv;
   const ext=T!=null?Math.max(0,T-Math.max(0,base)):0, dalStip=T!=null?Math.min(T,Math.max(0,base)):Math.max(0,base);
   let risp=0;for(let q=1;q<=Math.ceil(m/3);q++){const Q=trimB(a,q);if(Q&&Q.avanzo!=null)risp+=Q.avanzo} // = riquadro Risparmio dell'anno della Home
-  return {stip,agg:D.agg,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
+  return {stip,agg:D.agg,T0,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
 function barra2(P){const T=P.T||1;return `<i class="b2"><i class="b2s" style="width:${P.dalStip/T*100}%"></i><i class="b2r" style="width:${P.ext/T*100}%"></i><i class="b2u" style="width:${Math.min(100,P.sp/T*100)}%"></i></i>`}
 function stripBudget(a,m){if(budStip(a,m).T!=null&&budStip(a,m).completo)return ''; // Paolo 1/12 pomeriggio (C): niente striscia, il numero sta solo nel riquadro nero
   return stripBudget0(a,m)}
@@ -7404,9 +7406,9 @@ function budCard(X,oriz){const P=budStip(X.a,X.m), q=`${X.a}-${Math.ceil(X.m/3)}
   const riga=(cls,tit,sub,tot,us,resta,fin)=>`<div class="h4-r ${cls}"><div class="h4-rt"><span><b>${tit}</b><small>${sub}</small></span><span class="h4-rv">${fin?'<em>finito</em>':`<b>${eE(resta)}</b><small>restano</small>`}</span></div><i class="h4-bar"><i style="width:${tot>0?Math.min(100,us/tot*100):0}%"></i></i><small class="h4-us">${us>0.5?`usati ${eE(us)} di ${eE(tot)}`:`${eE(tot)}, non ancora toccati`}</small></div>`;
   const r1=riga('st','1 · Dallo stipendio',`stipendio ${eE(P.stip-P.agg)}${P.agg>0.5?' + '+eE(P.agg)+' da altri conti':''} − fisse ${eE(P.fisse)}`,base,usS,rS,rS<0.5&&P.sp>0);
   const r2=P.ext>0.5?riga('ri','2 · Poi dai risparmi',rS>0.5?'li tocchi quando lo stipendio è finito':'stai usando i risparmi',P.ext,usR,rR,rR<0.5&&usR>0):'';
-  if(oriz==='mese') return `<section class="tq-p h4-bud oriz mese ${over?'no':''}" data-tb-tet="${q}"><div class="h4-bt"><small>${ico('salvadanaio')} Puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T)} − spese fatte ${eE(P.sp)}</span></div><div class="h4-rr col">${r1}${r2}</div><div class="h4-mt sc">${meseTiles(X)}</div></section>`;
+  if(oriz==='mese') return `<section class="tq-p h4-bud oriz mese ${over?'no':''}" data-tb-tet="${q}"><div class="h4-bt"><small>${ico('salvadanaio')} Puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T0)}${P.agg>0.5?' + '+eE(P.agg)+' da altri conti':''} − spese fatte ${eE(P.sp)}</span></div><div class="h4-rr col">${r1}${r2}</div><div class="h4-mt sc">${meseTiles(X)}</div></section>`;
   return `<section class="tq-p h4-bud ${over?'no':''} ${oriz===true?'oriz':''} ${oriz==='stretto'?'oriz col2':''}" data-tb-tet="${q}" title="Clicca per cambiare il budget">
-    <div class="h4-bt"><small>${ico('salvadanaio')} Questo mese puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T)} − spese fatte ${eE(P.sp)}</span></div>
+    <div class="h4-bt"><small>${ico('salvadanaio')} Questo mese puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T0)}${P.agg>0.5?' + '+eE(P.agg)+' da altri conti':''} − spese fatte ${eE(P.sp)}</span></div>
     <div class="h4-rr">${r1}${r2}${over?`<p class="h4-over">Hai superato il budget di ${eE(-P.rim)}</p>`:''}</div></section>`}
 function meseTiles(X){const {B,e0}=X, dp=X.F.prv+X.V.prv, carte=X.conti.filter(r=>r.carta).reduce((t,r)=>t+r.cifra,0);
   const t=(ic,tit,v,sub,att)=>`<div class="h4-m m-${ic}" ${att||''}><small>${ico(ic)}${tit}</small><b>${v}</b><span>${sub}</span></div>`;
