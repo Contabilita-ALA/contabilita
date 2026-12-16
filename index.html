@@ -1661,7 +1661,7 @@ table.mov td{overflow:hidden}table.mov td select,table.mov td input{max-width:10
 .tp-box{margin-top:14px;border-top:1px dashed var(--grigio-chiaro);padding-top:10px}.tp-box h4{font:700 var(--f-testo) var(--font-titoli);margin:0 0 4px}.tp-box p{margin:0 0 8px;font-size:var(--f-testo)}
 .tp-ris{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;background:var(--salvia-ch);border-radius:9px;padding:7px 12px;font-size:var(--f-testo)}.tp-ris b{font-family:var(--font-titoli)}
 .ps-fin{max-height:90vh;overflow:auto}.ps h4{font:700 var(--f-testo) var(--font-titoli);margin:14px 0 5px;display:flex;align-items:baseline;gap:8px}.ps h4 small{font:500 var(--f-piccolo) var(--font);color:var(--grigio)}
-.ps-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ps-kpi>div{background:var(--panna);border-radius:9px;padding:6px 10px;display:flex;flex-direction:column}
+.ps-kpi{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.ps-kpi>div{background:var(--panna);border-radius:9px;padding:6px 10px;display:flex;flex-direction:column}
 .ps-kpi small{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--grigio)}.ps-kpi b{font:700 var(--f-cifra) var(--font-titoli)}
 .ps-kpi .no{background:var(--corallo-ch)}.ps-kpi .no b{color:var(--rosso)}.ps-kpi .ok{background:var(--salvia-ch)}.ps-kpi .ok b{color:var(--verde)}
 .ps ul{margin:0;padding-left:18px;font-size:var(--f-testo);line-height:1.45}.ps li{margin:3px 0}
@@ -3948,7 +3948,7 @@ function trimB(a,q){ // numeri di un trimestre, solo movimenti di Unicredit (si 
   const su=(f,m)=>d.mov.filter(x=>!x.giro&&daUni(x)&&(m==null||meseDi(x.data)===m)&&f(bollaMov(x),x)).reduce((s,x)=>s+x.eur,0);
   const r={a,q,d,su,nome:ROMANI[q-1]+' trim'+(a!==S.anno?' '+a:''),inc:-su(b=>b==='entrate'),att:su(b=>b==='fiscali'),
     netto:nettoTrim(a,q),stip:nettoTrim(a,q-1),fis:su(b=>b==='fisse'),vari:su(b=>b==='variabili')};
-  r.avanzo=r.stip==null?null:r.stip-r.fis-r.vari;
+  r.agg=aggiuntiUni(a,d.mesi); r.avanzo=r.stip==null?null:r.stip+r.agg-r.fis-r.vari; // Paolo 16/12: + giroconti arrivati su Unicredit dagli altri conti
   return r;
 }
 /* ===== Quanto devo fatturare (Paolo 13/11/2026) =====
@@ -4036,7 +4036,7 @@ function obMesi(a,D){ // anno a: stipendio (netto del trim prima ÷ 3) − fisse
   const st={};[1,2,3,4].forEach(q=>{const n=nettoTrim(a,q-1);st[q]=n==null?null:n/3});
   let cum=0;return [1,2,3,4,5,6,7,8,9,10,11,12].map(m=>{const F0=speseUni(a,[m],'fisse'), V0=speseUni(a,[m],'variabili'), T0=speseUni(a,[m],'tetto'), fut=m>mO, cor=m===mO, tm=tettoMese(a,m);
     const F=fut?Math.max(F0.pag+F0.prv,mF):F0.pag+F0.prv, V=fut?(tm!=null?tm+mC:Math.max(V0.pag+V0.prv,mV)):V0.pag+V0.prv, Vt=fut?(tm??V):T0.pag+T0.prv, s=st[Math.ceil(m/3)];
-    const r=s==null?null:s-F-V;if(r!=null)cum+=r;return {a,m,fut,cor,st:s,F,V,Vt,tm,r,cum}})}
+    const r=s==null?null:s+aggiuntiUni(a,[m])-F-V;if(r!=null)cum+=r;return {a,m,fut,cor,st:s,F,V,Vt,tm,r,cum}})}
 function obMesiN(a){ // anno dopo, dalla Previsione: stipendio del I trim = netto del IV trim di quest'anno, poi netto dei trimestri dell'anno dopo
   let PV=null;try{PV=datiPrevisione(a,pvVaX(a+1))}catch(e){}
   const sm=(v,mm)=>mm.reduce((s,m)=>s+((v||{})[m]||0),0), netQ=k=>{const mm=[k*3-2,k*3-1,k*3], e=sm(PV.totE,mm);return e-e*PV.perc};
@@ -5246,7 +5246,7 @@ function datiConti(a){
     const qq=ROMANI.indexOf(mm[1])+1;let aa=mm[2]?+mm[2]:annoDi(x.data);if(!mm[2]&&qq*3-2>meseDi(x.data))aa--;return {a:aa,q:qq}};
   const giriDep=S.movimenti.filter(x=>x.giro&&x.verso===depId&&x.ok&&(annoDi(x.data)===a||annoDi(x.data)===a+1));
   const trim=[1,2,3,4].map(k=>{const ms=[k*3-2,k*3-1,k*3], fu=k>qOra, cor=k===qOra;
-    const st=nettoTrim(a,k-1), sp=fu?null:speseMesi(ms,!cor) /* Paolo 19/11: il trimestre in corso sempre intero (spese pagate + previste), con incassato e con previsto */, av=st==null||fu?null:st-sp;
+    const st=nettoTrim(a,k-1), sp=fu?null:speseMesi(ms,!cor) /* Paolo 19/11: il trimestre in corso sempre intero (spese pagate + previste), con incassato e con previsto */, av=st==null||fu?null:st+aggiuntiUni(a,ms)-sp;
     const messo=giriDep.filter(x=>{const t=trimDi(x);return t&&t.a===a&&t.q===k}).reduce((s,x)=>s+x.eur,0);
     const coi=(DC.mesi[k*3].saldo-(k===1?DC.ini:DC.mesi[k*3-3].saldo))*q;
     const int=S.movimenti.filter(x=>annoDi(x.data)===a&&ms.includes(meseDi(x.data))&&x.ok&&!x.giro&&x.cat==='interessi').reduce((s,x)=>s-x.eur,0);
@@ -6684,7 +6684,7 @@ function renderTrimestre(){
   const righeR=[];for(let k=1;k<=4;k++){const dk=datiEsatti(a,k), cor=k===qOggi, fu=k>qOggi;
     const st=nettoDi(datiEsatti(k===1?a-1:a,k===1?4:k-1))??nettoTrim(a,k-1);
     const sp=dk&&!fu?dk.mov.filter(x=>!x.giro&&(x.ok||cor)&&daUni(x)&&fs(bollaMov(x))).reduce((s,x)=>s+x.eur,0):0;
-    righeR.push({k,cor,fu,st,sp,av:st==null||fu?null:st-sp,messo:messoDi(a,k)})}
+    righeR.push({k,cor,fu,st,sp,av:st==null||fu?null:st+aggiuntiUni(a,[k*3-2,k*3-1,k*3])-sp,messo:messoDi(a,k)})}
   const chiusi=righeR.filter(r=>!r.cor&&!r.fu&&r.av!=null), totAv=chiusi.reduce((s,r)=>s+r.av,0), totMes=righeR.reduce((s,r)=>s+r.messo,0), daSp=Math.max(0,totAv-totMes);
   const salDep=(reali[Math.max(1,mc)]||{})[depId];
   const pc=v=>(v<0?'− ':'')+Math.abs(Math.round(v*100))+'%';
@@ -6804,15 +6804,22 @@ function nettoTrim(a,q){ // netto del trimestre: entrate su Unicredit − accant
   const su=f=>d.mov.filter(x=>!x.giro&&daUni(x)&&f(bollaMov(x))).reduce((s,x)=>s+x.eur,0);
   return -su(b=>b==='entrate')-d.accNetto-su(b=>b==='fiscali');
 }
+// Paolo 16/12/2026: i giroconti che arrivano su Unicredit da un altro tuo conto (Revolut, deposito, cointestato…) sono soldi in più
+// da spendere nel mese: si sommano allo stipendio, così una spesa o un prelievo fatto con quei soldi non diventa uno sforo.
+function aggiuntiUni(a,mesi){const carta=id=>(S.conti.find(c=>c.id===id)||{}).addebito==='CONTO';
+  return S.movimenti.filter(x=>x.giro&&x.verso==='CONTO'&&x.conto!=='CONTO'&&!carta(x.conto)&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).reduce((s,x)=>s+x.eur,0)}
+function daChiAgg(a,mesi){const c=new Set(S.movimenti.filter(x=>x.giro&&x.verso==='CONTO'&&x.conto!=='CONTO'&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).map(x=>x.conto));
+  return c.size===1&&c.has('REVOLUT')?'da Revolut':'da altri conti'}
 function dispPeriodo(a,ms){ // quanto puoi davvero spendere nel periodo
   const mesi=ms==null?[1,2,3,4,5,6,7,8,9,10,11,12]:(Array.isArray(ms)?ms:[ms]);
-  let bud=0;const mesiB=[];for(const m of mesi){const n=nettoTrim(a,Math.ceil(m/3)-1);if(n!=null){bud+=n/3;mesiB.push(m)}}
+  let stip=0;const mesiB=[];for(const m of mesi){const n=nettoTrim(a,Math.ceil(m/3)-1);if(n!=null){stip+=n/3;mesiB.push(m)}}
+  const agg=aggiuntiUni(a,mesiB), bud=stip+agg;
   const sel=x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data));
   const fisseU=S.movimenti.filter(x=>sel(x)&&!x.giro&&daUni(x)&&bollaMov(x)==='fisse').reduce((s,x)=>s+x.eur,0);
   const k0=mesi[0]-1, prev=saldiMensili(a,false);
   const revIni=k0<1?(+(S.impostazioni.saldiIniziali[a]||{}).REVOLUT||0):((prev[k0]||{}).REVOLUT||0);
   const revVers=S.movimenti.filter(x=>sel(x)&&x.giro&&x.verso==='REVOLUT').reduce((s,x)=>s+x.eur,0);
-  return {bud,mesiB,completo:mesiB.length===mesi.length,fisseU,revIni,revVers,rev:revIni+revVers};
+  return {bud,stip,agg,mesiB,completo:mesiB.length===mesi.length,fisseU,revIni,revVers,rev:revIni+revVers};
 }
 // Paolo 15/11/2026: le spese con nota DA DIVIDERE (di coppia, conto a parte su Splitwise) restano nel saldo ma stanno FUORI dal tetto delle variabili,
 // come le spese per l'attività pagate da Unicredit. id 'tetto' = variabili senza quelle di coppia; 'coppia' = le variabili di coppia (le fisse di coppia, es. bollette, restano fisse)
@@ -6850,6 +6857,7 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const a=aa??S.anno, mesi=mm||mesiSel(UI.mese)||[1,2,3,4,5,6,7,8,9,10,11,12];
   let bud=0,manca=0;const mesiB=[];for(const m of mesi){const n=nettoTrim(a,Math.ceil(m/3)-1);if(n==null)manca++;else{bud+=n/3;mesiB.push(m)}}
   if(!mesiB.length) return '';
+  const agg=aggiuntiUni(a,mesiB); bud+=agg;
   const mov=S.movimenti.filter(x=>annoDi(x.data)===a&&mesiB.includes(meseDi(x.data))&&!x.giro&&daUni(x)&&['fisse','variabili'].includes(bollaMov(x)));
   const pag=mov.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), prv=mov.filter(x=>!x.ok).reduce((s,x)=>s+x.eur,0), resta=bud-pag-prv;
   const o=new Date(), ini=new Date(a,mesiB[0]-1,1), fin=new Date(a,mesiB[mesiB.length-1],1);
@@ -6858,8 +6866,8 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const stato=resta<0?`Sfori di ${euro(-resta)}`:`Restano ${euro(resta)}`;
   const nomeBud=mesi.length===1?'Stipendio del mese':mesi.length===3?'Stipendio del trimestre':'Stipendi dell\'anno';
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
-  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit). Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
-    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b><span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span></span>`;
+  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${agg>0.5?' Più '+euro(agg)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
+    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b><span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${agg>0.5?' + '+daChiAgg(a,mesiB)+' '+euro(agg):''} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span></span>`;
 }
 function infoMese(){
   const a=S.anno, m=mesiSel(UI.mese), B=sommeBolle(a,m);
@@ -7335,7 +7343,7 @@ function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=sp
   const stip=D.bud, fisse=F.pag+F.prv+CP.pag+CP.prv, base=stip-fisse, T=tettoMese(a,m), sp=VT.pag+VT.prv;
   const ext=T!=null?Math.max(0,T-Math.max(0,base)):0, dalStip=T!=null?Math.min(T,Math.max(0,base)):Math.max(0,base);
   let risp=0;for(let q=1;q<=Math.ceil(m/3);q++){const Q=trimB(a,q);if(Q&&Q.avanzo!=null)risp+=Q.avanzo} // = riquadro Risparmio dell'anno della Home
-  return {stip,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
+  return {stip,agg:D.agg,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
 function barra2(P){const T=P.T||1;return `<i class="b2"><i class="b2s" style="width:${P.dalStip/T*100}%"></i><i class="b2r" style="width:${P.ext/T*100}%"></i><i class="b2u" style="width:${Math.min(100,P.sp/T*100)}%"></i></i>`}
 function stripBudget(a,m){if(budStip(a,m).T!=null&&budStip(a,m).completo)return ''; // Paolo 1/12 pomeriggio (C): niente striscia, il numero sta solo nel riquadro nero
   return stripBudget0(a,m)}
@@ -7348,7 +7356,7 @@ function stripBudget0(a,m){ // Home: un numero solo, quanto puoi ancora spendere
     :P.restaStip>=-0.5?(P.ext>0.5?`<span class="sti">${e(P.restaStip)} dallo stipendio</span> + <span class="ris${tr}">${e(P.ext)} dai risparmi</span>`:`<span class="sti">tutti dallo stipendio</span>`)
     :`<span class="ris${tr}">tutti dai risparmi</span> · già usati ${e(P.usatiRis)} di ${e(P.ext)}`;
 
-  return `<span class="bd-disp ${cls}" data-tb-tet="${a}-${Math.ceil(m/3)}"${avv||` title="Stipendio ${e(P.stip)} − fisse ${e(P.fisse)} = ${e(P.base)} per le variabili; budget di ${nm} ${e(P.T)}. Clicca per cambiare il budget."`} style="cursor:pointer"><b>${P.rim<-0.5?'Sfori di '+e(-P.rim):'Restano '+e(P.rim)}</b><span><i class="bd-a">per le variabili di ${nm}:</i> <i class="bd-a">${det}</i></span></span>`}
+  return `<span class="bd-disp ${cls}" data-tb-tet="${a}-${Math.ceil(m/3)}"${avv||` title="Stipendio ${e(P.stip-P.agg)}${P.agg>0.5?' + '+e(P.agg)+' girati da altri conti':''} − fisse ${e(P.fisse)} = ${e(P.base)} per le variabili; budget di ${nm} ${e(P.T)}. Clicca per cambiare il budget."`} style="cursor:pointer"><b>${P.rim<-0.5?'Sfori di '+e(-P.rim):'Restano '+e(P.rim)}</b><span><i class="bd-a">per le variabili di ${nm}:</i> <i class="bd-a">${det}</i></span></span>`}
 // Paolo 23/11: il Restano è nella striscia in alto; il riquadro nero mostra solo quanto budget delle variabili rimane nel mese
 // Paolo 1/12: il riquadro nero mostra le variabili spese sul budget, con la barra stipendio (verde) + risparmi (caramello)
 function h3Budget(X){const P=budStip(X.a,X.m);if(P.T!=null&&P.completo){const q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), cl=P.rim<-0.5?'no':P.sp>P.T*0.8?'att':'ok';
@@ -7394,7 +7402,7 @@ function budCard(X,oriz){const P=budStip(X.a,X.m), q=`${X.a}-${Math.ceil(X.m/3)}
   const base=Math.max(0,P.base), usS=Math.min(P.sp,base), usR=Math.max(0,Math.min(P.sp-base,P.ext)), over=P.rim<-0.5;
   const rS=base-usS, rR=P.ext-usR;
   const riga=(cls,tit,sub,tot,us,resta,fin)=>`<div class="h4-r ${cls}"><div class="h4-rt"><span><b>${tit}</b><small>${sub}</small></span><span class="h4-rv">${fin?'<em>finito</em>':`<b>${eE(resta)}</b><small>restano</small>`}</span></div><i class="h4-bar"><i style="width:${tot>0?Math.min(100,us/tot*100):0}%"></i></i><small class="h4-us">${us>0.5?`usati ${eE(us)} di ${eE(tot)}`:`${eE(tot)}, non ancora toccati`}</small></div>`;
-  const r1=riga('st','1 · Dallo stipendio',`stipendio ${eE(P.stip)} − fisse ${eE(P.fisse)}`,base,usS,rS,rS<0.5&&P.sp>0);
+  const r1=riga('st','1 · Dallo stipendio',`stipendio ${eE(P.stip-P.agg)}${P.agg>0.5?' + '+eE(P.agg)+' da altri conti':''} − fisse ${eE(P.fisse)}`,base,usS,rS,rS<0.5&&P.sp>0);
   const r2=P.ext>0.5?riga('ri','2 · Poi dai risparmi',rS>0.5?'li tocchi quando lo stipendio è finito':'stai usando i risparmi',P.ext,usR,rR,rR<0.5&&usR>0):'';
   if(oriz==='mese') return `<section class="tq-p h4-bud oriz mese ${over?'no':''}" data-tb-tet="${q}"><div class="h4-bt"><small>${ico('salvadanaio')} Puoi ancora spendere</small><b>${over?'− '+eE(-P.rim):eE(P.rim)}</b><span>budget ${eE(P.T)} − spese fatte ${eE(P.sp)}</span></div><div class="h4-rr col">${r1}${r2}</div><div class="h4-mt sc">${meseTiles(X)}</div></section>`;
   return `<section class="tq-p h4-bud ${over?'no':''} ${oriz===true?'oriz':''} ${oriz==='stretto'?'oriz col2':''}" data-tb-tet="${q}" title="Clicca per cambiare il budget">
@@ -7443,7 +7451,7 @@ function renderHome2b(){ // Home in due metà: mese (con calendario) | anno
   const entr=B.entrate.pag+B.entrate.prv;
   const alG=giornoOggi&&resta>0?resta/(giorniMese-giornoOggi+1):null;
   const kM=kpi('k-e','entrate','Entrate',euro(inPrev?entr:B.entrate.pag),inPrev?(entr-B.entrate.pag>0.5?'incassate e da incassare':'tutte incassate'):'già incassate')
-    +(D.completo?kpi('k-a','netto','Stipendio',euro(lim),`netto trim. prima ÷ 3`):kpi('k-a','netto','Stipendio','—',`manca il trim. prima`))
+    +(D.completo?kpi('k-a','netto','Stipendio',euro(lim),D.agg>0.5?`${euro(D.stip)} + ${euro(D.agg)} da altri conti`:`netto trim. prima ÷ 3`):kpi('k-a','netto','Stipendio','—',`manca il trim. prima`))
     +kpi('k-s','variabili','Spese',euro(tt),`fisse + variabili`)
     +(D.completo?`<div class="tq-k k-nero perche" data-perche="${m}" title="Clicca per la spiegazione"><div class="tq-k-t"><span>${ico('salvadanaio')}${resta>=-0.5?'Restano':'Sfori di'}</span>${resta<-0.5?'<span class="ps-q">perché?</span>':''}</div><div class="tq-k-v ${resta>=-0.5?'':'neg'}">${euro(Math.abs(resta))}</div><div class="tq-k-s">${alG!=null?euro(alG)+' al giorno':'stipendio − spese'}</div></div>`
       :kpi('k-s','salvadanaio','Attività',euro(B.fiscali.pag+B.fiscali.prv),'spese per l\'attività'));
@@ -7558,8 +7566,8 @@ function analisiSforo(a,mesi){
   const scost=Object.keys({...ora,...prima}).map(c=>({c,ora:ora[c]||0,media:(prima[c]||0)/nr*n})).map(x=>({...x,d:x.ora-x.media})).filter(x=>x.d>5).sort((x,y)=>y.d-x.d);
   const grosse=S.movimenti.filter(x=>sel(x)&&['fisse','variabili'].includes(bollaMov(x))&&x.eur>0).sort((x,y)=>y.eur-x.eur).slice(0,4);
   // stipendio rispetto agli altri mesi
-  const stipAltri=rif.map(k=>dispPeriodo(a,k)).filter(s=>s.completo).map(s=>s.bud), stipMedio=stipAltri.length?stipAltri.reduce((s,v)=>s+v,0)/stipAltri.length:null;
-  const stipMese=bud/n, fisseMese=tF/n;
+  const stipAltri=rif.map(k=>dispPeriodo(a,k)).filter(s=>s.completo).map(s=>s.stip), stipMedio=stipAltri.length?stipAltri.reduce((s,v)=>s+v,0)/stipAltri.length:null;
+  const stipMese=D.stip/n, fisseMese=tF/n;
   const nomeP=n===1?MESI[mesi[0]-1]:(n===3?`il ${ROMANI[Math.ceil(mesi[0]/3)-1]} trimestre`:'il periodo');
   // ---- dov'è il problema / come rimediare: frasi brevi ----
   const ultimo=mesi[n-1], qUlt=Math.ceil(ultimo/3), restoQ=[];for(let k=ultimo+1;k<=qUlt*3;k++)restoQ.push(k);
@@ -7574,7 +7582,7 @@ function analisiSforo(a,mesi){
     if(straord.length) P.push(riga('','!',`${straord.length===1?'Una spesa grossa':straord.length+' spese grosse'}: ${lst(straord.map(x=>`<i class="ps-n">${esc(x.det.toLowerCase())}</i>`))}. Da ${straord.length===1?'sola fa':'sole fanno'} <b>${eu0p(totStr)}</b>${totStr>=def?', più di tutto lo sforo':''}.`));
     scost.filter(x=>x.d>=Math.max(50,def*0.1)).slice(0,2).forEach(x=>P.push(riga('','↑',`<i class="ps-n">${esc(nomeCat(x.c)).replace(/^./,c=>c.toUpperCase())}</i>: ${eu0p(x.ora)} invece dei soliti ${eu0p(x.media)} (<b class="neg">+ ${eu0p(x.d)}</b>).`,` data-cat-perche="${esc(x.c)}" data-mesi="${mesi.join(',')}"`)));
     if(fisseMese>stipMese) P.push(riga('','!',`Le spese fisse da sole (<b>${eu0p(tF)}</b>) superano lo stipendio.`));
-    else if(tF/bud>0.4) P.push(riga('','%',`Le spese fisse si prendono <b>${Math.round(tF/bud*100)}%</b> dello stipendio: per il resto rimangono ${eu0p(bud-tF)}.`));
+    else if(tF/bud>0.4) P.push(riga('','%',`Le spese fisse si prendono <b>${Math.round(tF/bud*100)}%</b> dello stipendio${D.agg>0.5?' (con i soldi aggiunti)':''}: per il resto rimangono ${eu0p(bud-tF)}.`));
     if(stipMedio!=null&&stipMese<stipMedio*0.85) P.push(riga('','↓',`Lo stipendio era basso: <b>${eu0p(stipMese)}</b> invece dei soliti ${eu0p(stipMedio)}, perché nel trimestre prima hai incassato meno.`));
     if(!P.length) P.push(riga('','!',`Le spese sono andate un po' oltre lo stipendio in tutte le voci, senza una causa sola.`));
     // soluzioni
@@ -7590,10 +7598,10 @@ function analisiSforo(a,mesi){
     S2.push(riga('ok','→',`Avanzano <b>${eu0p(d)}</b>: puoi spostarli sul deposito o tenerli per i mesi più pesanti.`));
   }
   return {d,html:`<div class="ps">
-    <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(bud)}</b></div><div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
+    <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(D.stip)}</b></div>${D.agg>0.5?`<div><small>${daChiAgg(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>+ ${euro(D.agg)}</b></div>`:''}<div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
     <h4>Dov'è il problema</h4><div class="ps-ls">${P.join('')}</div>
     <h4>Come rimediare</h4><div class="ps-ls">${S2.join('')}</div>
-    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3 · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
+    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
 }
 function apriPerche(a,mesi){
   const A=analisiSforo(a,mesi); if(!A) return;
