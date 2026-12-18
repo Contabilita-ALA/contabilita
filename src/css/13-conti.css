@@ -1,0 +1,38 @@
+/* ---- Conti e risparmi a colonne, come Trimestri (Paolo 18/12) ---- */
+.cr5 .t4-g{grid-template-columns:150px repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr))}
+.cr5 .t4-h b{display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis}
+.cr5 .t4-h small{overflow:hidden;text-overflow:ellipsis}
+.cr5 .t4-h.cl{cursor:pointer}
+.cr5-dot{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cr5 .t4-c .v.neg{color:var(--rosso)}
+.cr5 .t4-c .s .dp-btn{font-size:inherit}
+.cr5 .cr5-mm{padding-top:8px;padding-bottom:8px}
+.cr5 .cr5-mm .cr4-colc{display:block;height:100%;min-height:34px}
+.cr5 .cr5-mm .cr4-cols{height:100%}
+/* quanto metti da parte: una striscia di 12 mesi + anno */
+.cr5-risp{flex:none;background:var(--carta);border-radius:18px;padding:10px 14px 12px}
+.cr5-rh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.cr5-rh>b{font:700 15px var(--font-titoli);white-space:nowrap}
+.cr5-rh>span:not(.cr4-pil){font-size:12px;color:var(--grigio);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr5-rh>span b{color:var(--inchiostro)}
+.cr5-mesi{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,1.4fr);gap:0}
+.cr5-mesi>div{display:flex;flex-direction:column;gap:2px;padding:4px 8px;border-left:1px solid var(--div);min-width:0;font-variant-numeric:tabular-nums}
+.cr5-mesi>div:first-child{border-left:0;padding-left:0}
+.cr5-mesi small{font-size:11.5px;color:var(--grigio);text-transform:capitalize}
+.cr5-mesi b{font:700 15px var(--font-titoli);white-space:nowrap}
+.cr5-mesi .fut b{color:#6f7a73;font-style:italic}
+.cr5-mesi .ora small{color:var(--inchiostro);font-weight:700}
+.cr5-mesi .pos{color:var(--verde)}.cr5-mesi .neg{color:var(--rosso)}
+.cr5-b{display:block;height:5px;border-radius:3px;background:var(--grigino);overflow:hidden}
+.cr5-b i{display:block;height:100%;border-radius:3px;background:var(--salvia)}.cr5-b i.neg{background:var(--corallo)}
+.cr5-mesi .fut .cr5-b i{opacity:.5}
+.cr5-mesi .tot{background:var(--panna);border-radius:10px;border-left:0;margin-left:8px}
+.cr5-n{font-style:normal;font-size:11.5px;color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr5 .cr4-obs{flex:none}
+.cr5 .t4-h b{font-size:16px}.cr5 .t4-h b span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cr5-mesi{grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,2fr)}
+/* Quando ci arrivo: stessa testata della striscia sopra */
+.cr5 .cr4-obs{border-radius:18px;padding:10px 14px 12px}
+.cr5 .cr4-obs h3{font:700 15px var(--font-titoli);font-variant:normal;font-variant-caps:normal;text-transform:none;letter-spacing:0;margin:0 0 6px}
+.cr5 .cr4-obs h3 svg{display:none}
+.cr5 .cr4-obs .cr4-vuoto{margin:0;font-size:12px;color:var(--grigio)}
