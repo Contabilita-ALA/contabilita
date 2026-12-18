@@ -19,7 +19,8 @@ S["conti"]=[{"id":"CONTO","nome":"Conto corrente","sigla":"CONTO","tipo":"conto"
  {"id":"COINTESTATO","nome":"Conto cointestato","sigla":"COINTESTATO","tipo":"cointestato","quota":0.5,"colore":"#f3b2ab"}]
 S["note"]=[{"nome":"OBBLIGATORIO","colore":"#e2dccd","evidenzia":False},{"nome":"IPOTESI","colore":"#b8d8c4","evidenzia":False},{"nome":"DA DIVIDERE","colore":"#f9d9e1","evidenzia":True}]
 S["impostazioni"]={"accantonamento":{"2026":0.25,"2027":0.35},"aliquote":{"reddito":0.78,"soggettivo":0.145,"integrativo":0.04,"imposta":0.15},"nome":"","bolloSoglia":77.47,"bollo":2,"ultimoBackup":None,
- "saldiIniziali":{"2026":{"CONTO":4200,"CARTE":0,"REVOLUT":2600,"DEPOSITO":8000,"COINTESTATO":1500}},"trimPrec":{},"tetto":{"2026":{"base":650,"m":{}}}}
+ "saldiIniziali":{"2026":{"CONTO":4200,"CARTE":0,"REVOLUT":2600,"DEPOSITO":8000,"COINTESTATO":1500}},"trimPrec":{},"tetto":{"2026":{"base":650,"m":{}}},
+ "obiettivi":[{"id":"ob1","tipo":"vacanza","nome":"Vacanza in Grecia","target":2400,"entro":"2027-07","dal":"2026-12"},{"id":"ob2","tipo":"pc","nome":"Computer nuovo","target":1800,"entro":"2027-03","dal":"2026-12"}]}
 M=[];F=[];C=[]
 def nid():
   S["seq"]+=1;return S["seq"]

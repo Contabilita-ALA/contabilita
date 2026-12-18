@@ -47,3 +47,40 @@
 .tq.co .lo-due{flex:1 1 0;min-height:0}
 /* titoli di riquadro come gli altri (maiuscoletto): Quanto metti da parte nella pagina Conti */
 .cr5-rh>b{font-variant-caps:small-caps;letter-spacing:.03em}
+/* ---- Conto cointestato, impianto fisso (Paolo 18/12) ---- */
+.co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - 40px);min-height:600px}
+.co5>.tq-kpi{flex:none}
+.co5-mm{flex:none;display:flex;flex-direction:column}
+.co5-tw{overflow:hidden}
+.co-mat{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:var(--f-piccolo)}
+.co-mat th{text-align:left;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:170px;padding:3px 8px 3px 0}
+.co-mat td{padding:3px 6px;white-space:nowrap;border-left:1px solid var(--div)}
+.co-mat td.n{text-align:right}
+.co-mat tr{border-bottom:1px solid var(--div)}
+.co-mat tr.h td{color:var(--grigio);font-size:var(--f-mini);text-transform:uppercase;letter-spacing:.4px;cursor:pointer}
+.co-mat tr.h td:nth-child(2){cursor:default}
+.co-mat tr.h td.ora{color:var(--inchiostro);font-weight:700}
+.co-mat td.ora{background:color-mix(in srgb,var(--giallo) 30%,transparent)}
+.co-mat td.fut{color:var(--grigio);font-style:italic}
+.co-mat td[data-coi-cel]:hover{background:var(--grigino);cursor:pointer}
+.co-mat td.pos{color:var(--verde)}.co-mat td.neg{color:var(--rosso)}.co-mat td.fut.pos,.co-mat td.fut.neg{opacity:.75}
+.co-mat td.tot{background:var(--panna);font-weight:700;font-style:normal;color:var(--inchiostro)}
+.co-mat tr.g th{padding-top:8px;font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.6px;color:var(--grigio)}
+.co-mat tr.g th span{margin-left:10px;text-transform:none;letter-spacing:0;font-weight:500}
+.co-mat tr.g{border-bottom:0}
+.co-mat tr.s th{font-weight:700}
+.co-mat tr.s td{font-weight:700}
+.co-mat tr.s.q{border-bottom:0}.co-mat tr.s.q td{color:var(--testo-2,var(--grigio))}
+.co-mat tr.s.primo{border-top:1.5px solid var(--grigio-chiaro)}
+.co-pv{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ambra);margin-left:4px;vertical-align:2px}
+.co5-sotto{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.co5-sotto .lo-due{display:contents}
+.co5-sotto>section,.co5-sotto .lo-due>section{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.co5-sotto .co-dove .co-graf{flex:1;min-height:0}
+.co5-fin{max-width:520px;width:520px}
+.co5-fin .co-mvs{max-height:50vh;overflow:auto}
+.co5-t{margin:-4px 0 10px;color:var(--grigio)}.co5-t .pos{color:var(--verde)}.co5-t .neg{color:var(--rosso)}
+.co-mat th,.co-mat tr.h td{background:none;color:var(--inchiostro);text-transform:none;letter-spacing:0;position:static;border:0}
+.co-mat tr.h td{color:var(--grigio);text-transform:uppercase;letter-spacing:.4px;border-left:1px solid var(--div);border-bottom:1.5px solid var(--grigio-chiaro)}
+.co-mat tr.g th{color:var(--grigio);text-transform:uppercase;letter-spacing:.6px}
+.co-mat tr:not(.h):not(.g):hover th,.co-mat tr:not(.h):not(.g):hover td:not(.tot){background:var(--grigino)}

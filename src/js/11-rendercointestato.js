@@ -1,7 +1,6 @@
 function renderCointestato(){
   const a=S.anno, D=datiCoi(a), q=D.q, n0=v=>numIt(Math.round(v)).replace(/,00$/,'');
   const mOra=new Date().getFullYear()===a?new Date().getMonth()+1:(new Date().getFullYear()>a?13:0);
-  const sel=UI.coiMese===0?0:(+UI.coiMese||(mOra>=1&&mOra<=12?mOra:12));
   const vers={agnese:0,paolo:0,altri:0};D.L.forEach(c=>{if(+c.acc)vers[chiCoi(c)]+=+c.acc});
   const totAcc=D.L.reduce((t,c)=>t+(+c.acc||0),0), totAdd=D.L.reduce((t,c)=>t+(+c.add||0),0), cresc=D.fine-D.ini;
   const kpi=(cls,ic,tit,val,sub,dl)=>`<div class="tq-k ${cls}"><div class="tq-k-t"><span>${ico(ic)}${tit}</span>${dl||''}</div><div class="tq-k-v">${val}</div><div class="tq-k-s">${sub}</div></div>`;
@@ -10,17 +9,6 @@ function renderCointestato(){
     +kpi('k-coi2','calendario','A fine anno',euro(D.fine),`tua metà <b>${euro(D.fine*q)}</b>`,`<span class="tq-d neutro" title="Saldo al 1° gennaio">dal 1/1: ${euro(D.ini).replace(/,\d\d$/,'')}</span>`)
     +kpi('k-vol','entrate','Versati nel '+a,euro(totAcc),`usciti <b>${euro(totAdd)}</b>`)
     +kpi('k-e','netto','Messi da parte nel '+a,euro(cresc),`tua metà <b>${euro(cresc*q)}</b>`,`<span class="tq-d ok" title="Crescita media del conto al mese">${euro(cresc/12).replace(/,\d\d$/,'')} al mese</span>`);
-  // mese per mese
-  const riga=x=>`<div class="r ${x.m===sel?'sel':''} ${x.m===mOra?'ora':''} ${x.m>mOra?'fut':''}" data-coi-mese="${x.m}" title="Clicca per vedere i movimenti di ${MESI[x.m-1]}"><span>${MESI[x.m-1]}</span><span class="n pos">${x.acc?n0(x.acc):'–'}</span><span class="n neg">${x.add?'− '+n0(x.add):'–'}</span><span class="n ${x.cr>=0?'pos':'neg'}">${x.cr>=0?'+':'−'} ${n0(Math.abs(x.cr))}</span><span class="n co-s">${n0(x.saldo)}</span><span class="n co-t">${n0(x.saldo*q)}</span></div>`;
-  const tab=`<div class="co-tab"><div class="r h"><span></span><span class="n">versati</span><span class="n">usciti</span><span class="n">risparmio</span><span class="n">saldo a fine mese</span><span class="n">tua metà</span></div>
-    <div class="r ini"><span>1° gennaio</span><span></span><span></span><span></span><span class="n co-s">${n0(D.ini)}</span><span class="n co-t">${n0(D.ini*q)}</span></div>
-    ${D.mesi.slice(1).map(riga).join('')}
-    <div class="r tot ${sel===0?'sel':''}" data-coi-mese="0" title="Clicca per vedere tutti i movimenti dell'anno"><span>Totale ${a}</span><span class="n pos">${n0(totAcc)}</span><span class="n neg">− ${n0(totAdd)}</span><span class="n ${cresc>=0?'pos':'neg'}">${cresc>=0?'+':'−'} ${n0(Math.abs(cresc))}</span><span class="n co-s">${n0(D.fine)}</span><span class="n co-t">${n0(D.fine*q)}</span></div></div>`;
-  // movimenti del mese scelto
-  const Lm=D.L.filter(c=>!sel||meseDi(c.data)===sel);
-  const lista=Lm.length?Lm.map(c=>{const v=(+c.acc||0)-(+c.add||0), prv=!okCoi(c);
-    return `<div class="co-mv ${prv?'prv':''}" data-coi-mod="${c.id}" title="Clicca per modificare"><button class="tg tg-ok ${prv?'':'on'}" data-coi-ok="${c.id}" title="${prv?'Prevista · clicca quando è fatta':'Fatta · clicca per segnarla come prevista'}">${prv?SVG_PREV:SVG_OK}</button><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}${nomeCoi(c.cat)!==nomeCoi(c.ogg)?`<small>${esc(nomeCoi(c.cat))}</small>`:''}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+ ':'− '}${euro(Math.abs(v))}</b></div>`}).join(''):`<p class="co-vuoto">Nessun movimento ${sel?'a '+MESI[sel-1]:'nel '+a}.</p>`;
-  const tm=Lm.reduce((t,c)=>t+(+c.acc||0)-(+c.add||0),0);
   // dove vanno / da dove arrivano
   // proiezione dei prossimi anni: versamenti attuali, mutuo e canone attuali, bolli e spese extra come quest'anno
   const ult=re=>{const l=D.L.filter(c=>re.test((c.cat+' '+c.ogg).toUpperCase()));return l.length?l[l.length-1]:null};
@@ -63,20 +51,45 @@ function renderCointestato(){
     </div>
     <div class="co-gl">${[12,24,36,48].map((i,k)=>`<span style="left:${X(i)}%" class="${k===3?'ult':''}"><b>${n0(pts[i])}</b><small>tua metà ${n0(pts[i]*q)}</small><em>fine ${a+k}${k?' · stima':''}</em></span>`).join('')}</div>
     <div class="co-leg"><span><i class="l"></i>reale</span><span><i class="l pr"></i>stima</span><span><i class="a"></i>conto intero</span><span><i class="a2"></i>tua metà</span><span><i class="o"></i>obiettivo</span></div>`;
-  $('#main').innerHTML=`<div class="tq co">
+  // Paolo 18/12: impianto fisso, che non cambia con il numero di movimenti del mese.
+  // In alto una tabella voce × mese (come la pagina Anno): una riga per voce che entra o esce, sotto risparmio, saldo e tua metà.
+  // Un clic su una cifra (o sul mese) apre l'elenco dei movimenti; sotto, a altezza fissa, Olga · Leonilde · risparmi nei prossimi anni.
+  const vociDi=k=>{const v=new Map();D.L.forEach(c=>{const x=+c[k]||0;if(!x)return;const n=nomeCoi(c.cat||c.ogg)||'Altro';if(!v.has(n))v.set(n,Array(13).fill(0));v.get(n)[meseDi(c.data)]+=x});
+    return [...v.entries()].map(([n,a])=>({n,a,t:a.reduce((s,x)=>s+x,0)})).sort((x,y)=>y.t-x.t)};
+  const ENT=vociDi('acc'), USC=vociDi('add'), prvM=m=>D.mesi[m].prv;
+  const cel=(v,m,cls,n)=>`<td class="n ${m>mOra?'fut':''} ${m===mOra?'ora':''} ${cls||''}"${v&&m?` data-coi-cel="${m}" data-coi-voce="${esc(n||'')}" title="Vedi i movimenti${n?' di '+esc(n.toLowerCase()):''} a ${MESI[m-1]}"`:''}>${v?n0(v):'–'}</td>`;
+  const rigaV=(x,seg)=>`<tr><th>${esc(x.n)}</th><td></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cel(x.a[m],m,seg,x.n)).join('')}<td class="n tot ${seg}">${n0(x.t)}</td></tr>`;
+  const testaM=`<tr class="h"><th></th><td class="n">1° gen</td>${MESI3.map((n,k)=>`<td class="n ${k+1===mOra?'ora':''} ${k+1>mOra?'fut':''}" data-coi-cel="${k+1}" title="Tutti i movimenti di ${MESI[k]}">${n}${prvM(k+1)&&k+1<=mOra?'<i class="co-pv" title="ci sono voci ancora previste"></i>':''}</td>`).join('')}<td class="n tot">${a}</td></tr>`;
+  const gr=(t,L,seg,tot)=>L.length?`<tr class="g"><th colspan="15">${t}<span>${tot}</span></th></tr>`+L.map(x=>rigaV(x,seg)).join(''):'';
+  const mat=`<table class="co-mat">${testaM}
+    ${gr('Entrano',ENT,'pos',`versati ${n0(totAcc)}`)}${gr('Escono',USC,'neg',`usciti ${n0(totAdd)}`)}
+    <tr class="s primo"><th>Risparmio del mese</th><td></td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''} ${x.cr<0?'neg':'pos'}">${x.cr<0?'− ':'+ '}${n0(Math.abs(x.cr))}</td>`).join('')}<td class="n tot ${cresc<0?'neg':'pos'}">${cresc<0?'− ':'+ '}${n0(Math.abs(cresc))}</td></tr>
+    <tr class="s"><th>Saldo a fine mese</th><td class="n">${n0(D.ini)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo)}</td>`).join('')}<td class="n tot">${n0(D.fine)}</td></tr>
+    <tr class="s q"><th>Tua metà</th><td class="n">${n0(D.ini*q)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo*q)}</td>`).join('')}<td class="n tot">${n0(D.fine*q)}</td></tr></table>`;
+  $('#main').innerHTML=`<div class="tq co co5" data-no-adatta>
     <div class="tq-testa"><h1>Conto cointestato ${a}</h1><span class="tq-conf">${esc(D.coi.nome||'')} · conto intero, la tua quota è ${Math.round(q*100)}% · le voci si aggiungono con + Movimento → Cointestato</span></div>
     <div class="tq-kpi">${kpis}</div>
-    <div class="co-due">
-      <div class="lo-sx"><section class="tq-p co-mm"><h3>${ico('anno')} Mese per mese<small>clicca un mese per vedere i suoi movimenti</small></h3>${tab}</section>${renderLO(a)}</div>
-      <div class="co-dx">
-        <section class="tq-p co-lista"><h3>${ico('calendario')} ${sel?'Movimenti di '+MESI[sel-1]:'Tutti i movimenti del '+a}<small>${sel?`<button class="co-tutto" data-coi-mese="0">tutto l'anno</button>`:''}${Lm.length} voci · <b class="${tm>=0?'pos':'neg'}">${tm>=0?'+ ':'− '}${euro(Math.abs(tm))}</b></small></h3><div class="co-mvs">${lista}</div></section>
-        <section class="tq-p co-dove"><h3>${ico('netto')} I risparmi nei prossimi anni<small title="Rata mutuo ${euro(mutuo)} e canone ${euro(canone)} al mese, bolli ${euro(bollo)} all'anno come nel ${a}">mettete da parte circa <b class="pos">${euro(annuo).replace(/,\d\d$/,'')}</b> all'anno</small></h3>
-          <div class="co-pp">versate <label>€<input data-coi-p="vers" inputmode="decimal" value="${numIt(versP).replace(/,00$/,'')}"></label> a testa al mese · spese extra <label>€<input data-coi-p="extra" inputmode="decimal" value="${numIt(extra).replace(/,00$/,'')}"></label> all'anno <span title="Nel ${a}: spese condominiali e acquisti">(nel ${a}: ${euro(extra0).replace(/,\d\d$/,'')})</span> · obiettivo <label>€<input data-coi-p="ob" inputmode="decimal" value="${numIt(ob).replace(/,00$/,'')}"></label>${UI.coiVers!=null||UI.coiExtra!=null||UI.coiOb!=null?' <button class="co-tutto" data-coi-p-reset title="Torna ai valori del '+a+'">↺</button>':''}</div>
+    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese<small>clicca una cifra o un mese per vedere i movimenti · in grigio le voci previste</small></h3><div class="co5-tw">${mat}</div></section>
+    <div class="co5-sotto">${renderLO(a)}
+        <section class="tq-p co-dove"><h3>${ico('netto')} I risparmi nei prossimi anni<small title="Rata mutuo ${euro(mutuo)} e canone ${euro(canone)} al mese, bolli ${euro(bollo)} all'anno come nel ${a}">circa <b class="pos">${euro(annuo).replace(/,\d\d$/,'')}</b> all'anno</small></h3>
+          <div class="co-pp">versate <label>€<input data-coi-p="vers" inputmode="decimal" value="${numIt(versP).replace(/,00$/,'')}"></label> a testa al mese · extra <label>€<input data-coi-p="extra" inputmode="decimal" value="${numIt(extra).replace(/,00$/,'')}"></label> all'anno · obiettivo <label>€<input data-coi-p="ob" inputmode="decimal" value="${numIt(ob).replace(/,00$/,'')}"></label>${UI.coiVers!=null||UI.coiExtra!=null||UI.coiOb!=null?' <button class="co-tutto" data-coi-p-reset title="Torna ai valori del '+a+'">↺</button>':''}</div>
           <div class="co-graf">${graf}</div></section>
-      </div>
     </div>
   </div>`;
 }
+// elenco dei movimenti di un mese (e di una voce), in una finestra: si modificano con un clic come prima
+function apriMeseCoi(m,voce){
+  const D=datiCoi(S.anno), L=D.L.filter(c=>meseDi(c.data)===m&&(!voce||(nomeCoi(c.cat||c.ogg)||'Altro')===voce)), t=L.reduce((s,c)=>s+(+c.acc||0)-(+c.add||0),0);
+  const lista=L.length?L.map(c=>{const v=(+c.acc||0)-(+c.add||0), prv=!okCoi(c);
+    return `<div class="co-mv ${prv?'prv':''}" data-coi-mod="${c.id}" title="Clicca per modificare"><button class="tg tg-ok ${prv?'':'on'}" data-coi-ok="${c.id}" title="${prv?'Prevista · clicca quando è fatta':'Fatta · clicca per segnarla come prevista'}">${prv?SVG_PREV:SVG_OK}</button><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}${nomeCoi(c.cat)!==nomeCoi(c.ogg)?`<small>${esc(nomeCoi(c.cat))}</small>`:''}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+ ':'− '}${euro(Math.abs(v))}</b></div>`}).join(''):'<p class="co-vuoto">Nessun movimento.</p>';
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra co5-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <h3>${MESI[m-1].replace(/^./,x=>x.toUpperCase())} ${S.anno}${voce?' · '+esc(voce.toLowerCase()):''}</h3><p class="co5-t">${L.length} ${L.length===1?'voce':'voci'} · <b class="${t>=0?'pos':'neg'}">${t>=0?'+ ':'− '}${euro(Math.abs(t))}</b></p><div class="co-mvs">${lista}</div>
+    <div class="azioni"><button class="btn chiaro" data-coi-nuova="${m}">+ Voce a ${MESI[m-1].toLowerCase()}</button><button class="btn" data-act="chiudi">Chiudi</button></div></div></div>`;
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-coi-cel]');if(c){apriMeseCoi(+c.dataset.coiCel,c.dataset.coiVoce||'');return}
+  const n=e.target.closest('[data-coi-nuova]');if(n){const m=+n.dataset.coiNuova;chiudi();apriMovimento(null,'coi');const g=Math.min(new Date().getDate(),28);bozza.data=S.anno+'-'+String(m).padStart(2,'0')+'-'+String(g).padStart(2,'0');disegnaFinestra()}
+});
 /* ---- Posso permettermelo? (12/11/2026) ---- */
 function ppCalcola(imp,m0,nr){ // m0 = mese della (prima) spesa, nr = rate mensili
   const o=new Date(), a=o.getFullYear(), mOra=o.getMonth()+1, gOggi=o.getDate(), gMese=new Date(a,mOra,0).getDate();
