@@ -66,6 +66,14 @@ S["fatture_da_creare"]=[{"tipo":t,"rif":r,"prest":p,"data":x} for t,r,p,x in F]
 S["fatture"]=[]
 import os
 # entrate ipotizzate per il 2027 (pagina Previsione), così obiettivi e stime dell'anno dopo hanno qualcosa da calcolare
-S["previsione"]={str(A+1):{"pratiche":{str(m):(3300 if m not in (8,12) else 1200) for m in range(1,13)},"ape":{str(m):(650 if m%2 else 0) for m in range(1,13)}}}
+def imp(v):  # come scrive la finestra della Previsione: totale del mese + riga "IMPORTO DEL MESE"
+  return v
+def voce(f):
+  o={}
+  for m in range(1,13):
+    v=f(m)
+    if v: o[str(m)]=v; o["x"+str(m)]=[{"det":"IMPORTO DEL MESE","eur":v}]
+  return o
+S["previsione"]={str(A+1):{"pratiche":voce(lambda m:3300 if m not in (8,12) else 1200),"ape":voce(lambda m:650 if m%2 else 0)}}
 json.dump(S,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'base.json'),'w'),ensure_ascii=False)
 print(len(M),len(C),len(F))
