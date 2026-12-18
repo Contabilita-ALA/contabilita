@@ -74,6 +74,9 @@ def voce(f):
     v=f(m)
     if v: o[str(m)]=v; o["x"+str(m)]=[{"det":"IMPORTO DEL MESE","eur":v}]
   return o
+# dati fiscali inventati (rate minime Inarcassa e aliquote), per vedere Riepilogo fiscale e Annuario
+for y in (A-1,A,A+1):
+  S["fiscale"][str(y)]={"s1":1290,"s2":1290,"i1":385,"i2":385,"m1":30,"m2":30,"aS":0.145,"aI":0.15,"rate":1,"va":None,"o":{},"autoPag":True}
 S["previsione"]={str(A+1):{"pratiche":voce(lambda m:3300 if m not in (8,12) else 1200),"ape":voce(lambda m:650 if m%2 else 0)}}
 json.dump(S,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'base.json'),'w'),ensure_ascii=False)
 print(len(M),len(C),len(F))

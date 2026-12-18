@@ -149,7 +149,7 @@ function renderPrevisioneTab(D,vista){
   $('#main').innerHTML=`<div class="tq an pv2">
     <div class="tq-testa"><h1 title="Si aggiorna da sola con i movimenti del ${a}">Previsione ${N}</h1>${pillPerc('prev',S.impostazioni.accantonamento[N]??S.impostazioni.accantonamento[a]??0.25,true)}
       ${pvSwitch(D)}
-      <span class="spazio"></span><button class="btn piccolo" data-pv-tutti="${Object.values(chiusi).some(Boolean)?'apri':'chiudi'}">${Object.values(chiusi).some(Boolean)?'Apri tutti i gruppi':'Chiudi i gruppi'}</button>${vista}</div>
+      <span class="spazio"></span><button class="btn chiaro piccolo" data-pv-tutti="${Object.values(chiusi).some(Boolean)?'apri':'chiudi'}">${Object.values(chiusi).some(Boolean)?'Apri tutti i gruppi':'Chiudi i gruppi'}</button>${vista}</div>
     <div class="an-wrap"><table class="an-t"><thead>${testa}</thead><tbody>${h}</tbody></table></div></div>`;
 }
 // Paolo 20/11: Previsione come la pagina Anno: in alto i conti a inizio mese stimati per l'anno prossimo.

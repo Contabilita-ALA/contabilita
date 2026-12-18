@@ -19,7 +19,7 @@ function renderRadames(){
     }
     const righe=Math.ceil((off+gg)/7); c+='<span></span>'.repeat(righe*7-off-gg);
     const nm=R0.assenze.filter(z=>meseDi(z.d)===m&&annoDi(z.d)===a&&!z.comp).reduce((s,z)=>s+z.mezze,0), nc=R0.assenze.filter(z=>meseDi(z.d)===m&&annoDi(z.d)===a&&z.comp).reduce((s,z)=>s+z.mezze,0);
-    return `<div class="rd-m" style="flex:${righe} 1 0"><div class="rd-m-t"><b>${MESI[m-1]}</b><span>${nm?`<i class="rd-m-n">${nm} ${nm===1?'mezza':'mezze'}</i>`:''}${nc?`<i class="rd-m-c">${nc} comp.</i>`:''}</span></div><div class="rd-gg" style="grid-template-rows:repeat(${righe},minmax(0,1fr))">${c}</div></div>`;
+    return `<div class="rd-m" style="flex:6 1 0"><div class="rd-m-t"><b>${MESI[m-1]}</b><span>${nm?`<i class="rd-m-n">${nm} ${nm===1?'mezza':'mezze'}</i>`:''}${nc?`<i class="rd-m-c">${nc} comp.</i>`:''}</span></div><div class="rd-gg" style="grid-template-rows:repeat(6,minmax(0,1fr))">${c}</div></div>`; // 18/12: sempre 6 righe, così i mesi delle quattro colonne stanno alla stessa altezza
   };
   const dm=d=>d.slice(8,10)+'/'+d.slice(5,7);
   const tFine=l=>l.da==='mano'?'Scelto da te. Cancella per tornare al calcolo automatico':l.da==='fat'?'Il giorno prima della fattura: da lì in poi le assenze vanno nel trimestre dopo. Scrivi un altro giorno se serve':'Fine del trimestre di calendario. Scrivi un altro giorno (gg/mm) per spostare il confine';
@@ -29,8 +29,8 @@ function renderRadames(){
     return `<span class="rd-per">dal ${dal} al ${al}</span>`};
   const col=x=>`<section class="rd-col ${x.q===qOra?'ora':''}">
       <div class="rd-qc">
-        <div class="rd-qc-t"><b>${ROMANI[x.q-1]} trim</b>${periodo(x)}<span class="spazio"></span>${x.q===qOra?'<i class="rd-ora">in corso</i>':''}</div>
-        <div class="rd-qc-v">${euro(x.da)}</div>
+        <div class="rd-qc-t"><b>${ROMANI[x.q-1]} trim</b>${periodo(x)}</div>
+        <div class="rd-qc-v">${euro(x.da)}${x.q===qOra?'<i class="rd-ora">in corso</i>':''}</div>
         <div class="rd-qc-d"><label title="Fattura base del trimestre">base<input data-rad-base="${x.q}" inputmode="decimal" value="${numIt(x.base).replace(/,00$/,'')}"></label><span class="${x.netteM?'neg':'zero'}" title="${x.mezze} mezze di assenza${x.lav?` − ${x.lav} lavorate nel weekend o festivi`:''} = ${x.netteM} × ${euro(R0.mezza)}${x.avanzoM?` · ${x.avanzoM} ${x.avanzoM===1?'mezza lavorata':'mezze lavorate'} in più, non pagate`:''}">− ${x.netteM} ${x.netteM===1?'mezza':'mezze'}</span><label title="Extra da aggiungere in fattura">+ extra<input data-rad-extra="${x.q}" inputmode="decimal" value="${x.extra?numIt(x.extra).replace(/,00$/,''):''}" placeholder="0"></label></div>
         ${fBtn(x)}
       </div>

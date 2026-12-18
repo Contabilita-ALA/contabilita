@@ -91,7 +91,7 @@ function renderAnnuario0(CM){
     <div class="tq-testa"><h1>Annuario contributi</h1><span class="tq-conf">per competenza · il ${oggi} ${pvBase()==='prev'?'con tutte le fatture previste':'con le fatture incassate a oggi'} · il ${oggi+1} è una stima · clicca un anno per aprire il suo Riepilogo fiscale</span></div>
     <div class="ac-due">
       <section class="tq-p"><h3>${ico('anno')} Anno per anno<small class="ac-scorri" hidden>scorri a destra per gli anni precedenti →</small></h3>${tab}</section>
-      <div class="ac-dx">${confr}<section class="tq-p"><h3>${ico('fiscali')} Quanto se ne va ogni anno<small>${AA.length>6?'ultimi 6 anni · ':''}Inarcassa + imposta</small></h3>${graf}${nota}</section></div>
+      <div class="ac-dx">${confr}<section class="tq-p"><h3>${ico('fiscali')} Quanto se ne va<small>${AA.length>6?'ultimi 6 anni · ':''}Inarcassa + imposta</small></h3>${graf}${nota}</section></div>
     </div></div>`;
   const sc=$('.ac-scroll');if(sc&&sc.scrollWidth>sc.clientWidth+1)$('.ac-scorri').hidden=false;
 }

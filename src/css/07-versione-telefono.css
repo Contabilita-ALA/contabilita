@@ -528,8 +528,8 @@ body.mob .finestra.mb-fin input[type=date]::-webkit-datetime-edit{padding:0}
 .df-fin h3{margin:0 0 4px}
 .df-sez{border-top:1px solid var(--div);padding:12px 0 10px}
 .df-sez:first-of-type{border-top:0}
-.df-sez h4{margin:0 0 8px;font:700 14px var(--font-titoli);font-variant:small-caps;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
-.df-sez h4 .df-x{margin-left:auto;font:400 12.5px var(--font);font-variant:normal;color:var(--grigio)}
+.df-sez h4{margin:0 0 8px;font:700 11px var(--font-titoli);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.df-sez h4 .df-x{margin-left:auto;font:400 12.5px var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
 .df-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
 .df-r .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--font);background:var(--grigino);color:var(--grigio)}
 .df-r.ok .c{background:var(--menta);color:var(--verde)}

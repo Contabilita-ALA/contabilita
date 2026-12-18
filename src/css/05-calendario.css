@@ -27,7 +27,7 @@
 .cl-p[hidden],.cl-r[hidden],.cl-ag-h[hidden],.cl-ag-piu[hidden]{display:none}
 @container (max-width:118px){.cl-p span,.cl-n .cl-tot{display:none}}
 .cl-piu{font:700 var(--f-mini) var(--font);color:var(--grigio);padding-left:2px}
-.cl-sotto{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:var(--f-piccolo);color:var(--grigio)}
+.cl-sotto{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;white-space:nowrap;margin-top:6px;font-size:var(--f-piccolo);color:var(--grigio)}
 .cl-sotto .cl-p{display:inline-flex}
 .cl-sotto .spazio{flex:1}
 .cl-sotto b.ok{color:var(--verde)}.cl-sotto b.no{color:var(--rosso)}
@@ -957,7 +957,10 @@ button.h3-allarme:hover,.h3-allarme.clic:hover{box-shadow:2px 2px 0 var(--inchio
 .side a.on,.mesi-side button.on,.anno-sel select{background:var(--salvia)!important;border-color:var(--salvia)!important;color:var(--inchiostro)!important}
 .mesi-side button.oggi{border-color:var(--salvia)}
 /* Paolo 13/11 17:16: titoli in maiuscoletto */
-#main h1,#main h2,#main h3,.tq-meta-t{font-variant-caps:small-caps;letter-spacing:.03em}.mesi-side button.ms-trim{color:var(--salvia)}
+/* 18/12 titoletti: niente maiuscoletto finto (Manrope non lo ha, il browser lo disegna schiacciato): maiuscolo vero, una sola misura, come nella Panoramica; le note dentro il titolo restano in minuscolo */
+#main h2,#main h3,.tq-meta-t,.cr5-rh>b{font-variant-caps:normal;text-transform:uppercase;letter-spacing:.06em;font-size:max(11px,var(--f-mini))!important;font-weight:700!important}
+#main h2 :is(small,span:not(.h3-vai),em,i),#main h3 :is(small,span:not(.h3-vai),em,i),.tq-meta-t :is(small,span,em){text-transform:none;letter-spacing:0;font-weight:500}
+.mesi-side button.ms-trim{color:var(--salvia)}
 
 /* allinea 13/11 */
 .co-obl{background:rgba(255,253,246,.92);padding:0 5px;border-radius:4px;z-index:1}

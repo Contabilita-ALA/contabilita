@@ -8,7 +8,7 @@ function renderCointestato(){
   const kpis=kpi('k-coi','cointestato','Saldo oggi',euro(D.saldoOggi),`tua metà <b>${euro(D.saldoOggi*q)}</b>`,`<span class="tq-d neutro">${dataIt(D.oggi).slice(0,5)}</span>`)
     +kpi('k-coi2','calendario','A fine anno',euro(D.fine),`tua metà <b>${euro(D.fine*q)}</b>`,`<span class="tq-d neutro" title="Saldo al 1° gennaio">dal 1/1: ${euro(D.ini).replace(/,\d\d$/,'')}</span>`)
     +kpi('k-vol','entrate','Versati nel '+a,euro(totAcc),`usciti <b>${euro(totAdd)}</b>`)
-    +kpi('k-e','netto','Messi da parte nel '+a,euro(cresc),`tua metà <b>${euro(cresc*q)}</b>`,`<span class="tq-d ok" title="Crescita media del conto al mese">${euro(cresc/12).replace(/,\d\d$/,'')} al mese</span>`);
+    +kpi('k-e','netto','Messi da parte',euro(cresc),`tua metà <b>${euro(cresc*q)}</b>`,`<span class="tq-d ok" title="Crescita media del conto al mese">${euro(cresc/12).replace(/,\d\d$/,'')} al mese</span>`);
   // dove vanno / da dove arrivano
   // proiezione dei prossimi anni: versamenti attuali, mutuo e canone attuali, bolli e spese extra come quest'anno
   const ult=re=>{const l=D.L.filter(c=>re.test((c.cat+' '+c.ogg).toUpperCase()));return l.length?l[l.length-1]:null};
@@ -49,7 +49,7 @@ function renderCointestato(){
       <span class="co-ogl" style="left:${X(iOggi)}%">oggi</span>
       ${[12,24,36,48].map(i=>`<i class="co-dot ${i>12?'pr':''}" style="left:${X(i)}%;top:${Y(pts[i])}%"></i>`).join('')}
     </div>
-    <div class="co-gl">${[12,24,36,48].map((i,k)=>`<span style="left:${X(i)}%" class="${k===3?'ult':''}"><b>${n0(pts[i])}</b><small>tua metà ${n0(pts[i]*q)}</small><em>fine ${a+k}${k?' · stima':''}</em></span>`).join('')}</div>
+    <div class="co-gl">${[12,24,36,48].map((i,k)=>`<span style="left:${X(i)}%" class="${k===3?'ult':''}" title="Fine ${a+k}${k?' (stima)':''}: conto intero ${euro(pts[i])} · tua metà ${euro(pts[i]*q)}"><b>${n0(pts[i])}</b><em>fine ${a+k}</em></span>`).join('')}</div>
     <div class="co-leg"><span><i class="l"></i>reale</span><span><i class="l pr"></i>stima</span><span><i class="a"></i>conto intero</span><span><i class="a2"></i>tua metà</span><span><i class="o"></i>obiettivo</span></div>`;
   // Paolo 18/12: impianto fisso, che non cambia con il numero di movimenti del mese.
   // In alto una tabella voce × mese (come la pagina Anno): una riga per voce che entra o esce, sotto risparmio, saldo e tua metà.

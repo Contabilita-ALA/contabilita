@@ -11,13 +11,15 @@
   /* ===== Grandezze dei caratteri: 6, pensate per lo schermo da 1920 =====
      sugli schermi più piccoli si rimpiccioliscono tutte insieme con --k */
   --k:1;
-  --f-mini:max(8.5px,calc(10px*var(--k))); --f-piccolo:calc(12px*var(--k)); --f-testo:calc(14px*var(--k));
+  --f-mini:max(9.5px,calc(10.5px*var(--k))); --f-piccolo:max(11px,calc(12px*var(--k))); --f-testo:calc(14px*var(--k));
   --f-medio:calc(16px*var(--k)); --f-cifra:calc(22px*var(--k)); --f-titolo:calc(26px*var(--k));
 }
 @media (max-width:1799px){:root{--k:.94}}
 @media (max-width:1499px){:root{--k:.88}}
 @media (max-width:1279px){:root{--k:.82}}
 *{box-sizing:border-box}
+small{font-size:max(var(--f-mini),.83em)}
+[hidden]{display:none!important}
 html{overflow-y:scroll}
 body{margin:0;background:var(--panna);color:var(--inchiostro);font:var(--f-testo)/1.4 var(--font)}
 button,input,select{font:inherit;color:inherit}

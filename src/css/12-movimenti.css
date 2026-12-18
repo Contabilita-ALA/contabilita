@@ -14,7 +14,7 @@
 .mov .sw{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);margin-right:8px;vertical-align:0}
 .mov .mv-giro{font-size:var(--f-piccolo);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--grigio)}
 .mov .mv-per{margin-left:8px;font-size:var(--f-piccolo);color:var(--inchiostro)}
-.mov .mv-k{padding-left:10px;font-size:var(--f-piccolo);letter-spacing:.3px;color:var(--testo-2,var(--grigio))}
+.mov .mv-k{padding-left:6px;font-size:var(--f-piccolo);letter-spacing:.1px;color:var(--testo-2,var(--grigio))}
 .mov .mv-fr{color:var(--grigio)}
 .mov .mv-n{padding-left:10px}
 .mov .mv-nota{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:5px;background:var(--c,var(--grigino));color:var(--inchiostro);vertical-align:middle;line-height:1.4}
@@ -52,3 +52,6 @@
 .tgx-g .tgx-gh,.tgx-g.gc .tgx-gh,.tgx-g.gm .tgx-gh{background:none;border:0;padding:0 12px 6px;font-size:var(--f-mini)}
 .tgx-g .tgx-r{background:#fff;border-radius:var(--r-card,16px);overflow:hidden;box-shadow:var(--ombra-card,none)}
 .tgx-g .tgx-r>.tgx-c:first-child{border-left:0}
+/* 18/12: il dettaglio non si taglia mai: se è lungo va a capo e la riga si alza (l'elenco scorre comunque) */
+.mov tr.mv-r td.mv-t{white-space:normal;line-height:1.3;padding-top:6px;padding-bottom:6px}
+.mov tr.mv-r td.mv-t .mv-det{overflow:visible;text-overflow:clip}

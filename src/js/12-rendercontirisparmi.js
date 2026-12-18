@@ -29,7 +29,7 @@ function renderContiRisparmi(){
   const righe=[
     {key:'uni',c:D.uni,ic:'conto',nome:D.uni.nome,ruolo:'per vivere',fr:[D.carteOra>0.5?`<span title="Spese con le carte di ${MESI[D.mOra-1]}: si addebitano il mese dopo, sono già tolte dal saldo">carte da addebitare <b>${e0(D.carteOra)}</b></span>`:'carte già addebitate']},
     D.rev&&{key:'rev',c:D.rev,ic:'salvadanaio',nome:D.rev.nome,ruolo:'per tasse e Inarcassa',neg:revNeg,fr:D.uscRev.length?[`da pagare <b>${e0(D.uscRev.reduce((s,x)=>s+x.eur,0))}</b>`,`${prox}${D.uscRev.length>3?' …':''}`,revNeg?`<span class="no">a ${MESI[D.minRev.k-1]} va sotto di ${e0(-D.minRev.v)}</span>`:''].filter(Boolean):['nessuna uscita prevista']},
-    D.dep&&(()=>{const I=infoDeposito(D.dep,a), e2=v=>euro(v);return {key:'dep',c:D.dep,ic:'deposito',nome:D.dep.nome,ruolo:'risparmi'+(I.t!=null?` · tasso ${String(I.t).replace('.',',')}%`:''),fr:[`versati nel ${a} <b>${e0(D.entrDep)}</b>`,`interessi <b>${e2(I.int)}</b>${I.stima>0.5?` <span title="Stima con il tasso attuale fino al 31/12">(+ circa ${e0(I.stima)} entro fine anno)</span>`:''}`,`<button class="dp-btn ${I.daAgg?'da':''}" data-dep-agg="${esc(D.dep.id)}" title="${I.ult?'Ultimo aggiornamento '+dataIt(I.ult):'Mai aggiornato'}">${I.daAgg?'⟳ da aggiornare':'⟳ aggiorna saldo · '+dataIt(I.ult).slice(0,5)}</button>`]}})(),
+    D.dep&&(()=>{const I=infoDeposito(D.dep,a), e2=v=>euro(v);return {key:'dep',c:D.dep,ic:'deposito',nome:D.dep.nome,ruolo:'risparmi'+(I.t!=null?` · tasso ${String(I.t).replace('.',',')}%`:''),fr:[`versati nel ${a} <b>${e0(D.entrDep)}</b>`,`interessi <b>${e2(I.int)}</b>${I.stima>0.5?` <span title="Stima con il tasso attuale fino al 31/12">(+ circa ${e0(I.stima)} entro fine anno)</span>`:''}`,`<button class="dp-btn ${I.daAgg?'da':''}" data-dep-agg="${esc(D.dep.id)}" title="${I.ult?'Ultimo aggiornamento '+dataIt(I.ult):'Mai aggiornato'}">${I.daAgg?'⟳ aggiorna':'⟳'}</button>`]}})(),
     {key:'coi',c:D.DC.coi,ic:'cointestato',nome:D.DC.coi.nome||'Cointestato',ruolo:'casa · la tua metà',fr:[`conto intero <b>${e0(D.DC.saldoOggi)}</b>`,`tua metà <b>+ ${e0((D.fine.coi-D.ini.coi)/12)}</b> al mese`],pag:'cointestato'}].filter(Boolean);
   // ===== Conti e risparmi a fasce (Paolo 9/12/2026): in alto "Quando ci arrivo" a tutta larghezza; sotto, a metà pagina, I tuoi conti | Quanto metti da parte (mese per mese) =====
   const O=obDati(), sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'− ':'+ ')+n0(Math.abs(v)), em=v=>(v<-0.5?'− ':'')+'€ '+n0(Math.abs(v));
@@ -61,10 +61,10 @@ function renderContiRisparmi(){
   // Paolo 18/12: i conti a colonne come la pagina Trimestri (un conto per colonna, le stesse domande per riga)
   const mesiFondoT=mesiFondo==null?'':String(Math.round(mesiFondo*10)/10).replace('.',',');
   const sub0={uni:righe[0].fr[0],rev:D.rev&&D.uscRev.length?`da pagare <b>${e0(D.uscRev.reduce((s,x)=>s+x.eur,0))}</b>`:'nessuna uscita prevista',
-    dep:D.dep?`${mesiFondoT?`<span title="Spese di tutti i giorni (fisse e variabili da Unicredit), media dei mesi chiusi: ${e0(D.mediaMese)} al mese">copre <b>${mesiFondoT} mesi</b> di spese</span> · `:''}${righe.find(r=>r.key==='dep').fr[2]}`:'',
+    dep:D.dep?`${mesiFondoT?`<span title="Spese di tutti i giorni (fisse e variabili da Unicredit), media dei mesi chiusi: ${e0(D.mediaMese)} al mese">copre <b>${mesiFondoT} mesi</b></span> · `:''}${righe.find(r=>r.key==='dep').fr[2]}`:'',
     coi:`conto intero <b>${e0(D.DC.saldoOggi)}</b>`};
   const subFine={dep:D.dep?righe.find(r=>r.key==='dep').fr[1]:'',rev:revNeg?`<span class="neg">a ${MESI[D.minRev.k-1]} va sotto di ${e0(-D.minRev.v)}</span>`:''};
-  const sub27={uni:'netto − spese della Previsione',rev:'accantonamento − tasse e Inarcassa',dep:'con gli interessi, senza versamenti',coi:'con i risparmi del conto'};
+  const sub27={uni:'netto − spese',rev:'accantonato − tasse',dep:'solo interessi',coi:'con i risparmi'}; // 18/12: corte, una riga; il calcolo intero è nel suggerimento
   const dfT=(df)=>Math.abs(df)<0.5?'uguale a oggi':`<span class="${df<0?'neg':'pos'}">${sgn(df)}</span> rispetto a oggi`;
   const cols=[...righe.map(r=>({...r,dot:col(r.c)})),{key:'tot',nome:'In tutto',ruolo:'conti e metà cointestato',tot:true}];
   const V=(r,o)=>r.tot?D.tot(o):o[r.key];
@@ -73,7 +73,7 @@ function renderContiRisparmi(){
   ROWS.forEach(([n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
     cols.forEach(r=>{let c='';
       if(i===0)c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?`<span class="${totOggi-totIni<-0.5?'neg':'pos'}">${sg(totOggi-totIni)}</span> dal 1° gennaio`:sub0[r.key]||''}</div>`;
-      if(i===1)c=`<div class="v ${V(r,D.fine)<-0.5?'neg':''}">${em(V(r,D.fine))}</div><div class="s">${dfT(V(r,D.fine)-V(r,D.oggi))}${subFine[r.key]?'<br>'+subFine[r.key]:''}</div>`;
+      if(i===1)c=`<div class="v ${V(r,D.fine)<-0.5?'neg':''}">${em(V(r,D.fine))}</div><div class="s">${subFine[r.key]&&Math.abs(V(r,D.fine)-V(r,D.oggi))<0.5?subFine[r.key]:dfT(V(r,D.fine)-V(r,D.oggi))+(subFine[r.key]?'<br>'+subFine[r.key]:'')}</div>`;
       if(i===2){const b=basso(r.tot?(s=>D.tot(s)):(s=>s[r.key]||0));c=`<div class="v ${b.v<-0.5?'neg':''}">${em(b.v)}</div><div class="s">a fine ${MESI[b.k-1].toLowerCase()}</div>`}
       if(i===3)c=colonne(r.tot?{key:'__tot',c:{colore:'var(--inchiostro)'}}:r);
       if(i===4){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}

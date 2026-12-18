@@ -5,7 +5,7 @@
 .cr5 .t4-h.cl{cursor:pointer}
 .cr5-dot{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .cr5 .t4-c .v.neg{color:var(--rosso)}
-.cr5 .t4-c .s .dp-btn{font-size:inherit}
+.cr5 .t4-c .s .dp-btn{font:700 inherit/inherit var(--font);font-size:inherit;border:0;background:none;padding:0;color:var(--inchiostro);cursor:pointer}.cr5 .t4-c .s .dp-btn.da{color:var(--ambra)}.cr5 .t4-c .s .dp-btn:hover{text-decoration:underline}
 .cr5 .cr5-mm{padding-top:8px;padding-bottom:8px}
 .cr5 .cr5-mm .cr4-colc{display:block;height:100%;min-height:34px}
 .cr5 .cr5-mm .cr4-cols{height:100%}
@@ -29,7 +29,9 @@
 .cr5-mesi .tot{background:var(--panna);border-radius:10px;border-left:0;margin-left:8px}
 .cr5-n{font-style:normal;font-size:11.5px;color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cr5 .cr4-obs{flex:none}
-.cr5 .t4-h b{font-size:16px}.cr5 .t4-h b span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cr5 .t4-h b{font-size:16px;align-items:flex-start;line-height:1.2}.cr5 .t4-h b .cr5-dot{margin-top:4px}.cr5 .t4-h b span{min-width:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 18/12: cifre di una riga tutte sulla stessa linea, anche quando la nota sotto va a capo */
+.cr5 .t4-c{justify-content:flex-start;padding-top:12px}.cr5 .t4-c.cr5-mm{justify-content:center}
 .cr5-mesi{grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,2fr)}
 /* Quando ci arrivo: stessa testata della striscia sopra */
 .cr5 .cr4-obs{border-radius:18px;padding:10px 14px 12px}
@@ -46,7 +48,6 @@
 .tq.co .co-dove .co-graf{flex:1;min-height:0}
 .tq.co .lo-due{flex:1 1 0;min-height:0}
 /* titoli di riquadro come gli altri (maiuscoletto): Quanto metti da parte nella pagina Conti */
-.cr5-rh>b{font-variant-caps:small-caps;letter-spacing:.03em}
 /* ---- Conto cointestato, impianto fisso (Paolo 18/12) ---- */
 .co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 40px);min-height:600px}
 .co5>.tq-kpi{flex:none}
@@ -84,3 +85,10 @@
 .co-mat tr.h td{color:var(--grigio);text-transform:uppercase;letter-spacing:.4px;border-left:1px solid var(--div);border-bottom:1.5px solid var(--grigio-chiaro)}
 .co-mat tr.g th{color:var(--grigio);text-transform:uppercase;letter-spacing:.6px}
 .co-mat tr:not(.h):not(.g):hover th,.co-mat tr:not(.h):not(.g):hover td:not(.tot){background:var(--grigino)}
+.cr5 .t4-h{justify-content:space-between;gap:2px}
+/* 18/12 Trimestri e Conti: in ogni riga cifre ed etichetta partono dalla stessa linea, anche se le note sotto hanno lunghezze diverse */
+.t4-c,.t4-l{justify-content:flex-start;padding-top:clamp(10px,2.6vh,28px)}
+.t4-c.cr5-mm{justify-content:center;padding-top:8px}
+.cr5 .t4-c,.cr5 .t4-l{padding-top:12px}
+.t4-l b{line-height:28px}
+@media (max-width:1300px){.cr5 .t4-h b{font-size:14px}}

@@ -235,7 +235,7 @@ table.mov td{overflow:hidden}table.mov td select,table.mov td input{max-width:10
 .fin-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--inchiostro);font-size:18px;line-height:1;cursor:pointer;z-index:2}.fin-x:hover{background:var(--cella)}
 .finestra h3{padding-right:36px;font:700 var(--f-cifra) var(--font-titoli);margin:0 0 12px}
 .tipi{display:flex;gap:6px;margin-bottom:12px}
-.tipi button{flex:1;border:1.5px solid var(--bd-card);background:var(--carta);border-radius:12px;padding:7px;font-weight:700;cursor:pointer}
+.tipi button{flex:1;border:1.5px solid var(--grigio-chiaro);background:var(--carta);border-radius:999px;padding:7px;font-weight:700;cursor:pointer;white-space:nowrap}.tipi button:hover{border-color:var(--inchiostro)}
 .tipi button.on{background:var(--inchiostro);color:#fff}
 .importo{display:flex;align-items:center;gap:8px;border:2px solid var(--inchiostro);border-radius:var(--r-mid);padding:6px 12px;background:var(--cella);margin-bottom:12px}
 .importo span{font:700 var(--f-titolo) var(--font-titoli)}
@@ -286,3 +286,4 @@ table.mov td{overflow:hidden}table.mov td select,table.mov td input{max-width:10
 .griglia-saldi{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
 .griglia-saldi label{display:flex;flex-direction:column;font-size:var(--f-piccolo);font-weight:700;gap:4px}
 .griglia-saldi input{border:1px solid var(--cella-bordo);background:var(--cella);border-radius:7px;padding:7px 8px;text-align:right}
+.finestra .campi+.importo{margin-top:12px}

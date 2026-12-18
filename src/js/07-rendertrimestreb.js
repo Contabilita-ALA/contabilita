@@ -92,11 +92,11 @@ function renderTrimestreB(){conScen(()=>{
   const titDx=chiuso?`Cosa fare adesso<small>per chiudere il ${B.nome} e partire col ${nomeN}</small>`:`Cosa fare a fine trimestre<small>con i numeri di oggi</small>`;
   $('#main').innerHTML=`<div class="tq tb">${testa}
     <div class="tb-due">
-      <div class="tb-meta"><div class="tq-meta-t"><span class="n">1</span>Il bilancio del ${B.nome}<small>${P?`▲ meglio · = uguale · ▼ peggio del ${nomeP}`:'il trimestre prima non è nell\'app'}</small></div>
+      <div class="tb-meta"><div class="tq-meta-t">Il bilancio del ${B.nome}<small>${P?`▲ meglio · = uguale · ▼ peggio del ${nomeP}`:'il trimestre prima non è nell\'app'}</small></div>
         ${pagella}
         <section class="tq-p">${tab}</section>
         <section class="tq-p"><h3>${ico('variabili')} ${P?'Le spese che sono cambiate':'Le spese più pesanti'}<small>clic per i movimenti</small></h3>${camb}</section></div>
-      <div class="tb-meta dx"><div class="tq-meta-t"><span class="n">2</span>${titDx}</div>
+      <div class="tb-meta dx"><div class="tq-meta-t">${titDx}</div>
         <div class="tb-todo">${vAccC}${vRis}${vStip}${vTet}</div>
         ${prossimo}</div>
     </div></div>`;

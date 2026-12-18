@@ -4,7 +4,7 @@ const NAV_K=['pagina','mese','trim','annoConto'];
 function navTraccia(){const k=JSON.stringify(NAV_K.map(x=>UI[x]??''));if(NAV.st[NAV.i]===k)return;NAV.st=NAV.st.slice(0,NAV.i+1);NAV.st.push(k);if(NAV.st.length>80)NAV.st.shift();NAV.i=NAV.st.length-1}
 function navVai(d){const j=NAV.i+d;if(j<0||j>=NAV.st.length)return;NAV.i=j;JSON.parse(NAV.st[j]).forEach((v,n)=>UI[NAV_K[n]]=v);salvaUI();render();window.scrollTo(0,0)}
 function render(){annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
-/* Testi che non ci stanno: prima si rimpicciolisce il carattere (fino al 78%), poi resta il "…" con il testo intero al passaggio del mouse */
+/* Testi che non ci stanno: prima si rimpicciolisce appena il carattere (fino all’88%, mai sotto 9,5 px), poi resta il "…" con il testo intero al passaggio del mouse */
 function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
   box.querySelectorAll('[data-fs0]').forEach(e=>{e.style.fontSize=e.dataset.fs0==='-'?'':e.dataset.fs0;delete e.dataset.fs0});
@@ -20,7 +20,7 @@ function adattaTesti(root){
     const tutti=[e,...e.querySelectorAll('*')].filter(x=>!/^(svg|path)$/i.test(x.tagName));
     const base=tutti.map(x=>parseFloat(getComputedStyle(x).fontSize));
     tutti.forEach(x=>{x.dataset.fs0=x.style.fontSize||'-'});
-    for(let f=0.96;f>=0.78&&taglia(e);f-=0.03) tutti.forEach((x,i)=>x.style.fontSize=(base[i]*f).toFixed(2)+'px');
+    for(let f=0.97;f>=0.88&&taglia(e);f-=0.03) tutti.forEach((x,i)=>x.style.fontSize=Math.max(base[i]*f,Math.min(base[i],9.5)).toFixed(2)+'px'); // 18/12: mai sotto 9,5 px e al massimo −12%, per non avere grandezze diverse a caso
     if(taglia(e)&&!e.title) e.title=e.textContent.trim().replace(/\s+/g,' ');
   }
 }

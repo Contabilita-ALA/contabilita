@@ -25,8 +25,8 @@ function renderCalendario(){
   }
   const som=f=>E.filter(f).reduce((s,x)=>s+x.eur,0);
   const entF=som(x=>x.tipo==='ent'&&x.ok), entP=som(x=>x.tipo==='ent'&&!x.ok), spF=som(x=>x.tipo==='spe'&&x.ok), spP=som(x=>x.tipo==='spe'&&!x.ok), tas=som(x=>x.tipo==='tas');
-  const sotto=`<div class="cl-sotto"><i class="cl-p fatto" style="--pc:var(--salvia)"><b>fatta</b></i><i class="cl-p prev" style="--pc:var(--salvia)"><b>prevista</b></i><span>colore = categoria</span><span class="spazio"></span>
-    <span>entrate <b class="ok">${e0(entF)}</b>${entP>0.5?` + ${e0(entP)} attese`:''}</span><span>spese <b>${e0(spF)}</b>${spP>0.5?` + ${e0(spP)} previste`:''}</span>${tas>0.5?`<span>tasse e Inarcassa <b>${e0(tas)}</b></span>`:''}</div>`;
+  const sotto=`<div class="cl-sotto"><i class="cl-p fatto" style="--pc:var(--salvia)" title="Il colore è quello della categoria"><b>fatta</b></i><i class="cl-p prev" style="--pc:var(--salvia)"><b>prevista</b></i><span class="spazio"></span>
+    <span>entrate <b class="ok">${e0(entF)}</b>${entP>0.5?` + ${e0(entP)} attese`:''}</span><span>spese <b>${e0(spF)}</b>${spP>0.5?` + ${e0(spP)} previste`:''}</span>${tas>0.5?`<span>tasse <b>${e0(tas)}</b></span>`:''}</div>`;
   // ---- destra: da oggi in poi ----
   const fra=n=>{const d=new Date(o.getFullYear(),o.getMonth(),o.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   const fine30=fra(30), fineA=fra(62);
@@ -55,9 +55,9 @@ function renderCalendario(){
   const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?` · ${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
   $('#main').innerHTML=`<div class="tq tb cl">${testa}
     <div class="tb-due">
-      <div class="tb-meta"><div class="tq-meta-t"><span class="n">1</span>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno<small>tasse, incassi, accantonamenti e spese</small></div>
+      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno<small>tasse, incassi, accantonamenti e spese</small></div>
         <section class="tq-p cl-mese"><div class="cl-g">${g}</div>${sotto}</section></div>
-      <div class="tb-meta dx"><div class="tq-meta-t"><span class="n">2</span>Cosa ti aspetta<small>da oggi ai prossimi due mesi · clic per aprire</small></div>
+      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>da oggi ai prossimi due mesi · clic per aprire</small></div>
         <div class="tq-meta-t" style="font-size:var(--f-piccolo);margin:-4px 0 -6px"><small style="margin-left:0">nei prossimi 30 giorni</small></div>
         ${kp}
         <section class="tq-p cl-ag"><div class="cl-ag-l">${lista}<div class="cl-ag-piu" hidden></div></div></section></div>

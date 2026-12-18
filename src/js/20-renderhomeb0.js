@@ -85,6 +85,7 @@ function apriGiorno(iso){
 /* ---- Finestra di inserimento movimento ---- */
 let bozza=null;
 function apriMovimento(m,tipo){
+  tipo=tipo||'uscita'; // 18/12: senza tipo la scheda "Uscita" non risultava scelta
   if(m&&m.fat) return apriFattura(S.fatture.find(f=>f.id===m.fat));
   bozza=m?{...m,tipo:m.giro?'giro':m.eur<0?'entrata':'uscita',imp:Math.abs(m.eur)}
          :{id:null,data:oggiISO(),det:'',ok:false,imp:'',cat:tipo==='entrata'?'bonifici a mio favore':tipo==='coi'?'':'spese variabili',conto:'CONTO',verso:'REVOLUT',nota:'',rip:false,tipo};
@@ -103,7 +104,7 @@ function disegnaFinestra(){
   if(b.tipo==='coi') return disegnaFinestraCoi();
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Modifica movimento':'Nuovo movimento'}</h3>
-    <div class="tipi">${[['uscita','Uscita'],['entrata','Entrata (non da fattura)'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="tipi">${[['uscita','Uscita'],['entrata','Entrata'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}"${k==='entrata'?' title="Entrate che non sono fatture: le fatture si segnano con + Fattura"':''}>${n}</button>`).join('')}</div>
     <div class="importo"><span>€</span><input id="m-imp" inputmode="decimal" placeholder="0,00" title="Puoi scrivere anche una somma, es. 3,50+4,99+6,79: premi Invio per il totale" value="${b.imp===''||isNaN(b.imp)?'':numIt(b.imp)}"><small id="m-imp-som"></small></div>
     <div class="campi">
       <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
@@ -143,7 +144,7 @@ function disegnaFinestraCoi(){
   if(!b.coiV)b.coiV='add';
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Modifica voce del cointestato':'Nuovo movimento'}</h3>
-    ${b.id?'':`<div class="tipi">${[['uscita','Uscita'],['entrata','Entrata (non da fattura)'],['giro','Giroconto'],['coi','Cointestato']].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}">${n}</button>`).join('')}</div>`}
+    ${b.id?'':`<div class="tipi">${[['uscita','Uscita'],['entrata','Entrata'],['giro','Giroconto'],['coi','Cointestato']].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}"${k==='entrata'?' title="Entrate che non sono fatture: le fatture si segnano con + Fattura"':''}>${n}</button>`).join('')}</div>`}
     <div class="co-tipo">${[['add','Esce dal cointestato'],['acc','Entra nel cointestato']].map(([k,n])=>`<button data-coi-v="${k}" class="${b.coiV===k?'on '+k:''}">${n}</button>`).join('')}</div>
     <div class="importo"><span>€</span><input id="m-imp" inputmode="decimal" placeholder="0,00" title="Puoi scrivere anche una somma, es. 3,50+4,99+6,79: premi Invio per il totale" value="${b.imp===''||isNaN(b.imp)?'':numIt(b.imp)}"><small id="m-imp-som"></small></div>
     <div class="campi">
@@ -209,16 +210,13 @@ function disegnaFattura(){
   const b=bozzaF;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Fattura n. '+b.n:'Nuova fattura'}</h3>
-    <div class="campi"><label title="I tipi sono le categorie del gruppo Entrate: per aggiungerne uno crea la categoria in Impostazioni › Categorie">Tipo di fattura<select id="f-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${b.tipo===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+    <div class="campi"><label title="I tipi sono le categorie del gruppo Entrate: per aggiungerne uno crea la categoria in Impostazioni › Categorie">Tipo di fattura<select id="f-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${b.tipo===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label>Incasso sul conto<select id="f-conto">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label></div>
     <div class="importo"><span>€</span><input id="f-prest" inputmode="decimal" placeholder="prestazione" value="${b.prest===''?'':numIt(b.prest)}"></div>
-    <div class="campi f-3">
-      <label>N.<input id="f-n" inputmode="numeric" value="${b.n}"></label>
+    <div class="campi">
       <label>Data<input id="f-dinc" value="${b.dataInc?dataIt(b.dataInc):''}" placeholder="gg/mm/aaaa" autocomplete="off" title="Una sola data per fattura e incasso (anche prevista): quando arrivano i soldi basta la spunta Incassata"></label>
       <label>Cliente / riferimento<input id="f-rif" value="${esc(b.rif)}"></label>
-    </div>
-    <div class="campi f-3b">
+      <label>N.<input id="f-n" inputmode="numeric" value="${b.n}"></label>
       <label title="Spese anticipate per il cliente: diritti, visure, Sister…">Spese non imponibili<input id="f-nonimp" inputmode="decimal" placeholder="0,00" value="${b.nonImp?numIt(b.nonImp):''}"></label>
-      <label>Incasso sul conto<select id="f-conto">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
     </div>
     <div class="campi f-sp">
       <label class="spunta"><input type="checkbox" id="f-inc" ${b.incassata?'checked':''}> Incassata</label>
