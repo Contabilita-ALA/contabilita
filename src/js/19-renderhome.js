@@ -90,70 +90,16 @@ function h3Dati(){ // numeri condivisi dalle tre proposte
   const ag=n=>calEventi(oggi,fra(n)).filter(x=>!x.ok||x.data===oggi);
   return {a,m,corr,oggi,gOggi,gRest,giorniMese,e0,B,D,F,V,VT,tVt,CP,tF,tV,lim,resta,TV,conti,tuoi,fare,ag,rev,fra};
 }
-function h3Fare(X,max){return X.fare.slice(0,max||9).map(v=>`<div class="h3-t ${v.st} ${v.att?'clic':''}" ${v.att||''}><span class="tb-c">${v.ic||(v.st==='fatto'?'✓':v.st==='no'?'!':'')}</span><span class="h3-t-c"><b>${v.tit}</b><small>${v.sub}</small></span><strong>${v.cifra}${v.az?`<em>${v.az}</em>`:''}</strong></div>`).join('')
-  ||'<div class="h3-t fatto"><span class="tb-c">✓</span><span class="h3-t-c"><b>Tutto in ordine</b><small>niente da sistemare oggi</small></span><strong></strong></div>'}
-function h3Conti(X,cls){const ord={conto:0,carta:1,cointestato:2};return [...X.conti].sort((p,q)=>(ord[p.c.tipo]??3)-(ord[q.c.tipo]??3)).map(r=>`<div class="hm-v hm-c ${cls||''}" style="--b:${r.c.colore}" data-conto="${r.c.id}" title="Clicca per vedere i movimenti di questo conto">
-  <span class="ic-ico">${ico(r.c.tipo)}</span><div class="hm-v-c"><div class="hm-v-t"><span>${esc(r.tit)}</span><b>${euroH(r.cifra)}</b></div><div class="hm-v-s"><span>${r.sub}</span>${r.all}</div>${r.pl?`<div class="h3-pl ${r.cifra>r.pl?'no':r.cifra>r.pl*0.8?'att':''}"><i style="width:${Math.min(100,r.cifra/r.pl*100)}%"></i></div>`:''}</div></div>`).join('')}
 // Paolo 18/11: i conti della Home in un grafico a torta (anello). Nella torta solo i saldi positivi;
 // le carte sono già tolte da Unicredit (stanno nell'elenco, non nella torta), un conto in rosso resta nell'elenco in rosso.
-function h3Torta(X){
-  if(!X.conti.length) return `<div class="hm-voci">${h3Bub('salvadanaio','In tutto',euroH(X.tuoi),'conti di oggi')}</div>`;
-  const ord={conto:0,carta:1,cointestato:2}, L=[...X.conti].sort((p,q)=>(ord[p.c.tipo]??3)-(ord[q.c.tipo]??3));
-  const P=L.filter(r=>!r.carta&&r.cifra>0.5), tot=P.reduce((s,r)=>s+r.cifra,0);
-  const R=80, SW=24, C=2*Math.PI*R, gap=4;let pos=0;
-  const arc=P.length===1?`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${P[0].c.colore}" stroke-width="${SW}"><title>${esc(P[0].tit)}</title></circle>`
-    :P.map(r=>{const f=r.cifra/tot, s=pos*C+gap/2+SW/2, len=Math.max(0.1,f*C-gap-SW);pos+=f;
-      return `<circle r="${R}" cx="100" cy="100" fill="none" stroke="${r.c.colore}" stroke-width="${SW}" stroke-linecap="round" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-s}" transform="rotate(-90 100 100)" data-conto="${r.c.id}"><title>${esc(r.tit)}: ${euro(r.cifra)} (${Math.round(f*100)}%)</title></circle>`}).join('');
-  const riga=r=>{const pc=!r.carta&&r.cifra>0.5&&tot>0?Math.round(r.cifra/tot*100):null;
-    const ev=r.carta?'già tolte da Unicredit':r.sub;
-    return `<div class="h3-tl ${r.carta?'carta':''} ${r.cifra<-0.5?'rosso':''}" data-conto="${r.c.id}" title="Clicca per vedere i movimenti di questo conto"><i style="--b:${r.c.colore}"></i><span class="h3-tl-n">${esc(r.tit)}<small>${ev}${r.all?' · '+r.all:''}</small></span><span class="h3-tl-v">${euroH(r.cifra)}</span><span class="h3-tl-p">${pc!=null?`<em>${pc}%</em>`:r.cifra<-0.5?'<em>in rosso</em>':''}</span></div>`};
-  return `<div class="h3-torta"><div class="h3-tt"><svg viewBox="0 0 200 200"><circle r="${R}" cx="100" cy="100" fill="none" stroke="var(--grigino)" stroke-width="${SW}"/>${tot>0.5?arc:''}</svg>
-    <div class="h3-tt-c"><small>In tutto</small><b class="${X.tuoi<-0.5?'neg':''}">${euro(Math.round(X.tuoi)).replace(/,00$/,'')}</b><small>${P.length} ${P.length===1?'conto':'conti'} in positivo</small></div></div>
-    <div class="h3-tl-l">${L.map(riga).join('')}</div></div>`;
-}
 function h3Agenda(X,n){
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dT=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return iso===X.oggi?'<b>oggi</b>':`${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
   const R=calEventi(X.fra(-60),X.fra(-1)).filter(x=>!x.ok&&x.tipo!=='acc').map(x=>({...x,rit:1})), L=[...R,...X.ag(n)];
   return `<div class="cl-ag-l">${L.map(x=>{const att=x.tipo==='acc'?`data-tb-acc="${Math.round(x.eur*100)/100}" data-tb-per="${x.a}-${x.q}"`:`data-vedi-mov="${x.m.id}"`;
     return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${x.rit?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dT(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${euro(x.eur)}${x.rit?'<em>è passata: fatta?</em>':''}</b></button>`}).join('')||'<p class="gr">Niente in programma.</p>'}<div class="cl-ag-piu" hidden></div></div>`}
-function h3Voci(X,conBarra){
-  const {B,D,F,V,tF,tV,tVt,CP,lim,resta,TV,e0}=X, bF=BOLLE.find(b=>b.id==='fisse'), bV=BOLLE.find(b=>b.id==='variabili');
-  let barra='';
-  if(conBarra===true&&D.completo){const tt=tF+tV,sc=Math.max(lim,tt,TV!=null?tF+TV:0,1),w=v=>Math.max(0,v)/sc*100;
-    const over=tt>lim+0.5?`<b class="over" style="left:${lim/sc*100}%;width:${100-lim/sc*100}%"></b><em style="left:${lim/sc*100}%"></em>`:'';
-    barra=`<div class="hm-stip"><div class="hm-stip-t"><span>Stipendio ${euro(lim)}</span><span class="tq-d ${resta>=-0.5?'ok':'no'}">${resta>=-0.5?'restano '+euro(resta):'sfori '+euro(-resta)}</span></div>
-      <div class="im-g-bar lim im-u-bar"><i class="p" style="--b:${bF.colore};width:${w(F.pag)}%"></i><i class="v" style="--b:${bF.colore};width:${w(F.prv)}%"></i><i class="p" style="--b:${bV.colore};width:${w(V.pag)}%"></i><i class="v" style="--b:${bV.colore};width:${w(V.prv)}%"></i>${over}<em class="im-m-tacca" style="left:${Math.min(tF,sc)/sc*100}%"></em>${TV!=null?`<em class="hm-tetto" style="left:${(tF+TV)/sc*100}%"></em>`:''}</div>
-      <div class="hm-stip-s">${TV!=null?`tetto variabili <b>${euro(TV)}</b> · risparmio programmato <b>${euro(lim-tF-TV)}</b>`:`per le variabili puoi spendere <b>${euro(Math.max(0,lim-tF))}</b>`}</div></div>`}
-  const riga=(b,sub,dx,xx,o={})=>{const x=xx||B[b.id];return `<div class="hm-v ${o.cls||''}" style="--b:${o.col||b.colore}" ${o.att||`data-bolla="${b.id}"`} title="${o.tip||'Clicca per vedere i movimenti'}"><span class="ic-ico">${ico(o.ico||b.ico)}</span><div class="hm-v-c"><div class="hm-v-t"><span>${esc(o.nome||b.nome)}</span><b class="${b.entrata?'pos':''}">${euro(x.pag)}</b></div><div class="hm-v-s"><span>${sub}</span>${dx||''}</div></div></div>`};
-  const prv=(x,ent)=>x.prv>0.5?`+ ${euro(x.prv)} ${ent?'da incassare':'previste'}`:(ent?'incassate':'tutte pagate');
-  // Paolo 15/11: le variabili di coppia (DA DIVIDERE) escono dalla riga delle variabili e vanno in una riga a sé, fuori dal tetto
-  const cop=CP.pag+CP.prv>0.5, xV=cop?{pag:B.variabili.pag-CP.pag,prv:B.variabili.prv-CP.prv}:B.variabili;
-  const rigaC=cop?riga(bV,prv(CP),'<span class="hm-v-dx">fuori dal tetto</span>',CP,{nome:'Spese di coppia',cls:'hm-cop',col:(notaDi(NOTA_COPPIA)||{}).colore||'#f9d9e1',att:'data-coppia="1"',tip:'Spese con la nota DA DIVIDERE (il conto con il tuo compagno lo tenete su Splitwise): escono dal saldo ma non contano nel tetto delle variabili. Clicca per vederle.'}):'';
-  if(conBarra==='spese') return '<div class="hm-voci">'+riga(bF,prv(B.fisse))+riga(bV,prv(xV),'',xV)+riga(BOLLE.find(b=>b.id==='fiscali'),prv(B.fiscali))+rigaC+'</div>';
-  return barra+'<div class="hm-voci">'+riga(bV,prv(xV),TV!=null&&conBarra!=='spese'?`<span class="hm-v-dx tt-${tettoCl(tVt,TV)}">di ${euro(TV)}</span>`:'',xV)+rigaC+riga(bF,prv(B.fisse))+riga(BOLLE.find(b=>b.id==='fiscali'),prv(B.fiscali))+(conBarra==='spese'?'':riga(BOLLE.find(b=>b.id==='entrate'),prv(B.entrate,true),`<span class="hm-v-dx">accant. ${euro(B.accant)}</span>`))+'</div>';
-}
 // Paolo 16/11: in fondo a conti e voci una bubble scura con il totale
 const h3Bub=(ic,tit,val,sub)=>`<div class="hm-v hm-tot"><span class="ic-ico">${ico(ic)}</span><div class="hm-v-c"><div class="hm-v-t"><span>${tit}</span><b>${val}</b></div><div class="hm-v-s"><span>${sub}</span></div></div></div>`;
-function h3Usc(X){const B=X.B, k=['variabili','fisse','fiscali'], p=k.reduce((s,b)=>s+B[b].pag,0), v=k.reduce((s,b)=>s+B[b].prv,0);
-  return h3Bub('variabili','Uscite del mese',euro(p),v>0.5?`+ ${euro(v)} previste`:'tutte pagate')}
-function h3Trim(X){ // i 4 trimestri dell'anno: stipendio, spese, risparmio (Unicredit)
-  const {a,e0}=X;
-  return [1,2,3,4].map(q=>{const T=trimB(a,q);const oggiQ=X.corr?Math.ceil(X.m/3):5;
-    if(!T) return `<div class="h3-q fut" data-trim-home="${q}"><span class="h3-q-n">${ROMANI[q-1]} trim</span><span class="gr" style="grid-column:2/-1">nessun movimento</span></div>`;
-    const sp=T.fis+T.vari, mx=Math.max(T.stip||0,sp,1);
-    return `<div class="h3-q ${q===oggiQ?'ora':q>oggiQ?'fut':''}" data-trim-home="${q}" title="Clicca per il ${ROMANI[q-1]} trimestre">
-      <span class="h3-q-n">${ROMANI[q-1]} trim<small>${q===oggiQ?'in corso':q>oggiQ?'previsione':'concluso'}</small></span>
-      <span class="h3-q-b"><i class="st" style="width:${(T.stip||0)/mx*100}%"></i><i class="sp" style="width:${sp/mx*100}%"></i></span>
-      <span class="h3-q-v">${T.stip==null?'—':e0(T.stip)}<small>spese ${e0(sp)}</small></span>
-      <span>${T.avanzo==null?'<span class="gr">—</span>':`<span class="tq-d ${T.avanzo>=-0.5?'ok':'no'}">${T.avanzo>=-0.5?'+ ':'− '}${e0(Math.abs(T.avanzo)).slice(2)}</span>`}</span></div>`}).join('');
-}
-function h3Cats(X,n){
-  const pc={};S.movimenti.filter(x=>annoDi(x.data)===X.a&&!x.giro&&x.ok&&['fisse','variabili','fiscali'].includes(bollaMov(x))).forEach(x=>pc[x.cat]=(pc[x.cat]||0)+x.eur);
-  const C=Object.entries(pc).filter(c=>c[1]>0.5).sort((x,y)=>y[1]-x[1]), tot=C.reduce((s,c)=>s+c[1],0);
-  return C.slice(0,n).map(([c,v])=>`<div class="hm-cr" data-cat-home="${esc(c)}"><span class="hm-cr-n" style="--cc:${coloreCat(c)||'#ccc'}">${esc(nomeCat(c))}</span><span class="tq-cr-b"><i style="width:${v/C[0][1]*100}%;background:${coloreCat(c)||'#ccc'}"></i></span><b>${X.e0(v)}</b></div>`).join('')
-    +`<div class="hm-mtab-f hm-sp-tot"><span>Spese pagate${C.length>n?` <small>(+ altre ${C.length-n} voci)</small>`:''}</span><b class="hm-tot-sp">${euro(tot)}</b></div>`;
-}
 function h3Anno(X){ // 4 numeri dell'anno (segue il tasto incassato/previsto)
   const inPrev=pvBase()==='prev', LF=datiFatture(X.a), LX=inPrev?LF:LF.filter(x=>x.inc), sF=k=>LX.reduce((s,x)=>s+x.c[k],0);
   const spo=S.movimenti.filter(x=>annoDi(x.data)===X.a&&x.giro&&x.ok&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio').reduce((s,x)=>s+x.eur,0);
@@ -199,10 +145,6 @@ function h3Saluto(X){const d=new Date(), gs=['domenica','lunedì','martedì','me
         <strong>${r>=-0.5?'restano '+e(r):'oltre di '+e(-r)}</strong></div>`}}
   return `<header class="saluto h3-sal"><div class="h3-sal-t"><h1>Ciao${nome?' '+esc(nome):''},</h1><p>${corr?`ecco la situazione ad oggi, ${gs[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}.`:`stai guardando il ${S.anno}.`}</p></div>${corr?`<div class="h3-disp">${stripBudget(d.getFullYear(),d.getMonth()+1)}</div>`:''}${al||'<span></span>'}</header>`}
 // Paolo 16/11: il tetto delle variabili sta nel riquadro Restano (niente più avviso sopra la colonna)
-function h3Tetto(X){if(!X.corr)return '';const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
-  if(pl==null) return `<span class="h3-tet att" data-tb-tet="${q}" title="Fissa quanto vuoi spendere al mese per le spese variabili">budget variabili: <b>fissa →</b></span>`;
-  const r=pl-sp, cl=sp>pl+0.5?'no':sp>pl*0.8?'att':'ok', perG=X.gRest&&r>0.5?r/X.gRest:null;
-  return `<span class="h3-tet ${cl}" data-tb-tet="${q}" title="Spese variabili ${e(sp)} sul tetto di ${e(pl)}. Clicca per cambiare il tetto">budget:<b class="h3-tet-v">${r>=-0.5?'ancora '+e(r)+' di '+e(pl):e(-r)+' oltre i '+e(pl)}</b><i class="h3-al-bar"><i style="width:${Math.min(100,sp/pl*100)}%"></i></i></span>`}
 // Paolo 1/12/2026: il budget delle variabili parte da stipendio − fisse (e spese di coppia). Se il budget del mese è più alto,
 // la differenza viene dai risparmi (avanzi dei mesi prima, NON il deposito Revolut); se è più basso, la differenza si mette via.
 function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=speseUni(a,[m],'coppia'), VT=speseUni(a,[m],'tetto');
@@ -210,7 +152,6 @@ function budStip(a,m){const D=dispPeriodo(a,m), F=speseUni(a,[m],'fisse'), CP=sp
   const ext=T!=null?Math.max(0,T-Math.max(0,base)):0, dalStip=T!=null?Math.min(T,Math.max(0,base)):Math.max(0,base);
   let risp=0;for(let q=1;q<=Math.ceil(m/3);q++){const Q=trimB(a,q);if(Q&&Q.avanzo!=null)risp+=Q.avanzo} // = riquadro Risparmio dell'anno della Home
   return {stip,agg:D.agg,T0,fisse,base,T,sp,ext,dalStip,restaStip:base-sp,usatiRis:Math.max(0,sp-Math.max(0,base)),rim:T!=null?T-sp:null,completo:D.completo,risp,troppo:ext>0.5&&ext>risp+0.5}}
-function barra2(P){const T=P.T||1;return `<i class="b2"><i class="b2s" style="width:${P.dalStip/T*100}%"></i><i class="b2r" style="width:${P.ext/T*100}%"></i><i class="b2u" style="width:${Math.min(100,P.sp/T*100)}%"></i></i>`}
 function stripBudget(a,m){if(budStip(a,m).T!=null&&budStip(a,m).completo)return ''; // Paolo 1/12 pomeriggio (C): niente striscia, il numero sta solo nel riquadro nero
   return stripBudget0(a,m)}
 function stripBudget0(a,m){ // Home: un numero solo, quanto puoi ancora spendere per le variabili e da dove arriva
@@ -225,17 +166,6 @@ function stripBudget0(a,m){ // Home: un numero solo, quanto puoi ancora spendere
   return `<span class="bd-disp ${cls}" data-tb-tet="${a}-${Math.ceil(m/3)}"${avv||` title="Stipendio ${e(P.stip-P.agg)}${P.agg>0.5?' + '+e(P.agg)+' girati da altri conti':''} − fisse ${e(P.fisse)} = ${e(P.base)} per le variabili; budget di ${nm} ${e(P.T)}. Clicca per cambiare il budget."`} style="cursor:pointer"><b>${P.rim<-0.5?'Sfori di '+e(-P.rim):'Restano '+e(P.rim)}</b><span><i class="bd-a">per le variabili di ${nm}:</i> <i class="bd-a">${det}</i></span></span>`}
 // Paolo 23/11: il Restano è nella striscia in alto; il riquadro nero mostra solo quanto budget delle variabili rimane nel mese
 // Paolo 1/12: il riquadro nero mostra le variabili spese sul budget, con la barra stipendio (verde) + risparmi (caramello)
-function h3Budget(X){const P=budStip(X.a,X.m);if(P.T!=null&&P.completo){const q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), cl=P.rim<-0.5?'no':P.sp>P.T*0.8?'att':'ok';
-    // Paolo 1/12 pomeriggio (C): un numero solo, quanto puoi ancora spendere, con sotto il conto budget − spese fatte
-    return h3K('k-nero h3-bud '+cl,'salvadanaio',P.rim<-0.5?'Oltre il budget':'Puoi ancora spendere',P.rim<-0.5?'− '+e(-P.rim):e(P.rim),`<span class="v2c"><span>budget ${MESI[X.m-1].slice(0,3)}</span><b>${e(P.T)}</b><span>− spese fatte</span><b>${e(P.sp)}</b></span><i class="h3-al-bar"><i style="width:${Math.min(100,P.sp/P.T*100)}%"></i></i>`,
-      `data-tb-tet="${q}" title="Spese variabili fatte ${e(P.sp)} sul budget di ${e(P.T)}: ${e(P.dalStip)} dallo stipendio (stipendio − fisse) + ${e(P.ext)} dai risparmi. Senza attività e spese di coppia. Clicca per cambiare il budget"`)}
-  return h3BudgetVecchio(X)}
-function h3BudgetVecchio(X){const sp=X.VT.pag, pl=X.TV, q=`${X.a}-${Math.ceil(X.m/3)}`, e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
-  if(pl==null) return h3K('k-nero h3-bud att','salvadanaio','Budget','—','spese variabili: <b>fissa il budget →</b>',`data-tb-tet="${q}" title="Fissa quanto vuoi spendere al mese per le spese variabili"`);
-  const r=pl-sp, cl=sp>pl+0.5?'no':sp>pl*0.8?'att':'ok';
-  return h3K('k-nero h3-bud '+cl,'salvadanaio',r>=-0.5?'Budget rimasto':'Budget sforato',r>=-0.5?e(r):'− '+e(-r),
-    `${r>=-0.5?'di':'oltre i'} ${e(pl)} per le variabili<i class="h3-al-bar"><i style="width:${Math.min(100,sp/pl*100)}%"></i></i>`,
-    `data-tb-tet="${q}" title="Spese variabili fatte ${e(sp)} sul budget di ${e(pl)} (senza fisse, attività e spese di coppia). Clicca per cambiare il budget"`)}
 const h3K=(cls,ic,tit,val,sub,att)=>`<div class="tq-k ${cls}" ${att||''}><div class="tq-k-t"><span>${ico(ic)}${tit}</span></div><div class="tq-k-v">${val}</div><div class="tq-k-s">${sub}</div></div>`;
 
 /* ---- B: oggi · questo mese · quest'anno ---- */

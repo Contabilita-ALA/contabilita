@@ -1,7 +1,3 @@
-function renderTrimestreInArrivo(){
-  const q=+UI.trim||1;
-  $('#main').innerHTML=`<h1>${ROMANI[q-1]} trimestre ${S.anno}</h1><div class="presto-box"><p><b>Pagina in arrivo.</b></p><p>Le pagine dei trimestri si stanno reimpostando da capo.</p><button class="btn" data-pag="home">Torna alla Home</button></div>`;
-}
 function renderPagina(){
   const p=UI.pagina;
   if(p==='home') return renderHome();
@@ -186,7 +182,6 @@ function fineRad(a){ // ultimo giorno di ogni trimestre: scelto a mano, altrimen
   }
   return E;
 }
-function trimRad(a,d){const E=fineRad(a);for(const e of E)if(d<=e.d)return e.q;return 4}
 function festivi(a){ // festività nazionali (Pasquetta compresa)
   const f=new Set(['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'].map(x=>a+'-'+x));
   const A=a%19,B=Math.floor(a/100),C=a%100,D=Math.floor(B/4),E=B%4,F=Math.floor((B+8)/25),G=Math.floor((B-F+1)/3),H=(19*A+B-D-G+15)%30,I=Math.floor(C/4),K=C%4,L=(32+2*E+2*I-H-K)%7,M=Math.floor((A+11*H+22*L)/451),mese=Math.floor((H+L-7*M+114)/31),g=((H+L-7*M+114)%31)+1;

@@ -104,31 +104,6 @@ function ppCalcola(imp,m0,nr){ // m0 = mese della (prima) spesa, nr = rate mensi
   if(TV!=null&&sm.vt+rata>TV+0.5&&esito==='si') esito='forse';
   return {TV,dentroImp:dentro.length*rata,qGia,a,mOra,m0,q,msQ,nr,rata,imp,lim,sm,restaM,dopoM,stQ,spQ,restaQ,dopoQ,minU,minK,mediaV,risp,giorniRest,stDopo,esito,fuori:mesiR.length-dentro.length};
 }
-function ppTesto(R){
-  const e0=v=>euro(Math.round(v)).replace(/,00$/,''), sg=v=>(v<-0.5?'− ':'')+e0(Math.abs(v)), M3=m=>MESI3[m-1], L=[], C=[];
-  const st=v=>v<-0.5?'no':'ok';
-  const riga=(ic,tit,sub,pr,dp,cl,nota)=>({ic,tit,sub,pr,dp,cl,nota});
-  if(R.lim==null) return {tit:'Non riesco a dirlo',cl:'forse',L:[riga('calendario','Stipendio',M3(R.m0),null,'manca','forse','serve il netto del trimestre prima')],C:[]};
-  L.push(riga('calendario','Mese',`${M3(R.m0)} · stipendio ${e0(R.lim)}`,sg(R.restaM),sg(R.dopoM),st(R.dopoM),R.dopoM<-0.5?'sfori':'resta'));
-  if(R.dopoQ!=null) L.push(riga('anno','Trimestre',`${ROMANI[R.q-1]} · stipendio ${e0(R.stQ)}`,sg(R.restaQ),sg(R.dopoQ),R.dopoQ<-0.5?'no':R.stQ&&R.dopoQ<R.stQ*0.1?'forse':'ok',R.qGia?'già in rosso':R.dopoQ<-0.5?'sfori':'resta'));
-  if(R.m0===R.mOra&&R.dopoM>0.5&&R.giorniRest>1) L.push(riga('oggi','Al giorno',`fino a fine ${M3(R.m0)}`,sg(R.restaM/R.giorniRest),sg(R.dopoM/R.giorniRest),'ok',R.giorniRest+' giorni'));
-  if(R.TV!=null){const d=R.sm.vt+R.rata;L.push(riga('variabili','Variabili',`tetto ${e0(R.TV)}/mese`,e0(R.sm.vt),e0(d),d>R.TV+0.5?'no':d>R.TV*0.8?'forse':'ok',d>R.TV+0.5?'sopra il tetto':'sotto il tetto'))}
-  else if(R.mediaV!=null&&R.sm.v+R.rata>R.mediaV*1.25) L.push(riga('variabili','Variabili',`media ${e0(R.mediaV)}/mese`,e0(R.sm.v),e0(R.sm.v+R.rata),'forse','sopra la media'));
-  if(R.minU!=null) L.push(riga('conto','Unicredit',`punto più basso · fine ${M3(R.minK)}`,sg(R.minU+R.dentroImp),sg(R.minU),st(R.minU),R.minU<-0.5?'sotto zero':'ok'));
-  if(R.fuori) L.push(riga('rate','Rate',`${R.fuori} nel ${R.a+1}`,null,'non contate','forse',''));
-  if(R.esito!=='si'){
-    const sforo=Math.max(R.dopoQ!=null?-R.dopoQ:0,R.dopoM!=null&&R.esito==='forse'?-R.dopoM:0,0);
-    const mesiRestQ=R.msQ.filter(m=>m>=Math.max(R.m0,R.mOra)).length;
-    if(sforo>0.5&&mesiRestQ>0) C.push({ic:'variabili',t:`Taglia le variabili`,v:`− ${e0(sforo/mesiRestQ)}/mese`,s:`fino a fine ${ROMANI[R.q-1]} trim`});
-    if(R.nr===1){let n=0;for(let k=2;k<=12;k++){const S2=ppCalcola(R.imp,R.m0,k);if(S2.esito==='si'){n=k;break}}
-      if(n) C.push({ic:'rate',t:'A rate',v:`${n} × ${e0(R.imp/n)}`,s:'ci staresti',b:`data-pp-rate="${n}"`});}
-    const mq=R.q*3+1; if(mq<=12) C.push({ic:'calendario',t:'Aspetta',v:`dal 1° ${M3(mq)}`,s:R.stDopo!=null?`stipendio ≈ ${e0(R.stDopo/3)}/mese`:'trimestre nuovo',b:`data-pp-mese="${mq}"`});
-    if(R.risp&&R.risp.av>0.5) C.push({ic:'salvadanaio',t:'Avanzi messi da parte',v:e0(R.risp.av),s:R.risp.av>=R.imp?'coprono tutto':'ne coprono una parte'});
-    if(R.esito==='no'&&R.risp&&R.risp.dep>0.5&&R.risp.mese){const f=v=>v.toFixed(1).replace('.',',');C.push({ic:'deposito',t:'Dal deposito',v:`${f(R.risp.dep/R.risp.mese)} → ${f(Math.max(0,(R.risp.dep-R.imp)/R.risp.mese))} mesi`,s:'fondo di sicurezza'})}
-  }
-  const tit={si:'Sì, te lo puoi permettere',forse:'Sì, ma con attenzione',no:'Meglio di no, per ora'}[R.esito];
-  return {tit,cl:R.esito,L,C};
-}
 /* ---- Posso permettermelo? versione semplice (proposta 26/11/2026) ----
    Una sola domanda: dopo questa spesa, lo stipendio del mese basta ancora?
    Stessi numeri della Home: Restano (stipendio − fisse − variabili, anche previste) e Budget delle variabili. */

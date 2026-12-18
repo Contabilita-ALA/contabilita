@@ -102,26 +102,3 @@ function trimB(a,q){ // numeri di un trimestre, solo movimenti di Unicredit (si 
 /* ===== Quanto devo fatturare (Paolo 13/11/2026) =====
    Il netto di un trimestre (incassato su Unicredit − accantonamento − spese per l'attività) è lo stipendio del trimestre dopo.
    Qui si parte dal contrario: quanto ti serve al mese → quanto devi incassare (e fatturare) a trimestre. */
-function qdfDati(){
-  const a=S.anno, o=new Date(), mOggi=o.getFullYear()===a?o.getMonth()+1:(o.getFullYear()>a?13:1);
-  const conclusi=[];for(let k=1;k<mOggi&&k<=12;k++)conclusi.push(k);
-  const rif=conclusi.length?conclusi:[1,2,3,4,5,6,7,8,9,10,11,12];
-  const media=id=>{const x=speseUni(a,rif,id);return (x.pag+x.prv)/rif.length};
-  const I=(S.impostazioni.qdf||{})[a]||{};
-  const tetto=tettoMese(a,Math.min(12,Math.max(1,mOggi)));
-  const cop=coppiaMedia(a), auto={fis:media('fisse'),var:tetto!=null?tetto+cop:media('variabili'),att:media('fiscali'),ris:(()=>{try{const s=obDati().servono;return s>0.5?Math.round(s):200}catch(e){return 200}})()};
-  const v=k=>I[k]!=null&&I[k]!==''?+I[k]:auto[k];
-  const perc=S.impostazioni.accantonamento[a]??0.25;
-  const c=calcFattura({prest:1000,data:`${a}-06-30`}), kL=c.lordo/1000; // da prestazione a incasso lordo (bollo e 4%)
-  const F=v('fis'),V=v('var'),A=v('att'),R=v('ris');
-  const stip=F+V+R, nettoQ=stip*3, lordoQ=(nettoQ+A*3)/(1-perc), prestQ=lordoQ/kL;
-  // trimestri dell'anno: incassato su Unicredit e netto
-  const Q=[1,2,3,4].map(q=>{const T=trimB(a,q),oq=Math.ceil(Math.min(mOggi,12)/3);
-    const fat=S.fatture.filter(f=>annoDi(f.data)===a&&Math.ceil(meseDi(f.data)/3)===q).map(f=>({f,c:calcFattura(f)}));
-    const incF=T?T.d.mov.filter(x=>!x.giro&&daUni(x)&&bollaMov(x)==='entrate'&&x.ok).reduce((s,x)=>s-x.eur,0):0;
-    const attese=T?T.d.mov.filter(x=>!x.giro&&daUni(x)&&bollaMov(x)==='entrate'&&!x.ok).reduce((s,x)=>s-x.eur,0):0;
-    return {q,stato:a<o.getFullYear()||q<oq?'concluso':q===oq&&a===o.getFullYear()?'in corso':'da venire',inc:incF,attese,prest:fat.reduce((s,x)=>s+x.c.conBollo,0),nFat:fat.length,netto:T?T.netto:null}});
-  const chiusi=Q.filter(x=>x.stato==='concluso'&&x.inc>0.5), incMedio=chiusi.length?chiusi.reduce((s,x)=>s+x.inc,0)/chiusi.length:null;
-  const stipMedio=incMedio==null?null:(incMedio*(1-perc)-A*3)/3;
-  return {a,F,V,A,R,auto,I,tetto,cop,perc,kL,stip,nettoQ,lordoQ,prestQ,Q,incMedio,stipMedio,rif};
-}

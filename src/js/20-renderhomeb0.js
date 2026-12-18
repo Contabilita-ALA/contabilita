@@ -1,25 +1,3 @@
-function renderHomeB0(){ // Home a tre colonne fino al 1/12/2026
-  const X=h3Dati(), {e0,m,a,resta,D,lim,B}=X, Y=h3Anno(X), nM=MESI[m-1];
-  const pil=(t,c)=>`<div class="h3-pil ${c}"><span>${t}</span></div>`;
-  const k3=`<div class="h3-k3">${h3K('k-e','entrate','Entrate',e0(B.entrate.pag),B.accant>0.5?`accant. ${e0(B.accant)}`+(B.entrate.prv>0.5?` · + ${e0(B.entrate.prv)} attese`:''):B.entrate.prv>0.5?`+ ${e0(B.entrate.prv)} attese`:'incassate')}${h3K('k-s','variabili','Spese',e0(X.tF+X.tV),'fisse + variabili')}${X.corr?h3Budget(X):D.completo?h3K('k-nero','salvadanaio',resta>=-0.5?'Restano':'Sfori di',e0(Math.abs(resta)),`di ${e0(lim)} stipendio`+h3Tetto(X),`data-perche="${m}"`):h3K('k-a','netto','Stipendio','—','manca il trim. prima')}</div>`;
-  const kA1=`<div class="h3-k2 h3-r2 h3-cA">${h3K('k-vol','fattura','Fatturato',e0(Y.vol),Y.sTxt)}${h3K('k-net','netto','Netto',e0(Y.netto),'tolto accantonamento')}</div>`;
-  const kA2=`<div class="h3-k2 h3-r3 h3-cA">${h3K('k-a','salvadanaio','Accantonato',e0(Y.spo),`<span class="tq-d ${Y.spo>=Y.acc-0.5?'ok':'no'}">${Y.acc?Math.round(Y.spo/Y.acc*100):100}%</span> di ${e0(Y.acc)}`)}${h3K(Y.ris<-0.5?'k-s':'k-r2','oggi','Risparmio dell\'anno',e0(Y.ris),'stipendio − spese, finora')}</div>`;
-  // Paolo 13/11: colonna del mese e colonna dell'anno su una griglia comune, i bordi dei box coincidono
-  $('#main').innerHTML=`<div class="tq hm2 h3 h3B">${h3Saluto(X)}
-    <div class="h3-col3 h3-g">
-      ${pil('Giorno per giorno','oggi h3-c1')}${pil(nM[0].toUpperCase()+nM.slice(1),'mese h3-c2')}${pil('Il '+a,'anno h3-cA')}
-      <div class="h3-c h3-sx">
-        <section class="tq-p h3-calp">${h3Tit(`${ico('calendario')} Calendario di ${nM}`,'calendario','Calendario')}${h3MiniCal(X)}</section>
-        <section class="tq-p cl-ag h3-ag">${h3Tit(`${ico('calendario')} Cosa ti aspetta`,'calendario','Calendario')}${h3Agenda(X,45)}</section></div>
-      <div class="h3-k3 h3-r2 h3-c2">${k3.slice(k3.indexOf('>')+1,-6)}</div>
-      <section class="tq-p h3-c2 h3-conti"><h3>${ico('conto')} I tuoi conti oggi</h3>${h3Torta(X)}</section>
-      <section class="tq-p hm-vocip h3-c2 h3-r5 h3-bb bb-A">${h3Tit(`${ico('variabili')} Voce per voce`,'movimenti','Movimenti')}${h3Voci(X,'spese').replace(/<span>Spese (variabili|fisse|per attività|di coppia)<\/span>/g,(s,x)=>`<span>${x==='per attività'?'Attività':x[0].toUpperCase()+x.slice(1)}</span>`)}</section>
-      ${kA1}${kA2}
-      <section class="tq-p h3-cA h3-r4">${h3Tit(`${ico('anno')} Trimestre per trimestre`,'trimestre','Trimestre')}<div class="h3-qh"><span></span><span>stipendio <i class="st"></i> spese <i class="sp"></i></span><span></span><span>risparmio</span></div>${h3Trim(X)}</section>
-      <section class="tq-p h3-cats h3-cA h3-r5">${h3Tit(`${ico('variabili')} Dove vanno i soldi`,'anno','Anno')}<div class="hm-cats">${h3Cats(X,6)}</div></section>
-    </div></div>`;
-  h3Fit();
-}
 // ---- Home semplice (Paolo 1/12/2026) ----
 const eE=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
 function budCard(X,oriz){const P=budStip(X.a,X.m), q=`${X.a}-${Math.ceil(X.m/3)}`, nm=MESI[X.m-1];
@@ -37,7 +15,6 @@ function meseTiles(X){const {B,e0}=X, dp=X.F.prv+X.V.prv, carte=X.conti.filter(r
   const t=(ic,tit,v,sub,att)=>`<div class="h4-m m-${ic}" ${att||''}><small>${ico(ic)}${tit}</small><b>${v}</b><span>${sub}</span></div>`;
   return t('entrate','Entrate',e0(B.entrate.pag),B.entrate.prv>0.5?`+ ${e0(B.entrate.prv)} attese`:'incassate')+t('variabili','Spese',e0(X.tF+X.tV),'fisse + variabili')+t('calendario','Da pagare',e0(dp),dp>0.5?'segnate, non pagate':'niente')+t('conto','Carte Unicredit',e0(carte),`escono a ${MESI[X.m%12]}`)}
 function contiCard(X){return `<section class="tq-p h4-conti"><h3>${ico('conto')} I tuoi conti oggi</h3>${X.conti.map(r=>`<div class="h4-c" style="--b:${r.c.colore}"><i></i><span>${esc(r.tit.replace(/<[^>]+>/g,''))}</span><b class="${r.cifra<-0.5?'neg':''}">${euro(r.cifra)}</b></div>`).join('')}<div class="h4-c tot"><span>In tutto</span><b>${euro(X.tuoi)}</b></div></section>`}
-function mesePill(X){const {B,e0}=X;return `<div class="h4-mm"><span>${ico('entrate')} Entrate di ${MESI[X.m-1]} <b>${e0(B.entrate.pag)}</b>${B.entrate.prv>0.5?` <small>+ ${e0(B.entrate.prv)} attese</small>`:''}</span><span>${ico('variabili')} Spese <b>${e0(X.tF+X.tV)}</b> <small>fisse + variabili</small></span></div>`}
 function renderHomeB(){ // Paolo 1/12/2026: Home semplice: fascia budget (prima stipendio, poi risparmi) + Dicembre | calendario | prossime spese | il 2026 + conti
   const X=h3Dati(), nM=MESI[X.m-1];
   const cal=`<section class="tq-p h3-calp h4-cal">${h3Tit(`${ico('calendario')} Calendario di ${nM}`,'calendario','Calendario')}${h3MiniCal(X)}</section>`;

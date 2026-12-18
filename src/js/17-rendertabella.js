@@ -31,36 +31,6 @@ function uniformaPiedi(el){ // stessa grandezza di testo in tutte le righe in fo
 function renderConti(dove){
   const el=$(dove||'#conti');if(el){el.innerHTML=infoMese();adattaTesti(el);uniformaPiedi(el)}misuraTesta();
 }
-function renderContiGrandi(dove){
-  const {mc,reali,prev}=infoOggi(), R=reali[mc], P=prev[12];
-  const html=contiVisibili().map(c=>{
-    let corpo='';
-    if(c.tipo==='carta'){
-      corpo=`<div class="cifra">${euroH(R[c.id])}</div>
-        <div class="riga"><span>speso a ${MESI[mc-1]}</span></div>
-        <div class="riga"><span>esce dal conto a ${MESI[mc%12]}</span></div>`;
-    }else if(c.tipo==='cointestato'){
-      const q=c.quota??1;
-      corpo=`<div class="sotto-nome">la tua quota (${Math.round(q*100)}%)</div><div class="cifra">${euroH(R[c.id]*q)}</div>
-        <div class="riga"><span>saldo del conto</span><span>${euro(R[c.id])}</span></div>
-        <div class="riga"><span>tua quota al 31/12</span><span>${euro(P[c.id]*q)}</span></div>`;
-    }else{
-      const carta=c.tipo==='conto'?S.conti.find(x=>x.tipo==='carta'&&x.addebito===c.id):null;
-      if(carta){
-        const disp=R[c.id]-R[carta.id];
-        corpo=`<div class="sotto-nome">disponibile a ${MESI[mc-1]}</div><div class="cifra">${euroH(disp)}</div>
-          <div class="riga"><span>saldo sul conto</span><span>${euro(R[c.id])}</span></div>
-          <div class="riga"><span>− carte da addebitare</span><span>${euro(R[carta.id])}</span></div>`;
-      }else corpo=`<div class="cifra">${euroH(R[c.id])}</div>`;
-      corpo+=`<div class="riga"><span>previsto al 31/12</span><span>${euroH(P[c.id])}</span></div>`;
-      const negativo=prev.slice(1).find(r=>r[c.id]<-0.005);
-      if(negativo) corpo+=`<div class="allarme">⚠ A ${MESI[negativo.mese-1]} andrebbe a ${euro(negativo[c.id])}${c.tipo==='salvadanaio'?': hai accantonato meno di quanto devi pagare':''}</div>`;
-      if(c.tipo==='deposito'&&!(S.impostazioni.saldiIniziali[S.anno]||{})[c.id]&&!S.movimenti.some(m=>annoDi(m.data)===S.anno&&(m.conto===c.id||m.verso===c.id))) corpo+=`<div class="riga"><span>saldo iniziale da inserire in Impostazioni</span></div>`;
-    }
-    return `<div class="conto ${UI.pagina==='movimenti'&&UI.conto===c.id?'sel':''}" style="--tape:${c.colore}" data-conto="${c.id}" title="${c.tipo==='cointestato'?'Movimenti nella pagina Conto cointestato':'Clicca per vedere i movimenti di questo conto'}"><div class="nome">${esc(c.nome)}</div>${corpo}</div>`;
-  }).join('');
-  $(dove||'#conti').innerHTML=html;
-}
 function renderMesi(){
   if(!$('#mesi'))return;
   const {mc,reali,prev}=infoOggi();
@@ -181,12 +151,4 @@ function datiTrim(a,q){
   // nel netto: trimestre concluso → conta quanto hai spostato davvero sul Revolut; in corso o futuro → il dovuto
   d.concluso=new Date()>=new Date(a,q*3,1); d.accNetto=d.concluso?d.spostato:d.accant;
   return d;
-}
-function datiFatTot(D){return S.fatture.filter(f=>annoDi(f.data)===D.a&&D.mesi.includes(meseDi(f.data))).reduce((s,f)=>s+calcFattura(f).lordo,0)}
-function diffEuro(d,senza){return Math.abs(d)<0.5?'<span class="tq-kd">—</span>':`<span class="tq-kd ${d<0?'no':'ok'}">${d>=0?'+':'−'} ${senza?numIt(Math.abs(d)):euro(Math.abs(d))}</span>`}
-function delta(ora,prima,piuBene,inEuro){ // chip con variazione % (o in € quando il confronto in % non ha senso)
-  if(prima==null) return '<span class="tq-d neutro">—</span>';
-  if(inEuro||Math.abs(prima)<1){const d=ora-prima,buono=piuBene?d>=0:d<=0;return `<span class="tq-d ${Math.abs(d)<1?'neutro':buono?'ok':'no'}" title="Rispetto al trimestre prima: ${euro(prima)}">${d>=0?'▲ +':'▼ −'}${euro(Math.abs(d))}</span>`}
-  const p=(ora-prima)/Math.abs(prima)*100, buono=piuBene?p>=0:p<=0;
-  return `<span class="tq-d ${Math.abs(p)<2?'neutro':buono?'ok':'no'}" title="Rispetto al trimestre prima: ${euro(prima)}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(0)}%</span>`;
 }
