@@ -3885,6 +3885,97 @@ main:has(>.pa){padding:0}
 .co-mat tr.g th{color:var(--grigio);text-transform:uppercase;letter-spacing:.6px}
 .co-mat tr:not(.h):not(.g):hover th,.co-mat tr:not(.h):not(.g):hover td:not(.tot){background:var(--grigino)}
 
+/* ---- Panoramica sul modello di Paolo (18/12): colonna principale + calendario a destra ---- */
+main:has(>.pn){padding:0}
+.pn{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,380px);gap:24px;height:calc(100vh - var(--top-h,56px) - var(--avviso-h,0px));padding:22px 24px 20px;box-sizing:border-box;min-height:620px;grid-template-rows:minmax(0,1fr)}
+.pn-sx{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+.pn-testa h1{font:800 clamp(26px,2.2vw,34px)/1.1 var(--font-titoli);text-transform:none;font-variant-caps:normal;letter-spacing:-.01em;margin:0 0 6px}
+.pn-testa p{margin:0;color:var(--grigio);font-size:var(--f-testo);max-width:760px;line-height:1.45}
+.pn-testa p b{color:var(--inchiostro)}
+/* quattro riquadri: righe alterne 1fr | 1.45fr e 1.45fr | 1fr, come nel modello */
+.pn-ks{flex:1.35;min-height:0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.pn-k1{grid-column:1/11}.pn-k2{grid-column:11/25}.pn-k3{grid-column:1/15}.pn-k4{grid-column:15/25}
+.pn-k{border-radius:22px;padding:16px 18px 14px;display:flex;flex-direction:column;min-height:0;min-width:0;cursor:pointer;color:var(--inchiostro);overflow:hidden}
+.pn-k4{cursor:default}
+.pn-k1{background:var(--giallo)}.pn-k2{background:var(--corallo)}.pn-k3{background:var(--salvia)}.pn-k4{background:var(--azzurro)}
+.pn-k h2{font:700 18px var(--font-titoli);font-variant-caps:normal;text-transform:none;letter-spacing:0;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+.pn-sts{display:flex;gap:22px;flex-wrap:nowrap;min-width:0}
+.pn-st{display:flex;flex-direction:column;min-width:0}
+.pn-st b{font:700 15px var(--font-titoli);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn-st small{font-size:11px;color:color-mix(in srgb,var(--inchiostro) 65%,transparent);text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-st b.neg,.pn-big.neg{color:#a3342c}
+.pn-st:first-child b{font-size:20px}
+.pn-big{font:800 30px/1.1 var(--font-titoli);font-variant-numeric:tabular-nums;margin:-2px 0 auto}
+.pn-sts4{gap:0;justify-content:space-between;margin-top:10px}
+.pn-sts4 .pn-st:first-child b{font-size:15px}
+.pn-gr{flex:1;min-height:30px;margin-top:10px;position:relative}
+.pn-gr svg{display:block}
+.pn-k1 rect{fill:var(--inchiostro)}.pn-k1 rect.z{fill:color-mix(in srgb,var(--inchiostro) 18%,transparent)}
+.pn-k1 rect.p{fill:none;stroke:var(--inchiostro);stroke-width:1.2;stroke-dasharray:3 2}.pn-k1 rect.o{fill:#fff}
+.pn-k2 path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pn-k2 path.en{stroke:var(--inchiostro)}.pn-k2 path.sp{stroke:#fff}
+.pn-k2 circle.en{fill:var(--inchiostro)}.pn-k2 circle.sp{fill:#fff}
+.pn-k2 circle.on{stroke:var(--corallo);stroke-width:2}
+.pn-leg{position:absolute;right:0;top:-2px;font-size:11px;display:flex;align-items:center;gap:6px}
+.pn-leg i{display:inline-block;width:14px;height:2.5px;border-radius:2px;margin-left:6px}.pn-leg i.en{background:var(--inchiostro)}.pn-leg i.sp{background:#fff}
+.pn-ax{display:flex;justify-content:space-between;font-size:11px;color:color-mix(in srgb,var(--inchiostro) 60%,transparent);margin-top:4px}
+.pn-mesi span{flex:1;text-align:center;text-transform:capitalize}.pn-mesi span.on{color:var(--inchiostro);font-weight:700}
+.pn-az{margin-top:auto;align-self:flex-start;border:0;border-radius:999px;background:var(--inchiostro);color:#fff;font:600 12.5px var(--font);padding:8px 14px;cursor:pointer}
+.pn-link{border:0;background:none;font:600 12.5px var(--font);color:var(--inchiostro);cursor:pointer;padding:0}
+.pn-link:hover{text-decoration:underline}
+/* sotto: prossimi pagamenti | da fare */
+.pn-sotto{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pn-l{display:flex;flex-direction:column;min-height:0;position:relative}
+.pn-l header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.pn-l h3,.pn-day h3{font:700 18px var(--font-titoli);font-variant-caps:normal;letter-spacing:0;margin:0}
+.pn-lista{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.pn-r,.pn-f,.pn-ev{display:flex;align-items:center;gap:10px;background:var(--carta);border-radius:14px;padding:8px 12px;min-height:0;flex:none;cursor:pointer}
+.pn-r:hover,.pn-ev:hover{background:#fff}
+.pn-ic{width:26px;height:26px;border-radius:50%;background:var(--c);flex:none}
+.pn-rt{flex:1;min-width:0;display:flex;flex-direction:column;font-size:var(--f-testo);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-rt small{font-size:11.5px;color:var(--grigio);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.pn-d{font-size:11.5px;color:var(--inchiostro);background:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pn-r b,.pn-ev b{font:700 14px var(--font-titoli);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:64px;text-align:right}
+.pos{color:var(--verde)}
+.pn-df .pn-lista{background:var(--rosa);border-radius:22px;padding:12px;gap:6px}
+.pn-f{cursor:default;background:color-mix(in srgb,#fff 55%,transparent)}
+.pn-f.no .pn-rt b{color:#a3342c}
+.pn-f .pn-rt b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.pn-btn{border:0;border-radius:999px;background:var(--inchiostro);color:#fff;font:600 12px var(--font);padding:6px 12px;cursor:pointer;white-space:nowrap}
+.pn-altri{position:absolute;right:4px;bottom:-16px;font-size:11px;color:var(--grigio)}
+.pn-vuoto{color:var(--grigio);font-size:var(--f-piccolo);margin:4px 0}
+/* destra: calendario e giornata */
+.pn-dx{display:flex;flex-direction:column;gap:14px;min-height:0}
+.pn-cal header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pn-cal header b{background:var(--giallo);border-radius:999px;padding:4px 14px;font:700 14px var(--font-titoli)}
+.pn-cal header button{border:0;background:none;font-size:22px;line-height:1;cursor:pointer;padding:2px 8px;color:var(--inchiostro)}
+.pn-cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 0;text-align:center}
+.pn-cg small{font-size:11px;color:var(--grigio);padding-bottom:4px}
+.pn-cg button{position:relative;border:0;background:none;height:34px;border-radius:999px;font:500 13px var(--font);color:var(--inchiostro);cursor:pointer;font-variant-numeric:tabular-nums}
+.pn-cg button.fe{color:var(--grigio)}
+.pn-cg button:hover{background:var(--grigino)}
+.pn-cg button.oggi{background:var(--giallo);font-weight:800}
+.pn-cg button.sel{box-shadow:inset 0 0 0 1.5px var(--inchiostro)}
+.pn-cg button i{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px}
+.pn-cg button u{width:4px;height:4px;border-radius:50%;background:var(--c)}.pn-cg button u.pr{background:none;box-shadow:inset 0 0 0 1px var(--c)}
+.pn-day{flex:1;min-height:0;display:flex;flex-direction:column}
+.pn-day h3{margin-bottom:8px}.pn-day h3 small{font:500 12px var(--font);color:var(--grigio);margin-left:6px}
+.pn-ev{border-left:4px solid var(--c)}
+.pn-ev.pr{background:color-mix(in srgb,var(--carta) 60%,transparent)}.pn-ev.pr .pn-rt{color:var(--grigio)}
+.pn-tutto{width:100%;justify-content:center;border-radius:999px}
+@media (max-width:1300px){.pn{grid-template-columns:minmax(0,1fr) 280px}.pn-sts{gap:14px}.pn-st:first-child b{font-size:17px}}
+body.mob .pn{display:block;height:auto}
+.pn-st small{text-transform:none;letter-spacing:0;font-size:11.5px;white-space:normal;line-height:1.2}
+.pn-sts{gap:18px}
+.pn-st{flex:0 1 auto}
+.pn-gb{min-height:24px}
+.pn-gb rect{fill:var(--inchiostro)}.pn-gb rect.o{fill:#fff}.pn-gb rect.p{fill:none;stroke:var(--inchiostro);stroke-width:1.2;stroke-dasharray:3 2}.pn-gb rect.neg{fill:#a3342c}
+.pn-k3 .pn-sts4{margin-top:8px}
+.pn-altri{position:static;margin-left:8px;font:500 12px var(--font);color:var(--grigio)}
+.pn-ev .pn-d{background:var(--grigino)}
+.pn-k3 .pn-gb rect:not(.o):not(.neg):not(.p){fill:color-mix(in srgb,var(--inchiostro) 42%,transparent)}
+.pn [hidden]{display:none!important}
+
 </style>
 </head>
 <body>
@@ -7958,60 +8049,7 @@ function paSegnali(a,m){ // voci del mese molto sopra la loro media (almeno +30%
     if(ora>med*1.3&&ora-med>30)out.push({k,ora,med,p:Math.round((ora/med-1)*100)})}
   return out.sort((x,y)=>(y.ora-y.med)-(x.ora-x.med)).slice(0,2);
 }
-function renderPanoramica(){
-  const X=h3Dati(), {a,m}=X, d=new Date(), nm=MESI[m-1], Nm=nm[0].toUpperCase()+nm.slice(1);
-  const GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-  // 1 · quanto posso ancora spendere
-  const P=budStip(a,m), conT=P.T!=null&&P.completo, resta=conT?P.rim:P.restaStip, tot=conT?(P.T0+P.agg):P.stip;
-  const fis=Math.min(P.fisse,tot), vari=Math.max(0,Math.min(P.sp,tot-fis)), pace=X.gOggi?(X.gOggi-0.5)/X.giorniMese:null;
-  const gg=X.gRest&&resta>0.5?resta/X.gRest:null;
-  const h1=`<div class="pa-h ${resta<-0.5?'no':''}" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Non hai fissato un budget: questo è stipendio − spese fisse − variabili. Clicca per fissarlo'}">
-    <small>Puoi ancora spendere a ${nm}</small><b class="pa-hv">${paE(resta)}</b>
-    <i class="pa-bar">${tot>0?`<i class="f" style="width:${fis/tot*100}%"></i><i class="v" style="width:${vari/tot*100}%"></i>`:''}${pace!=null?`<em style="left:${pace*100}%" title="Oggi: ${Math.round(pace*100)}% del mese"></em>`:''}</i>
-    <span class="pa-hs"><span>${gg!=null?`${paE(gg)} al giorno fino al ${X.giorniMese}`:resta<-0.5?'oltre il budget':'—'}</span><span>${conT?`budget ${paE(P.T0)}${P.agg>0.5?' + '+paE(P.agg):''}`:`stipendio ${paE(P.stip)}`} − fisse ${paE(P.fisse)} − variabili ${paE(P.sp)}</span></span></div>`;
-  // 2 · liquidità
-  const pos=X.conti.filter(r=>r.cifra>0.5), sPos=pos.reduce((s,r)=>s+r.cifra,0);
-  const h2=`<div class="pa-h" data-sez="conti" title="Apri Conti e risparmi"><small>Liquidità oggi</small><b class="pa-hv m">${X.corr?paE(X.tuoi,1):'—'}</b>
-    <i class="pa-bar pa-comp">${pos.map(r=>`<i style="width:${r.cifra/sPos*100}%;--c:${r.c.colore}" title="${esc(r.tit.replace(/<[^>]+>/g,''))}: ${euro(r.cifra)}"></i>`).join('')}</i>
-    <span class="pa-hs"><span>${X.conti.length} conti, cointestato per la tua quota</span></span></div>`;
-  // 3 · incassato
-  const LF=datiFatture(a), inc=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.conBollo,0), tutto=LF.reduce((s,x)=>s+x.c.conBollo,0);
-  const h3=`<div class="pa-h" data-pag="fatture" title="Apri Fatture"><small>Incassato ${a}</small><b class="pa-hv m">${paE(inc)}</b>
-    <i class="pa-bar"><i class="e" style="width:${tutto?inc/tutto*100:0}%"></i><i class="e rt" style="width:${tutto?(tutto-inc)/tutto*100:0}%"></i></i>
-    <span class="pa-hs"><span>${tutto?Math.round(inc/tutto*100):0}% del previsto · ${LF.filter(x=>x.inc).length} di ${LF.length} fatture</span><span>${paE(tutto)}</span></span></div>`;
-  // 4 · accantonato
-  const Y=h3Anno(X), accF=X.fare.find(f=>/^data-tb-acc/.test(f.att||'')&&!f.st);
-  const h4=`<div class="pa-h" data-pag="trimestre" title="Apri Trimestri"><small>Accantonato per tasse e Inarcassa</small><b class="pa-hv m">${paE(Y.spo)}</b>
-    <i class="pa-bar"><i class="a" style="width:${Y.acc?Math.min(100,Y.spo/Y.acc*100):0}%"></i></i>
-    <span class="pa-hs"><span>${Y.acc?Math.round(Y.spo/Y.acc*100):100}% di ${paE(Y.acc)}</span>${accF?`<button class="pa-link" ${accF.att}>sposta ${accF.cifra} →</button>`:''}</span></div>`;
-  // conti
-  const conti=`<section class="pa-b pa-conti"><header><span class="pa-t">Conti oggi</span><button class="pa-link" data-sez="conti">Conti e risparmi →</button></header>
-    ${X.conti.map(r=>`<div class="pa-r" ${r.c.tipo==='cointestato'?'data-sez="cointestato"':`data-pa-conto="${esc(r.c.id)}"`}><i class="sw" style="--c:${r.c.colore}"></i><span class="pa-rt">${esc(r.tit.replace(/<[^>]+>/g,''))}</span><b class="num ${r.cifra<-0.005?'neg':Math.abs(r.cifra)<0.005?'zero':''}">${numIt(r.cifra)}</b></div>`).join('')}
-    <div class="pa-r tot"><i></i><span class="pa-rt">Totale</span><b class="num">${numIt(X.tuoi)}</b></div></section>`;
-  // gruppi
-  const GR=paGruppi(a,m), FA=S.gruppi.filter(g=>g.tipo==='fiscale').map(g=>{const t=S.movimenti.filter(x=>!x.giro&&x.eur>0&&annoDi(x.data)===a&&meseDi(x.data)===m&&(gruppoDi(x.cat)||{}).id===g.id).reduce((s,x)=>s+x.eur,0);return {g,t}}), gmax=Math.max(1,...GR.map(r=>Math.max(r.pag+r.prv,r.media||0)));
-  const gruppi=`<section class="pa-b pa-gr"><header><span class="pa-t">Spese di ${nm} per gruppo</span><span class="pa-leg"><i class="tk"></i>media mensile</span></header>
-    ${GR.map(r=>`<div class="pa-r g" data-an-vai="g:${esc(r.g.id)}" data-m="${m}" title="${esc(r.g.nome)}: pagate ${euro(r.pag)}${r.prv>0.5?', previste '+euro(r.prv):''}${r.media!=null?' · media '+euro(r.media):''}"><span class="pa-rt"><i class="sw" style="--c:${r.g.colore}"></i>${esc(r.g.nome)}</span>
-      <span class="pa-gb">${r.pag>0.5?`<i class="p" style="width:${r.pag/gmax*100}%;--c:${r.g.colore}"></i>`:''}${r.prv>0.5?`<i class="r" style="width:${r.prv/gmax*100}%;--c:${r.g.colore}"></i>`:''}${r.media!=null?`<em style="left:${r.media/gmax*100}%"></em>`:''}</span>
-      <b class="num">${numIt(Math.round(r.pag+r.prv)).replace(/,00$/,'')}</b></div>`).join('')}${FA.filter(f=>f.t>0.5).map(f=>`<div class="pa-r g nota" data-an-vai="g:${esc(f.g.id)}" data-m="${m}"><span class="pa-rt"><i class="sw" style="--c:${f.g.colore}"></i>${esc(f.g.nome)}</span><span class="pa-nt">dal Revolut, fuori dal budget</span><b class="num">${numIt(Math.round(f.t)).replace(/,00$/,'')}</b></div>`).join('')}</section>`;
-  // prossimi 30 giorni
-  const ag=X.ag(30).filter(x=>x.data>=X.oggi), dd=iso=>`${iso.slice(8,10)}/${iso.slice(5,7)}`;
-  const pros=`<section class="pa-b pa-pr"><header><span class="pa-t">Prossimi 30 giorni</span><button class="pa-link" data-pag="calendario">Calendario →</button></header>
-    <div class="pa-lista">${ag.map(x=>{const att=x.tipo==='acc'?`data-act="dafare"`:`data-vedi-mov="${x.m.id}"`;return `<div class="pa-r ag ${x.ok?'':'prv'}" ${att}><span class="d">${dd(x.data)}</span><span class="pa-rt">${esc(x.det)}<small>${esc(x.sub)}</small></span><b class="num ${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(x.eur)}</b></div>`}).join('')||'<p class="pa-vuoto">Niente in programma nei prossimi 30 giorni.</p>'}</div></section>`;
-  // da fare e segnali
-  const AR=X.corr?h3AllarmeRev():null, SG=paSegnali(a,m);
-  const fare=[...(AR?[{st:'no',tit:`Il Revolut non basta per il ${+AR.primo.d.slice(8)} ${MESI3[+AR.primo.d.slice(5,7)-1]}`,sub:`${(AR.primo.m.det||nomeCat(AR.primo.m.cat)).toLowerCase()}: sposta ${paE(Math.ceil(AR.min))} da Unicredit`,att:`data-rev-sposta="${Math.ceil(AR.min)}"`,az:'Registra'}]:[]),
-    ...X.fare.filter(f=>f.st!=='fatto').map(f=>({...f,az:f.az?f.az.replace(' →','').replace(/^./,c=>c.toUpperCase()):''})),
-    ...SG.map(s=>({st:'seg',tit:`${nomeCat(s.k)[0].toUpperCase()+nomeCat(s.k).slice(1)}: ${paE(s.ora)} a ${nm}`,sub:`+${s.p}% rispetto alla media di ${paE(s.med)}`,att:`data-an-vai="${esc(s.k)}" data-m="${m}"`,az:'Vedi'}))];
-  const daf=`<section class="pa-b pa-df"><header><span class="pa-t">Da fare${fare.length?` · ${fare.length}`:''}</span></header>
-    <div class="pa-lista">${fare.map(f=>`<div class="pa-f ${f.st}"><i class="pa-fi">${f.st==='no'?'!':f.st==='seg'?'↗':'→'}</i><span class="pa-rt"><b>${f.tit}</b><small>${f.sub}</small></span>${f.att?`<button class="pa-btn" ${f.att}>${f.az||'Apri'}</button>`:''}</div>`).join('')||'<p class="pa-vuoto">Niente da fare: è tutto in ordine.</p>'}</div></section>`;
-  const grafico=`<section class="pa-b pa-gf"><header><span class="pa-t">Entrate e spese ${a}</span><span class="pa-leg"><span><i class="sq e"></i>Entrate</span><span><i class="sq s"></i>Spese fisse e variabili</span><span><i class="sq r"></i>Previsto</span></span></header><div class="pa-gfc" id="pa-gfc"></div><div class="pa-tip" id="pa-tip" hidden></div></section>`;
-  $('#main').innerHTML=`<div class="pa" data-no-adatta>
-    <div class="pa-testa"><h1>${X.corr?Nm:a}</h1><span>${X.corr?`${GS[d.getDay()]} ${d.getDate()} · ${X.gRest>1?`mancano ${X.gRest-1} giorni alla fine del mese`:'ultimo giorno del mese'}`:`stai guardando il ${a}`}</span></div>
-    <div class="pa-hero">${h1}${h2}${h3}${h4}</div>
-    <div class="pa-g">${grafico}${conti}${gruppi}${pros}${daf}</div></div>`;
-  requestAnimationFrame(()=>{paGrafico(a,m);paAdatta()});
-}
+// la Panoramica è in 26-panoramica-intelly.js (Paolo 18/12)
 function paGrafico(a,mOra){
   const el=$('#pa-gfc');if(!el||document.body.classList.contains('mob'))return;const W=el.clientWidth,H=el.clientHeight;if(W<300||H<80)return;
   const D=paMesi(a), max0=Math.max(1,...D.map(x=>Math.max(x.eP+x.eV,x.sP+x.sV)));
@@ -8176,6 +8214,135 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='ma-imp'&&haSomma(e.target.value.replace(/^-/,''))){const s=e.target.value.startsWith('-'),t=parseSomma(e.target.value.replace(/^-/,''));if(!isNaN(t)){e.target.value=(s?'-':'')+numIt(t);return}}
   maAggiungi();
 },true);
+
+/* ===== Panoramica (Paolo 18/12, sul modello che ha mandato) =====
+   A sinistra: saluto con una frase che riassume la giornata, quattro riquadri colorati con le cifre e un piccolo grafico ciascuno,
+   sotto i prossimi pagamenti e le cose da fare. A destra: calendario del mese e la giornata scelta.
+   Regole di Paolo: niente barre con la lineetta; incassato/previsto solo dal selettore in alto (qui conta quello scelto).
+   Usa solo calcoli già esistenti (h3Dati, budStip, h3Anno, datiFatture, paMesi, calEventi): nessuna logica contabile nuova. */
+var PN_CAL=null, PN_GIORNO=null; // mese mostrato nel calendario e giorno scelto (solo per la sessione)
+
+function renderPanoramica(){
+  const X=h3Dati(), {a,m}=X, d=new Date(), nm=MESI[m-1], prev=pvBase()==='prev';
+  const GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  const n0=v=>numIt(Math.round(Math.abs(v))).replace(/,00$/,''), e0=v=>(v<-0.5?'− ':'')+'€ '+n0(v);
+  // --- questo mese
+  const P=budStip(a,m), conT=P.T!=null&&P.completo, resta=conT?P.rim:P.restaStip;
+  // --- l'anno (segue il selettore in alto: con "incassato" le entrate previste non contano)
+  const M=paMesi(a), ent=M.reduce((s,x)=>s+x.eP+(prev?x.eV:0),0), spe=M.reduce((s,x)=>s+x.sP+x.sV,0);
+  // --- fatture e accantonamento
+  const LF=datiFatture(a), inc=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.conBollo,0), daInc=LF.filter(x=>!x.inc).reduce((s,x)=>s+x.c.conBollo,0), Y=h3Anno(X);
+  const accF=X.fare.find(f=>/^data-tb-acc/.test(f.att||'')&&!f.st);
+  // --- da fare
+  const AR=X.corr?h3AllarmeRev():null, SG=paSegnali(a,m);
+  const fare=[...(AR?[{st:'no',tit:`Il Revolut non basta per il ${+AR.primo.d.slice(8)} ${MESI3[+AR.primo.d.slice(5,7)-1]}`,sub:`sposta ${paE(Math.ceil(AR.min))} da Unicredit`,att:`data-rev-sposta="${Math.ceil(AR.min)}"`,az:'Registra'}]:[]),
+    ...X.fare.filter(f=>f.st!=='fatto').map(f=>({...f,az:f.az?f.az.replace(' →','').replace(/^./,c=>c.toUpperCase()):''})),
+    ...SG.map(s=>({st:'seg',tit:`${nomeCat(s.k)[0].toUpperCase()+nomeCat(s.k).slice(1)}: ${paE(s.ora)} a ${nm}`,sub:`+${s.p}% rispetto alla media di ${paE(s.med)}`,att:`data-an-vai="${esc(s.k)}" data-m="${m}"`,az:'Vedi'}))];
+  const nInc=LF.filter(x=>!x.inc&&x.dataInc&&x.dataInc<=X.oggi).length;
+  // --- frase del giorno
+  const ora=d.getHours(), saluto=ora<13?'Buongiorno':ora<18?'Buon pomeriggio':'Buonasera', nome=(S.impostazioni.nome||'').trim();
+  const frase=X.corr?[`Oggi è ${GS[d.getDay()]} ${d.getDate()} ${nm}.`,
+      resta<-0.5?`Questo mese sei oltre il budget di <b>${e0(-resta)}</b>.`:`Questo mese puoi ancora spendere <b>${e0(resta)}</b>${X.gRest>1?`, circa ${e0(resta/X.gRest)} al giorno`:''}.`,
+      fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
+    :`Stai guardando il ${a}.`;
+  // --- riquadri
+  const st=(v,l,cls)=>`<span class="pn-st"><b class="${cls||''}">${v}</b><small>${l}</small></span>`;
+  const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Stipendio − spese fisse − variabili. Clicca per fissare un budget'}">
+      <h2>${nm[0].toUpperCase()+nm.slice(1)}</h2>
+      <div class="pn-sts">${st(e0(resta),'puoi ancora spendere',resta<-0.5?'neg':'')}${st(e0(P.fisse),'spese fisse')}${st(e0(P.sp),'variabili')}</div>
+      <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>spese variabili giorno per giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></section>`;
+  const k2=`<section class="pn-k pn-k2" data-sez="anno" title="Apri Anno">
+      <h2>Il ${a}</h2>
+      <div class="pn-sts">${st(e0(ent),prev?'entrate previste':'entrate incassate')}${st(e0(spe),'spese fisse e variabili')}${st((ent-spe>=0?'+ ':'')+e0(ent-spe),'differenza',ent-spe<-0.5?'neg':'')}</div>
+      <div class="pn-gr" id="pn-g2"></div><div class="pn-ax pn-mesi">${MESI3.map((x,i)=>`<span class="${i+1===m&&X.corr?'on':''}">${x}</span>`).join('')}</div></section>`;
+  const cc=X.conti.filter(r=>!r.carta).slice(0,4);
+  const k3=`<section class="pn-k pn-k3" data-sez="conti" title="Apri Conti e risparmi">
+      <h2>Conti oggi</h2><b class="pn-big ${X.tuoi<-0.5?'neg':''}">${X.corr?e0(X.tuoi):'—'}</b>
+      <div class="pn-gr pn-gb" id="pn-g3"></div>
+      <div class="pn-sts pn-sts4">${cc.map(r=>st(e0(r.cifra),esc(r.tit.replace(/<[^>]+>/g,'').replace(/ · .*/,'')),r.cifra<-0.5?'neg':'')).join('')}</div></section>`;
+  const k4=`<section class="pn-k pn-k4">
+      <h2>Fatture ${a} <button class="pn-link" data-pag="fatture">Fatture →</button></h2>
+      <div class="pn-sts">${st(e0(inc),'incassato')}${st(e0(daInc),'da incassare')}${st(e0(Y.spo),'accantonato')}</div>
+      <div class="pn-gr pn-gb" id="pn-g4"></div><div class="pn-ax pn-mesi">${MESI3.map((x,i)=>`<span class="${i+1===m&&X.corr?'on':''}">${x}</span>`).join('')}</div>
+      </section>`;
+  // --- prossimi pagamenti
+  // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
+  const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20), dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
+  const pros=`<section class="pn-l"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
+    <div class="pn-lista">${ul.length?ul.map(x=>`<div class="pn-r" data-vedi-mov="${x.m.id}"><i class="pn-ic" style="--c:${x.col||'var(--grigio-chiaro)'}"></i><span class="pn-rt">${esc(x.det)}<small>${esc(x.sub)}</small></span><span class="pn-d">${dd(x.data)}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
+  const daf=`<section class="pn-l pn-df"><header><h3>Da fare${fare.length?' · '+fare.length:''}</h3></header>
+    <div class="pn-lista">${fare.length?fare.map(f=>`<div class="pn-f ${f.st||''}"><span class="pn-rt"><b>${f.tit}</b><small>${f.sub}</small></span>${f.att?`<button class="pn-btn" ${f.att}>${f.az||'Apri'}</button>`:''}</div>`).join(''):'<p class="pn-vuoto">Tutto in ordine.</p>'}</div></section>`;
+  $('#main').innerHTML=`<div class="pn" data-no-adatta>
+    <div class="pn-sx">
+      <div class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></div>
+      <div class="pn-ks">${k1}${k2}${k3}${k4}</div>
+      <div class="pn-sotto">${pros}${daf}</div>
+    </div>
+    <aside class="pn-dx" id="pn-dx">${pnCalendario(X)}</aside></div>`;
+  requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
+}
+
+/* calendario del mese a destra, con la giornata scelta sotto */
+function pnCalendario(X){
+  const o=X.oggi, [ca,cm]=(PN_CAL||o.slice(0,7)).split('-').map(Number), primo=new Date(ca,cm-1,1), gg=new Date(ca,cm,0).getDate();
+  const iso=g=>`${ca}-${String(cm).padStart(2,'0')}-${String(g).padStart(2,'0')}`, ev=calEventi(iso(1),iso(gg)), per={};
+  ev.forEach(x=>{(per[x.data]=per[x.data]||[]).push(x)});
+  const sel=PN_GIORNO&&PN_GIORNO.slice(0,7)===iso(1).slice(0,7)?PN_GIORNO:(o.slice(0,7)===iso(1).slice(0,7)?o:iso(1));
+  const vuote=(primo.getDay()+6)%7;let celle='';
+  for(let i=0;i<vuote;i++)celle+='<span></span>';
+  for(let g=1;g<=gg;g++){const k=iso(g), L=per[k]||[], fe=festivo(k)||[0,6].includes(new Date(ca,cm-1,g).getDay());
+    celle+=`<button data-pn-g="${k}" class="${k===o?'oggi':''} ${k===sel?'sel':''} ${fe?'fe':''}">${g}${L.length?`<i>${L.slice(0,3).map(x=>`<u style="--c:${x.col||'var(--grigio)'}" class="${x.ok?'':'pr'}"></u>`).join('')}</i>`:''}</button>`}
+  let Ls=(per[sel]||[]).slice().sort((x,y)=>(x.tipo==='ent'?0:1)-(y.tipo==='ent'?0:1)), dopo=false;
+  if(!Ls.length){const f=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)+40), fi=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
+    Ls=calEventi(sel,fi).filter(x=>x.data>sel).slice(0,12);dopo=true}
+  const ds=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)), GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  return `<div class="pn-cal"><header><button data-pn-mese="-1" aria-label="Mese precedente">‹</button><b>${MESI[cm-1][0].toUpperCase()+MESI[cm-1].slice(1)} ${ca}</b><button data-pn-mese="1" aria-label="Mese successivo">›</button></header>
+    <div class="pn-cg">${['L','M','M','G','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celle}</div></div>
+    <div class="pn-day"><h3>${sel===o?'Oggi':GS[ds.getDay()][0].toUpperCase()+GS[ds.getDay()].slice(1)+' '+ds.getDate()} <small>${sel===o?GS[ds.getDay()]+' '+ds.getDate()+' '+MESI[ds.getMonth()]:MESI[ds.getMonth()]}</small></h3>
+    ${dopo?'<p class="pn-vuoto">Niente in questo giorno. Poi:</p>':''}<div class="pn-lista">${Ls.length?Ls.map(x=>{const att=x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:'';
+      return `<div class="pn-ev ${x.ok?'':'pr'}" ${att} style="--c:${x.col||'var(--grigio-chiaro)'}">${dopo?`<span class="pn-d">${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}</span>`:''}<span class="pn-rt">${esc(x.det)}<small>${esc(x.sub||'')}${x.ok?'':' · previsto'}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`}).join(''):'<p class="pn-vuoto">Niente in questo giorno.</p>'}</div></div>
+    <button class="btn pn-tutto" data-pag="calendario">Apri il calendario</button>`;
+}
+function festivo(iso){try{return festivi(+iso.slice(0,4)).has(iso)}catch(e){return false}}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-pn-g]');if(g){PN_GIORNO=g.dataset.pnG;$('#pn-dx').innerHTML=pnCalendario(h3Dati());pnAdatta();return}
+  const mm=e.target.closest('[data-pn-mese]');if(mm){const [y,m]=(PN_CAL||oggiISO().slice(0,7)).split('-').map(Number), d=new Date(y,m-1+(+mm.dataset.pnMese),1);
+    PN_CAL=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');PN_GIORNO=null;$('#pn-dx').innerHTML=pnCalendario(h3Dati());pnAdatta();return}
+});
+
+/* due piccoli grafici disegnati alla misura del riquadro: niente lineette, solo le barre e la linea */
+function pnGrafici(a,m,X){
+  if(document.body.classList.contains('mob'))return;
+  const g1=$('#pn-g1'), g2=$('#pn-g2'), NS='http://www.w3.org/2000/svg';
+  if(g1&&g1.clientWidth>100&&g1.clientHeight>30){const W=g1.clientWidth,H=g1.clientHeight, n=X.giorniMese, v=Array(n+1).fill(0), pv=Array(n+1).fill(0);
+    S.movimenti.forEach(x=>{if(x.giro||annoDi(x.data)!==a||meseDi(x.data)!==m||bollaMov(x)!=='variabili'||x.eur<=0)return;const k=+x.data.slice(8,10);(x.ok?v:pv)[k]+=x.eur});
+    const mx=Math.max(1,...v.map((x,i)=>x+pv[i])), bw=W/n, gap=Math.max(1.5,bw*0.28);
+    let h='';for(let i=1;i<=n;i++){const t=v[i]+pv[i], bh=t?Math.max(3,t/mx*(H-4)):2, x=(i-1)*bw+gap/2, w=bw-gap;
+      h+=`<rect x="${x.toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(3,w/2)}" class="${!t?'z':pv[i]>0.005&&!v[i]?'p':X.gOggi===i?'o':''}"><title>${i} ${MESI3[m-1]}: ${t?euro(t)+(pv[i]>0.005?' (previsto '+euro(pv[i])+')':''):'niente'}</title></rect>`}
+    g1.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`}
+  if(g2&&g2.clientWidth>100&&g2.clientHeight>30){const W=g2.clientWidth,H=g2.clientHeight, prev=pvBase()==='prev', D=paMesi(a);
+    const E=D.map(x=>x.eP+(prev?x.eV:0)), Sp=D.map(x=>x.sP+x.sV), mx=Math.max(1,...E,...Sp)*1.08;
+    const X_=i=>W*(i+0.5)/12, Y_=v=>H-3-v/mx*(H-8);
+    const path=arr=>arr.map((v,i)=>(i?'L':'M')+X_(i).toFixed(1)+','+Y_(v).toFixed(1)).join('');
+    const cur=X.corr?m-1:-1;
+    g2.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${path(Sp)}" class="sp"/><path d="${path(E)}" class="en"/>
+      ${E.map((v,i)=>`<circle cx="${X_(i)}" cy="${Y_(v)}" r="${i===cur?4.5:2.5}" class="en ${i===cur?'on':''}"><title>${MESI[i]}: entrate ${euro(v)} · spese ${euro(Sp[i])}</title></circle>`).join('')}
+      ${Sp.map((v,i)=>`<circle cx="${X_(i)}" cy="${Y_(v)}" r="${i===cur?4.5:2.5}" class="sp ${i===cur?'on':''}"><title>${MESI[i]}: entrate ${euro(E[i])} · spese ${euro(v)}</title></circle>`).join('')}</svg>
+      <span class="pn-leg"><i class="en"></i>entrate<i class="sp"></i>spese</span>`}
+  const cur=X.corr?m-1:-1;
+  try{const D=datiConti(a);pnColonne($('#pn-g3'),D.serie.slice(1).map(s=>({v:D.tot(s),fut:s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)}catch(e){}
+  const prev=pvBase()==='prev', F=Array(12).fill(0), Fp=Array(12).fill(0);datiFatture(a).forEach(x=>{const k=meseDi(x.dataInc||x.f.data)-1;if(k<0||k>11)return;if(x.inc)F[k]+=x.c.conBollo;else if(prev)Fp[k]+=x.c.conBollo});
+  pnColonne($('#pn-g4'),F.map((v,i)=>({v:v+Fp[i],fut:Fp[i]>0.005&&v<0.005})),cur,(i,x)=>`${MESI[i]}: ${euro(x.v)}`);
+}
+function pnColonne(el,v,cur,tit){ // 12 colonne arrotondate alla misura del riquadro, la corrente in bianco, i mesi futuri a contorno
+  if(!el||el.clientWidth<100||el.clientHeight<24)return;const W=el.clientWidth,H=el.clientHeight, mx=Math.max(1,...v.map(x=>Math.abs(x.v))), bw=W/12, gap=bw*0.32;
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${v.map((x,i)=>{const bh=Math.max(3,Math.abs(x.v)/mx*(H-2)), w=bw-gap;
+    return `<rect x="${(i*bw+gap/2).toFixed(1)}" y="${(H-bh).toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" rx="${Math.min(4,w/2)}" class="${x.v<0?'neg':''} ${x.fut?'p':''} ${i===cur?'o':''}"><title>${tit(i,x)}</title></rect>`}).join('')}</svg>`}
+function pnAdatta(){document.querySelectorAll('.pn .pn-lista').forEach(L=>{const r=[...L.children];r.forEach(x=>x.hidden=false);const lim=L.getBoundingClientRect().bottom+1;let n=0;
+  for(let i=r.length-1;i>=0&&r[i].getBoundingClientRect().bottom>lim;i--){r[i].hidden=true;n++}
+  const h=L.parentNode.querySelector('h3'), old=h&&h.querySelector('.pn-altri');if(old)old.remove();
+  if(n&&h){const s=document.createElement('small');s.className='pn-altri';s.textContent=`+ altre ${n}`;h.appendChild(s)}})}
+addEventListener('resize',()=>{if(UI.pagina==='home'&&$('.pn')){pnGrafici(S.anno,new Date().getMonth()+1,h3Dati());pnAdatta()}});
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
