@@ -3,6 +3,7 @@ function renderTabella(){
   const righe=filtrati().concat(righeCoi()).sort(ordinaMov), OCC=catCoi().map(k=>`<option value="${esc(k)}">${esc(k.toLowerCase())}</option>`).join('');
   $('#tb').innerHTML=righe.length?conStacchi(righe,m=>m.coi?rigaCoi(m,ON,OCC):rigaMov(m,OC,OK,ON)):'<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--grigio)">Nessun movimento con questi filtri.</td></tr>';
   renderTotali();aggiornaSel();
+  if(MOV_ED!==null)setTimeout(()=>{const tr=trMov(MOV_ED);if(!tr)MOV_ED=null;else if(!tr.contains(document.activeElement))chiudiRigaMov()},0); // ridisegnata durante la modifica: si richiude se il fuoco è altrove
 }
 function renderTotali(){
   const r=filtrati().filter(m=>!m.giro);

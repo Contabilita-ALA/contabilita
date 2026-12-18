@@ -39,6 +39,7 @@ document.addEventListener('click',e=>{
   const sr=e.target.closest('[data-sel-riga]'), trS=e.target.closest('#tb tr[data-id],#tb tr[data-coi-id]');
   if(trS&&(sr||e.ctrlKey||e.metaKey)&&!e.target.closest('button')){e.preventDefault();if(window.getSelection)window.getSelection().removeAllRanges();selezionaRiga(chiaveRiga(trS),e);return}
   if(e.target.closest('[data-act="sel-via"]')){SEL.clear();aggiornaSel();return}
+  const ced=e.target.closest('#tb tr.mv-r [data-ed]');if(ced&&!e.target.closest('button')){const t=ced.closest('tr');apriRigaMov(t.dataset.id?+t.dataset.id:'c'+t.dataset.coiId,ced.dataset.ed);return}
   const th=e.target.closest('th[data-ord]');
   if(th){const c=th.dataset.ord,o=UI.ord||{c:'data',d:1};UI.ord=o.c===c?{c,d:-o.d}:{c,d:c==='eur'?-1:1};salvaUI();renderMovimenti();return}
   const ag=e.target.closest('tr.an-gr[data-an-g] th');if(ag){const id=ag.parentNode.dataset.anG;UI.annoChiusi=Object.assign({},UI.annoChiusi,{[id]:!(UI.annoChiusi||{})[id]});salvaUI();render();return}
@@ -148,6 +149,7 @@ document.addEventListener('click',e=>{
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
     case 'per-prec':periodoPasso(-1);break;
+    case 'ma-aggiungi':maAggiungi();break;
     case 'per-succ':periodoPasso(1);break;
     case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
     case 'per-anno':UI.mese='';salvaUI();render();break;

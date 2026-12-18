@@ -14,7 +14,7 @@ function renderMovimenti(){
     <select id="f-nota"><option value="">Tutte le note</option>${noteNomi().map(n=>`<option>${esc(n)}</option>`).join('')}</select>
     <input type="search" id="f-q" placeholder="Cerca…" title="Cerca nel dettaglio, nella categoria o nell'importo" value="${esc(UI.q)}">
     <button class="btn chiaro piccolo" data-act="pulisci" title="Togli tutti i filtri">✕ Pulisci</button>
-  </div></div>
+  </div>${rigaNuova()}</div>
   <div class="tabwrap mov-tab"><table class="mov"><thead><tr>
     ${thOrd('data','Mese')}${thOrd('data','Data')}${thOrd('det','Dettaglio')}${thOrd('ok',SVG_OK,'th-ico','Pagato / incassato oppure previsto')}${thOrd('eur','€','num')}${thOrd('cat','Categoria')}${thOrd('conto','Conto')}${thOrd('nota','Note')}${thOrd('rip',SVG_RIP,'th-ico','Si ripete ogni anno')}<th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
@@ -27,7 +27,7 @@ function renderMovimenti(){
   <div class="totali" id="totali"></div>
   `;
   $('#f-mese').value=UI.mese;$('#f-cat').value=UI.cat;$('#f-conto').value=UI.conto;$('#f-stato').value=UI.stato;$('#f-nota').value=UI.nota;
-  renderTabella();renderConti();renderMesi();misuraTesta();
+  renderTabella();renderConti();renderMesi();preparaNuova();misuraTesta();
 }
 /* Schermo stretto: invece di scorrere di lato, la parte troppo larga si rimpicciolisce (carattere compreso) */
 function adattaLarghezza(){
@@ -48,7 +48,9 @@ function adattaLarghezza(){
   }
   if(innerWidth<=900)return;
   const taglia=e=>e.scrollWidth>e.clientWidth;
-  const tagliati=c=>{adattaTesti(c);return [...c.querySelectorAll('*')].filter(e=>{if(/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName)||!e.textContent.trim()||!e.offsetParent)return false;const s=getComputedStyle(e);return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)}).length};
+  // testi ancora tagliati fuori dalle tabelle di dati (nella tabella dei movimenti il dettaglio lungo si accorcia con i puntini: voluto)
+  const tagliati=c=>{adattaTesti(c);let n=0;const w=document.createTreeWalker(c,NodeFilter.SHOW_ELEMENT,{acceptNode:e=>e.id==='tb'||/^(INPUT|SELECT|OPTION|TEXTAREA|svg)$/i.test(e.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    for(let e=w.nextNode();e;e=w.nextNode()){if(!taglia(e)||!e.offsetParent||!e.textContent.trim())continue;const s=getComputedStyle(e);if((s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal')n++}return n};
   for(const c of main.children){
     if(c.hasAttribute('data-no-adatta'))continue;
     let n=tagliati(c);if(!n)continue;
@@ -93,10 +95,11 @@ function righeCoi(){ // movimenti del conto cointestato mostrati nella lista, fu
   if((UI.cat&&!cC)||(UI.conto&&!sCoi))return [];
   const q=UI.q.trim().toLowerCase(), kc=cC?UI.cat.slice(4):'';
   return S.cointestato.filter(c=>annoDi(c.data)===S.anno&&(!UI.mese||mesiSel(UI.mese).includes(meseDi(c.data)))&&(!kc||String(c.cat||'').trim().toUpperCase()===kc))
-    .map(c=>({coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}))
+    .map(vistaCoi)
     .filter(r=>(!UI.stato||(UI.stato==='ok'?r.ok:!r.ok))&&(!UI.nota||r.nota===UI.nota)&&(!q||(r.det+' '+r.cat+' cointestato '+r.nota+' '+numIt(Math.abs(r.eur))).toLowerCase().includes(q)));
 }
-function rigaCoi(r,ON,OCC){
+function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}}
+function rigaCoiEdit(r,ON,OCC){
   const c=r.coi, nt=notaDi(r.nota), sig=esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO');
   return `<tr data-coi-id="${c.id}" class="coi-r ${r.ok?'':'prev'} ${nt&&nt.evidenzia?'div':''} ${SEL.has('c'+c.id)?'sel':''}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
     <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(r.data)-1]}</td>

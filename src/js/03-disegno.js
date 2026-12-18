@@ -9,9 +9,12 @@ function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
   box.querySelectorAll('[data-fs0]').forEach(e=>{e.style.fontSize=e.dataset.fs0==='-'?'':e.dataset.fs0;delete e.dataset.fs0});
   const taglia=e=>e.scrollWidth>e.clientWidth;
-  const cand=[...box.querySelectorAll('*')].filter(e=>{if(e.closest('tbody,[data-no-adatta]')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName))return false;
-    if(!e.textContent.trim())return false;const s=getComputedStyle(e);if(s.display==='none'||s.display==='contents')return false;
-    return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)});
+  if(box.closest('tbody,[data-no-adatta]'))return;
+  // visita senza entrare nelle tabelle di dati, nei campi e nelle zone escluse (prima: controllo su ogni elemento, lento con molti movimenti)
+  const cand=[],w=document.createTreeWalker(box,NodeFilter.SHOW_ELEMENT,{acceptNode:e=>e.tagName==='TBODY'||e.hasAttribute('data-no-adatta')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg)$/i.test(e.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  for(let e=w.nextNode();e;e=w.nextNode()){
+    if(!taglia(e)||!e.textContent.trim())continue;const s=getComputedStyle(e);if(s.display==='none'||s.display==='contents')continue;
+    if((s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal')cand.push(e)}
   const foglie=cand.filter(e=>!cand.some(x=>x!==e&&e.contains(x)));
   for(const e of foglie){
     const tutti=[e,...e.querySelectorAll('*')].filter(x=>!/^(svg|path)$/i.test(x.tagName));

@@ -150,7 +150,7 @@ function chipAltri(m){
   if(m.rimb){const sp=S.movimenti.find(x=>x.id===m.rimb);return `<button type="button" class="chip-alt rim" data-act="modifica" title="Rimborso${sp?' della spesa del '+dataIt(sp.data)+' ('+esc(sp.det||'')+')':''}: non conta come entrata">rimborso${sp?' '+esc(sp.altri):''}</button>`}
   return '';
 }
-function rigaMov(m,OC,OK,ON){
+function rigaMovEdit(m,OC,OK,ON){
   const f=m.fat?S.fatture.find(x=>x.id===m.fat):null, nt=notaDi(m.nota);
   let cls=(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
   const eur=f?`<span class="calc ${m.eur<0?'entrata':''}" title="${m.fatParte==='rimborso'?`Spese non imponibili della fattura n. ${f.n}: rimborso che riduce le spese per attività, fuori dal fatturato.`:`Calcolato dalla fattura n. ${f.n}: prestazione ${euro(f.prest)} + bollo + 4% integrativo.`} Si modifica dalla fattura (✎).">${numIt(m.eur)}</span>`

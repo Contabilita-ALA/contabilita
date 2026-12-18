@@ -3731,6 +3731,55 @@ main:has(>.pa){padding:0}
 .pa-piu{font-size:var(--f-piccolo);color:var(--grigio);padding-top:6px}
 .pa-testa h1{letter-spacing:.04em}
 
+/* ---- Movimenti: righe in lettura (estratto conto), riga in modifica, inserimento rapido ---- */
+.mov tr.mv-r td{height:34px;padding-top:0;padding-bottom:0;border-bottom:1px solid var(--linea);white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
+.mov tr.mv-r [data-ed]{cursor:text}
+.mov tr.mv-r:hover td{background:var(--grigino)}
+.mov tr.mv-r td[data-ed]:hover{box-shadow:inset 0 -1.5px 0 var(--grigio-chiaro)}
+.mov .mv-d{color:var(--grigio);font-variant-numeric:tabular-nums;text-align:left;padding-left:10px}
+.mov .mv-t{display:table-cell}
+.mov .mv-det{font-weight:500;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis}
+.mov .mv-t .chip-alt{margin-left:8px;vertical-align:1px}
+.mov .mv-e{text-align:right;padding-right:12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.mov .mv-e.calc{display:table-cell;background:none;border-radius:0;font-weight:700}
+.mov .mv-e.calc::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--calcolato-forte,var(--salvia));margin-left:6px;vertical-align:2px}
+.mov .mv-c{padding-left:10px;overflow:hidden;text-overflow:ellipsis}
+.mov .sw{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);margin-right:8px;vertical-align:0}
+.mov .mv-giro{font-size:var(--f-piccolo);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--grigio)}
+.mov .mv-per{margin-left:8px;font-size:var(--f-piccolo);color:var(--inchiostro)}
+.mov .mv-k{padding-left:10px;font-size:var(--f-piccolo);letter-spacing:.3px;color:var(--testo-2,var(--grigio))}
+.mov .mv-fr{color:var(--grigio)}
+.mov .mv-n{padding-left:10px}
+.mov .mv-nota{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:5px;background:var(--c,var(--grigino));color:var(--inchiostro);vertical-align:middle;line-height:1.4}
+.mov .mv-vuoto{color:var(--grigio);font-style:italic;font-weight:400}
+.mov tr.mv-r.prev td{color:var(--grigio)}
+.mov tr.mv-r.prev .mv-det{font-weight:400}
+.mov tr.mv-r .c-act button{opacity:0;transition:opacity .12s}
+.mov tr.mv-r:hover .c-act button,.mov tr.mv-r .c-act button:focus-visible{opacity:1}
+.mov tr.mv-r .tg-rip:not(.on){opacity:0}
+.mov tr.mv-r:hover .tg-rip{opacity:1}
+.mov tr.mv-ed td{background:var(--carta);box-shadow:inset 0 1px 0 var(--inchiostro),inset 0 -1px 0 var(--inchiostro)}
+.mov tr.mv-ed td:first-child{box-shadow:inset 3px 0 0 var(--inchiostro),inset 0 1px 0 var(--inchiostro),inset 0 -1px 0 var(--inchiostro)}
+@keyframes mvNuovo{from{background:var(--giallo)}to{background:transparent}}
+.mov tr.nuovo td{animation:mvNuovo 1.6s ease-out}
+
+/* inserimento rapido */
+.mv-add{display:grid;grid-template-columns:auto 104px minmax(180px,1fr) 112px minmax(150px,.8fr) 130px auto auto;gap:8px;align-items:center;margin-top:8px;padding:6px 8px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
+.mv-add.riempito{background:var(--giallo-ch)}
+.mv-add-t{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.8px;color:var(--grigio);padding:0 4px}
+.mv-add input,.mv-add select{height:30px;border:1px solid var(--cella-bordo,var(--linea));background:var(--panna);border-radius:7px;padding:0 8px;font:inherit;font-size:var(--f-testo);min-width:0;width:100%}
+.mv-add input:focus,.mv-add select:focus{outline:2px solid var(--inchiostro);outline-offset:-1px;background:#fff}
+.mv-add .ma-det{text-transform:uppercase}
+.mv-add .ma-det::placeholder{text-transform:none}
+.mv-add .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mv-add .btn{height:30px;padding:0 14px}
+.mv-add-h{font-size:var(--f-mini);color:var(--grigio);white-space:nowrap}
+.mv-add-h kbd{font:inherit;border:1px solid var(--grigio-chiaro);border-radius:4px;padding:0 4px;background:var(--carta)}
+@media (max-width:1500px){.mv-add-h{display:none}.mv-add{grid-template-columns:auto 96px minmax(160px,1fr) 100px minmax(130px,.8fr) 110px auto}}
+/* intestazioni allineate al contenuto: testo a sinistra, importi a destra */
+.mov thead th:nth-child(2),.mov thead th:nth-child(3),.mov thead th:nth-child(6),.mov thead th:nth-child(7),.mov thead th:nth-child(8){text-align:left;padding-left:10px}
+.mov thead th:nth-child(5){text-align:right;padding-right:12px}
+
 </style>
 </head>
 <body>
@@ -4033,9 +4082,12 @@ function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
   box.querySelectorAll('[data-fs0]').forEach(e=>{e.style.fontSize=e.dataset.fs0==='-'?'':e.dataset.fs0;delete e.dataset.fs0});
   const taglia=e=>e.scrollWidth>e.clientWidth;
-  const cand=[...box.querySelectorAll('*')].filter(e=>{if(e.closest('tbody,[data-no-adatta]')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName))return false;
-    if(!e.textContent.trim())return false;const s=getComputedStyle(e);if(s.display==='none'||s.display==='contents')return false;
-    return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)});
+  if(box.closest('tbody,[data-no-adatta]'))return;
+  // visita senza entrare nelle tabelle di dati, nei campi e nelle zone escluse (prima: controllo su ogni elemento, lento con molti movimenti)
+  const cand=[],w=document.createTreeWalker(box,NodeFilter.SHOW_ELEMENT,{acceptNode:e=>e.tagName==='TBODY'||e.hasAttribute('data-no-adatta')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg)$/i.test(e.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  for(let e=w.nextNode();e;e=w.nextNode()){
+    if(!taglia(e)||!e.textContent.trim())continue;const s=getComputedStyle(e);if(s.display==='none'||s.display==='contents')continue;
+    if((s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal')cand.push(e)}
   const foglie=cand.filter(e=>!cand.some(x=>x!==e&&e.contains(x)));
   for(const e of foglie){
     const tutti=[e,...e.querySelectorAll('*')].filter(x=>!/^(svg|path)$/i.test(x.tagName));
@@ -6043,7 +6095,7 @@ function chipAltri(m){
   if(m.rimb){const sp=S.movimenti.find(x=>x.id===m.rimb);return `<button type="button" class="chip-alt rim" data-act="modifica" title="Rimborso${sp?' della spesa del '+dataIt(sp.data)+' ('+esc(sp.det||'')+')':''}: non conta come entrata">rimborso${sp?' '+esc(sp.altri):''}</button>`}
   return '';
 }
-function rigaMov(m,OC,OK,ON){
+function rigaMovEdit(m,OC,OK,ON){
   const f=m.fat?S.fatture.find(x=>x.id===m.fat):null, nt=notaDi(m.nota);
   let cls=(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
   const eur=f?`<span class="calc ${m.eur<0?'entrata':''}" title="${m.fatParte==='rimborso'?`Spese non imponibili della fattura n. ${f.n}: rimborso che riduce le spese per attività, fuori dal fatturato.`:`Calcolato dalla fattura n. ${f.n}: prestazione ${euro(f.prest)} + bollo + 4% integrativo.`} Si modifica dalla fattura (✎).">${numIt(m.eur)}</span>`
@@ -6077,7 +6129,7 @@ function renderMovimenti(){
     <select id="f-nota"><option value="">Tutte le note</option>${noteNomi().map(n=>`<option>${esc(n)}</option>`).join('')}</select>
     <input type="search" id="f-q" placeholder="Cerca…" title="Cerca nel dettaglio, nella categoria o nell'importo" value="${esc(UI.q)}">
     <button class="btn chiaro piccolo" data-act="pulisci" title="Togli tutti i filtri">✕ Pulisci</button>
-  </div></div>
+  </div>${rigaNuova()}</div>
   <div class="tabwrap mov-tab"><table class="mov"><thead><tr>
     ${thOrd('data','Mese')}${thOrd('data','Data')}${thOrd('det','Dettaglio')}${thOrd('ok',SVG_OK,'th-ico','Pagato / incassato oppure previsto')}${thOrd('eur','€','num')}${thOrd('cat','Categoria')}${thOrd('conto','Conto')}${thOrd('nota','Note')}${thOrd('rip',SVG_RIP,'th-ico','Si ripete ogni anno')}<th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
@@ -6090,7 +6142,7 @@ function renderMovimenti(){
   <div class="totali" id="totali"></div>
   `;
   $('#f-mese').value=UI.mese;$('#f-cat').value=UI.cat;$('#f-conto').value=UI.conto;$('#f-stato').value=UI.stato;$('#f-nota').value=UI.nota;
-  renderTabella();renderConti();renderMesi();misuraTesta();
+  renderTabella();renderConti();renderMesi();preparaNuova();misuraTesta();
 }
 /* Schermo stretto: invece di scorrere di lato, la parte troppo larga si rimpicciolisce (carattere compreso) */
 function adattaLarghezza(){
@@ -6111,7 +6163,9 @@ function adattaLarghezza(){
   }
   if(innerWidth<=900)return;
   const taglia=e=>e.scrollWidth>e.clientWidth;
-  const tagliati=c=>{adattaTesti(c);return [...c.querySelectorAll('*')].filter(e=>{if(/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName)||!e.textContent.trim()||!e.offsetParent)return false;const s=getComputedStyle(e);return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)}).length};
+  // testi ancora tagliati fuori dalle tabelle di dati (nella tabella dei movimenti il dettaglio lungo si accorcia con i puntini: voluto)
+  const tagliati=c=>{adattaTesti(c);let n=0;const w=document.createTreeWalker(c,NodeFilter.SHOW_ELEMENT,{acceptNode:e=>e.id==='tb'||/^(INPUT|SELECT|OPTION|TEXTAREA|svg)$/i.test(e.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    for(let e=w.nextNode();e;e=w.nextNode()){if(!taglia(e)||!e.offsetParent||!e.textContent.trim())continue;const s=getComputedStyle(e);if((s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal')n++}return n};
   for(const c of main.children){
     if(c.hasAttribute('data-no-adatta'))continue;
     let n=tagliati(c);if(!n)continue;
@@ -6156,10 +6210,11 @@ function righeCoi(){ // movimenti del conto cointestato mostrati nella lista, fu
   if((UI.cat&&!cC)||(UI.conto&&!sCoi))return [];
   const q=UI.q.trim().toLowerCase(), kc=cC?UI.cat.slice(4):'';
   return S.cointestato.filter(c=>annoDi(c.data)===S.anno&&(!UI.mese||mesiSel(UI.mese).includes(meseDi(c.data)))&&(!kc||String(c.cat||'').trim().toUpperCase()===kc))
-    .map(c=>({coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}))
+    .map(vistaCoi)
     .filter(r=>(!UI.stato||(UI.stato==='ok'?r.ok:!r.ok))&&(!UI.nota||r.nota===UI.nota)&&(!q||(r.det+' '+r.cat+' cointestato '+r.nota+' '+numIt(Math.abs(r.eur))).toLowerCase().includes(q)));
 }
-function rigaCoi(r,ON,OCC){
+function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}}
+function rigaCoiEdit(r,ON,OCC){
   const c=r.coi, nt=notaDi(r.nota), sig=esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO');
   return `<tr data-coi-id="${c.id}" class="coi-r ${r.ok?'':'prev'} ${nt&&nt.evidenzia?'div':''} ${SEL.has('c'+c.id)?'sel':''}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
     <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(r.data)-1]}</td>
@@ -6202,6 +6257,7 @@ function renderTabella(){
   const righe=filtrati().concat(righeCoi()).sort(ordinaMov), OCC=catCoi().map(k=>`<option value="${esc(k)}">${esc(k.toLowerCase())}</option>`).join('');
   $('#tb').innerHTML=righe.length?conStacchi(righe,m=>m.coi?rigaCoi(m,ON,OCC):rigaMov(m,OC,OK,ON)):'<tr><td colspan="10" style="padding:20px;text-align:center;color:var(--grigio)">Nessun movimento con questi filtri.</td></tr>';
   renderTotali();aggiornaSel();
+  if(MOV_ED!==null)setTimeout(()=>{const tr=trMov(MOV_ED);if(!tr)MOV_ED=null;else if(!tr.contains(document.activeElement))chiudiRigaMov()},0); // ridisegnata durante la modifica: si richiude se il fuoco è altrove
 }
 function renderTotali(){
   const r=filtrati().filter(m=>!m.giro);
@@ -7407,6 +7463,7 @@ document.addEventListener('click',e=>{
   const sr=e.target.closest('[data-sel-riga]'), trS=e.target.closest('#tb tr[data-id],#tb tr[data-coi-id]');
   if(trS&&(sr||e.ctrlKey||e.metaKey)&&!e.target.closest('button')){e.preventDefault();if(window.getSelection)window.getSelection().removeAllRanges();selezionaRiga(chiaveRiga(trS),e);return}
   if(e.target.closest('[data-act="sel-via"]')){SEL.clear();aggiornaSel();return}
+  const ced=e.target.closest('#tb tr.mv-r [data-ed]');if(ced&&!e.target.closest('button')){const t=ced.closest('tr');apriRigaMov(t.dataset.id?+t.dataset.id:'c'+t.dataset.coiId,ced.dataset.ed);return}
   const th=e.target.closest('th[data-ord]');
   if(th){const c=th.dataset.ord,o=UI.ord||{c:'data',d:1};UI.ord=o.c===c?{c,d:-o.d}:{c,d:c==='eur'?-1:1};salvaUI();renderMovimenti();return}
   const ag=e.target.closest('tr.an-gr[data-an-g] th');if(ag){const id=ag.parentNode.dataset.anG;UI.annoChiusi=Object.assign({},UI.annoChiusi,{[id]:!(UI.annoChiusi||{})[id]});salvaUI();render();return}
@@ -7516,6 +7573,7 @@ document.addEventListener('click',e=>{
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
     case 'per-prec':periodoPasso(-1);break;
+    case 'ma-aggiungi':maAggiungi();break;
     case 'per-succ':periodoPasso(1);break;
     case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
     case 'per-anno':UI.mese='';salvaUI();render();break;
@@ -7845,6 +7903,145 @@ function paAdatta(){document.querySelectorAll('.pa-lista').forEach(L=>{const r=[
   let p=L.parentNode.querySelector('.pa-piu');if(n){if(!p){p=document.createElement('div');p.className='pa-piu';L.after(p)}p.textContent=`+ altre ${n}`}else if(p)p.remove();
   if(n&&r.length-n>0&&L.getBoundingClientRect().bottom+1<p.getBoundingClientRect().bottom){const v=r.filter(x=>!x.hidden);v[v.length-1].hidden=true;p.textContent=`+ altre ${n+1}`}})}
 addEventListener('resize',()=>{if(UI.pagina==='home')paAdatta()});
+
+/* ---- Movimenti: righe in lettura, una sola riga in modifica, inserimento rapido ----
+   Le righe si leggono come un estratto conto (testo, importi allineati, colore della categoria
+   in un quadratino). Un clic su una cella apre in modifica solo quella riga, con gli stessi campi
+   di prima (rigaMovEdit): stesse regole di salvataggio, stesso Annulla. Esc, Invio o un clic fuori la richiudono. */
+var MOV_ED=null; // id del movimento aperto in modifica (non salvato)
+var MA_DATA=null; // ultima data usata nell'inserimento rapido (resta finché la pagina è aperta)
+
+function rigaMov(m,OC,OK,ON){
+  if(m.id===MOV_ED) return rigaMovEdit(m,OC||opzioniCat(),OK||opzioniConto(),ON||opzioniNota()).replace('class="','class="mv-ed ');
+  const f=m.fat?S.fatture.find(x=>x.id===m.fat):null, nt=notaDi(m.nota);
+  const cls='mv-r '+(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
+  const sigla=id=>esc((S.conti.find(k=>k.id===id)||{}).sigla||id||'');
+  const eur=f?`<td class="mv-e num calc${m.eur<0?' entrata':''}" title="Calcolato dalla fattura n. ${f.n}: si modifica dalla fattura (✎)">${numIt(m.eur)}</td>`
+             :`<td class="mv-e num${m.eur<0?' entrata':''}" data-ed="eur">${numIt(m.eur)}</td>`;
+  const cat=m.giro
+    ?`<td class="mv-c giro" data-ed="${isAcc(m)?'per':'conto'}"><span class="mv-giro">Giroconto</span>${isAcc(m)?`<span class="mv-per">${esc(nomePer(periodoGiro(m)))}</span>`:''}</td>`
+    :`<td class="mv-c" data-ed="cat">${m.cat?`<i class="sw" style="--c:${coloreCat(m.cat)||'var(--grigio-chiaro)'}"></i>${esc(nomeCat(m.cat))}`:'<span class="mv-vuoto">scegli la categoria</span>'}</td>`;
+  const conto=m.giro?`<td class="mv-k" data-ed="conto">${sigla(m.conto)} <span class="mv-fr">→</span> ${sigla(m.verso)}</td>`
+                    :`<td class="mv-k" data-ed="conto">${sigla(m.conto)}</td>`;
+  const ch=chipAltri(m);
+  return `<tr data-id="${m.id}" class="${cls}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
+    <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(m.data)-1]}</td>
+    <td class="mv-d num" data-ed="data">${dataIt(m.data).slice(0,5)}</td>
+    <td class="mv-t" data-ed="det"><span class="mv-det">${esc(m.det)||'<span class="mv-vuoto">senza dettaglio</span>'}</span>${ch}</td>
+    <td class="c-chk">${btnStato(m)}</td>
+    ${eur}${cat}${conto}
+    <td class="mv-n" data-ed="nota">${m.nota?`<span class="mv-nota"${nt?` style="--c:${nt.colore}"`:''}>${esc(m.nota.toLowerCase())}</span>`:''}</td>
+    <td class="c-chk">${btnRip(m)}</td>
+    <td class="c-act"><button data-act="modifica" title="Apri nella finestra">✎</button><button data-act="elimina" title="Elimina (si può annullare)">✕</button></td></tr>`;
+}
+const opzCoi=()=>catCoi().map(k=>`<option value="${esc(k)}">${esc(k.toLowerCase())}</option>`).join('');
+function rigaCoi(r,ON,OCC){
+  if(r.id===MOV_ED) return rigaCoiEdit(r,ON||opzioniNota(),OCC||opzCoi()).replace('class="','class="mv-ed ');
+  const c=r.coi, nt=notaDi(r.nota), sig=esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO');
+  return `<tr data-coi-id="${c.id}" class="mv-r coi-r ${r.ok?'':'prev'} ${nt&&nt.evidenzia?'div':''} ${SEL.has(r.id)?'sel':''}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
+    <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(r.data)-1]}</td>
+    <td class="mv-d num" data-ed="data">${dataIt(r.data).slice(0,5)}</td>
+    <td class="mv-t" data-ed="det"><span class="mv-det">${esc(r.det)}</span></td>
+    <td class="c-chk"><button class="tg tg-ok ${r.ok?'on':''}" data-coi-ok="${c.id}" title="${r.ok?'Fatta · clicca per segnarla come prevista':'Prevista · clicca quando è fatta'}">${r.ok?SVG_OK:SVG_PREV}</button></td>
+    <td class="mv-e num${r.eur<0?' entrata':''}" data-ed="eur" title="Positivo = esce dal cointestato, negativo = entra">${numIt(r.eur)}</td>
+    <td class="mv-c" data-ed="cat"><i class="sw" style="--c:var(--coi)"></i>${esc(r.cat.toLowerCase())}</td>
+    <td class="mv-k" data-ed="conto" title="Il cointestato resta fuori dai totali di questa pagina">${sig}</td>
+    <td class="mv-n" data-ed="nota">${r.nota?`<span class="mv-nota"${nt?` style="--c:${nt.colore}"`:''}>${esc(r.nota.toLowerCase())}</span>`:''}</td>
+    <td class="c-chk"></td>
+    <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
+}
+// chiave di riga: numero per i movimenti, 'c'+id per le voci del cointestato
+function trMov(k){return typeof k==='string'?document.querySelector(`#tb tr[data-coi-id="${k.slice(1)}"]`):document.querySelector(`#tb tr[data-id="${k}"]`)}
+function sostituisciRiga(k){
+  const tr=trMov(k);if(!tr)return null;
+  const coi=typeof k==='string', o=coi?S.cointestato.find(x=>'c'+x.id===k):S.movimenti.find(x=>x.id===k);
+  if(!o){tr.remove();return null}
+  const t=document.createElement('tbody');t.innerHTML=coi?rigaCoi(vistaCoi(o)):rigaMov(o);const nuovo=t.firstElementChild;tr.replaceWith(nuovo);return nuovo;
+}
+function apriRigaMov(id,campo){
+  if(MOV_ED!==null&&MOV_ED!==id)chiudiRigaMov();
+  MOV_ED=id;const tr=sostituisciRiga(id);if(!tr)return;
+  if(campo==='rip'){const b=tr.querySelector('[data-tog=rip]');if(b)b.focus();return}
+  const el=tr.querySelector(`[data-f="${campo}"],[data-cf="${campo}"]`)||tr.querySelector('[data-f],[data-cf]');if(!el)return;
+  el.focus();
+  if(el.tagName==='INPUT')el.select();
+  else if(el.showPicker){try{el.showPicker()}catch(_){}}
+}
+function chiudiRigaMov(){
+  if(MOV_ED===null)return;const id=MOV_ED;MOV_ED=null;sostituisciRiga(id);
+}
+// la riga in modifica si chiude quando il fuoco esce (dopo il salvataggio del campo, che avviene su "change")
+document.addEventListener('focusout',e=>{
+  if(MOV_ED===null||!e.target.closest||!e.target.closest('tr.mv-ed'))return;
+  setTimeout(()=>{const tr=trMov(MOV_ED);if(!tr){MOV_ED=null;return}
+    if(tr.contains(document.activeElement)||$('#modale').innerHTML)return;chiudiRigaMov()},0);
+});
+document.addEventListener('keydown',e=>{
+  if(MOV_ED===null||!e.target.closest||!e.target.closest('tr.mv-ed'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.target.blur&&e.target.blur();chiudiRigaMov()}
+  else if(e.key==='Enter'&&e.target.tagName==='SELECT'){e.preventDefault();e.target.blur()}
+},true);
+
+/* Inserimento rapido: una riga in testa alla tabella.
+   Il dettaglio propone quelli usati negli ultimi 12 mesi; sceglierne uno compila categoria, conto e importo dell'ultima volta.
+   Importo positivo = uscita, negativo = entrata (come nella tabella); si possono scrivere somme (12+8,50). */
+function suggerimentiDet(){
+  const lim=giornoPiu(oggiISO(),-365), v=new Map();
+  for(const m of S.movimenti){if(m.giro||!m.det||m.data<lim)continue;const k=m.det.trim().toUpperCase();
+    const x=v.get(k);if(!x)v.set(k,{n:1,m});else{x.n++;if(m.data>x.m.data)x.m=m}}
+  return [...v.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,400);
+}
+function rigaNuova(){
+  const d=MA_DATA&&annoDi(MA_DATA)===S.anno?MA_DATA:annoDi(oggiISO())===S.anno?oggiISO():S.anno+'-'+String(UI.mese&&!String(UI.mese).startsWith('q')?UI.mese:1).padStart(2,'0')+'-01';
+  return `<div class="mv-add" id="mv-add" data-no-adatta>
+    <span class="mv-add-t">Nuovo</span>
+    <input id="ma-data" class="ma-data" value="${dataIt(d)}" placeholder="gg/mm/aaaa" aria-label="Data" title="Data">
+    <input id="ma-det" class="ma-det" list="ma-sugg" placeholder="Dettaglio: scrivi e scegli tra gli ultimi usati" aria-label="Dettaglio" autocomplete="off">
+    <datalist id="ma-sugg"></datalist>
+    <input id="ma-imp" class="ma-imp num" placeholder="0,00" inputmode="decimal" aria-label="Importo" title="Positivo = uscita · negativo = entrata · puoi scrivere una somma (12+8,50)">
+    <select id="ma-cat" aria-label="Categoria">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Categoria…</option>')}</select>
+    <select id="ma-conto" aria-label="Conto">${opzioniConto()}</select>
+    <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button>
+    <span class="mv-add-h"><kbd>Invio</kbd> aggiunge · <kbd>−</kbd> davanti = entrata</span>
+  </div>`;
+}
+let _maSugg=null;
+function preparaNuova(){
+  const dl=$('#ma-sugg');if(!dl)return;
+  const conto=UI.maConto&&S.conti.some(c=>c.id===UI.maConto)?UI.maConto:'CONTO';$('#ma-conto').value=conto;
+  if(UI.cat&&!UI.cat.includes(':'))$('#ma-cat').value=UI.cat;
+  dl.innerHTML='';_maSugg=null;
+  $('#ma-det').addEventListener('focus',()=>{if(_maSugg)return;_maSugg=new Map(suggerimentiDet());dl.innerHTML=[..._maSugg.keys()].map(k=>`<option value="${esc(k)}">`).join('')},{once:true});
+}
+function maRiempi(){
+  const det=$('#ma-det');if(!det||!_maSugg)return;const x=_maSugg.get(det.value.trim().toUpperCase());if(!x)return;
+  const m=x.m;if(m.cat)$('#ma-cat').value=m.cat;if(m.conto&&m.conto!==idCoi())$('#ma-conto').value=m.conto;
+  const imp=$('#ma-imp');if(!imp.value.trim())imp.value=numIt(m.eur).replace('−','-');
+  $('#mv-add').classList.add('riempito');setTimeout(()=>{const a=$('#mv-add');if(a)a.classList.remove('riempito')},700);
+}
+function maAggiungi(){
+  const data=parseData($('#ma-data').value), det=$('#ma-det').value.trim().toUpperCase(), raw=$('#ma-imp').value.trim();
+  const imp=haSomma(raw.replace(/^-/,''))?(raw.startsWith('-')?-1:1)*parseSomma(raw.replace(/^-/,'')):parseNum(raw);
+  const cat=$('#ma-cat').value, conto=$('#ma-conto').value;
+  if(!data){toast('Data non valida: usa gg/mm/aaaa');$('#ma-data').focus();return}
+  if(!det){toast('Scrivi il dettaglio');$('#ma-det').focus();return}
+  if(isNaN(imp)||Math.abs(imp)<0.005){toast('Scrivi un importo');$('#ma-imp').focus();return}
+  if(!cat){toast('Scegli la categoria');$('#ma-cat').focus();return}
+  const rec={id:nuovoId(),data,det,ok:data<=oggiISO(),eur:r2(imp),cat,conto,nota:'',rip:false};
+  UI.maConto=conto;salvaUI();MA_DATA=data;
+  modifica(()=>{S.movimenti.push(rec);if(annoDi(data)!==S.anno)S.anno=annoDi(data)});
+  toast(`${imp<0?'Entrata':'Spesa'} aggiunta: ${det} ${euro(Math.abs(imp))}`,true);
+  const r=trMov(rec.id);if(r){r.classList.add('nuovo');r.scrollIntoView({block:'nearest'})}
+  const dt=$('#ma-det');if(dt){dt.focus()}
+}
+document.addEventListener('input',e=>{if(e.target.id==='ma-det'&&e.inputType!=='insertText')maRiempi()});
+document.addEventListener('change',e=>{if(e.target.id==='ma-det')maRiempi()});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#mv-add'))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.target.id==='ma-imp'&&haSomma(e.target.value.replace(/^-/,''))){const s=e.target.value.startsWith('-'),t=parseSomma(e.target.value.replace(/^-/,''));if(!isNaN(t)){e.target.value=(s?'-':'')+numIt(t);return}}
+  maAggiungi();
+},true);
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
