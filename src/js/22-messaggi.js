@@ -115,8 +115,9 @@ document.addEventListener('click',e=>{
   if(ts){UI.pagina='trimestre';UI.trim=ts.dataset.trimSide;salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
   const ms=e.target.closest('[data-mese-side]');
   if(ms){const k=+ms.dataset.meseSide;Object.assign(UI,{pagina:'movimenti',mese:k?String(k):'',cat:'',conto:'',stato:'',nota:'',q:''});salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
+  const sz=e.target.closest('[data-sez]');if(sz){vaiSezione(sz.dataset.sez);return}
   const pag=e.target.closest('[data-pag]');
-  if(pag){UI.pagina=pag.dataset.pag;salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
+  if(pag){UI.pagina=pag.dataset.pag;{const z=sezioneDi(UI.pagina);UI.ultimaScheda=Object.assign(UI.ultimaScheda||{},{[z.id]:UI.pagina})}salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
   const t=e.target.closest('[data-tipo]');if(t&&bozza){leggiFinestra();const da=bozza.tipo;bozza.tipo=t.dataset.tipo;if((da==='coi')!==(bozza.tipo==='coi'))bozza.cat=bozza.tipo==='coi'?'':'spese variabili';disegnaFinestra();return}
   const cv=e.target.closest('[data-coi-v]');if(cv&&bozza){leggiFinestra();bozza.coiV=cv.dataset.coiV;disegnaFinestra();return}
   if(e.target.id==='f-tipo'&&bozzaF)bozzaF.tipo=e.target.value;
@@ -146,6 +147,11 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
+    case 'per-prec':periodoPasso(-1);break;
+    case 'per-succ':periodoPasso(1);break;
+    case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
+    case 'per-anno':UI.mese='';salvaUI();render();break;
+    case 'comandi':apriComandi();break;
     case 'nav-avanti':navVai(1);break;
     case 'nuova-spesa':apriMovimento(null,UI.pagina==='cointestato'?'coi':'uscita');break;
     case 'nuova-entrata':apriMovimento(null,'entrata');break;

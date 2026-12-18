@@ -24,15 +24,6 @@ function adattaTesti(root){
 function anniDisponibili(){
   return [...new Set([S.anno,...Object.keys(S.impostazioni.saldiIniziali).map(Number),...S.movimenti.map(m=>annoDi(m.data)),...S.fatture.map(f=>annoDi(f.data))])].sort();
 }
-function mesiSide(){
-  const o=new Date(), mo=o.getFullYear()===S.anno?o.getMonth()+1:0, inMov=UI.pagina==='movimenti';
-  const fut=k=>S.anno>o.getFullYear()||(S.anno===o.getFullYear()&&k>mo);
-  const ROM=['I','II','III','IV'], inTrim=UI.pagina==='trimestre';
-  const btnMese=k=>`<button data-mese-side="${k}" class="${inMov&&+UI.mese===k?'on':''} ${k===mo?'oggi':''} ${fut(k)?'fut':''}" title="Movimenti di ${MESI[k-1]} ${S.anno}${k===mo?' (mese in corso)':''}">${MESI3[k-1][0].toUpperCase()+MESI3[k-1].slice(1)}</button>`;
-  return `<div class="mesi-side"><div class="ms-tit">Mesi ${S.anno}</div><div class="ms-griglia">${[1,2,3,4].map(q=>[1,2,3].map(x=>btnMese((q-1)*3+x)).join('')+
-'').join('')}</div>
-    <button data-mese-side="0" class="ms-anno ${inMov&&!UI.mese?'on':''}" title="Tutti i movimenti del ${S.anno}"><b>${S.anno}</b><small>tutto l'anno</small></button></div>`;
-}
 const APP_VER='4.0';
 const SIDE_ICO={
  trimestre:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.75 5v14M12 5v14M16.25 5v14"/>',
@@ -49,33 +40,64 @@ const SIDE_ICO={
  conti:'<path d="M4 7.5a2 2 0 0 1 2-2h11.5v3"/><rect x="4" y="8.5" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h2"/>',
  obiettivi:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
  impostazioni:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'};
-const SIDE_GRUPPI=[['Generale',['home','calendario']],['Registri',['fatture','radames','cointestato']],['Analisi',['anno','trimestre','previsione']],['Fisco',['fiscale','annuario']],['Risparmi',['conti']]];
-const SIDE_NOMI={trimestre:()=>'Trimestri '+S.anno,previsione:()=>'Previsione '+(S.anno+1),anno:()=>'Anno (totali)',impostazioni:()=>'Impostazioni'};
-function voceSide(id){
-  const p=PAGINE.find(x=>x[0]===id); if(!p)return '';
-  const n=SIDE_NOMI[id]?SIDE_NOMI[id]():p[1];
-  return `<a data-pag="${id}" class="${UI.pagina===id?'on':''}" title="${esc(p[1])}"><svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg><span>${esc(n)}</span>${PRONTE.has(id)?'':'<span class="presto">· in arrivo</span>'}</a>`+(id==='home'?mesiSide():'');
-}
+/* ===== Struttura (revisione 18/12/2026): 8 voci, schede dentro le voci, periodo unico in alto ===== */
+const SEZIONI=[
+ {id:'home',nome:'Panoramica',ico:'home',pag:['home']},
+ {id:'movimenti',nome:'Movimenti',ico:'movimenti',pag:['movimenti']},
+ {id:'fatture',nome:'Fatture',ico:'fatture',pag:['fatture','radames'],schede:()=>[['fatture','Elenco'],['radames','Radames']]},
+ {id:'calendario',nome:'Calendario',ico:'calendario',pag:['calendario']},
+ {id:'anno',gruppo:'Analisi',nome:'Anno e previsione',ico:'anno',pag:['anno','trimestre','previsione'],schede:()=>[['anno','Mese per mese'],['trimestre','Trimestri'],['previsione','Previsione '+(S.anno+1)]]},
+ {id:'fisco',nome:'Fisco',ico:'fiscale',pag:['fiscale','annuario'],schede:()=>[['fiscale','Riepilogo fiscale'],['annuario','Annuario contributi']]},
+ {id:'conti',gruppo:'Patrimonio',nome:'Conti e risparmi',ico:'conti',pag:['conti']},
+ {id:'cointestato',nome:'Cointestato',ico:'cointestato',pag:['cointestato']}];
+SIDE_ICO.movimenti='<path d="M4 6.5h16M4 12h16M4 17.5h10"/>';
+const TASTI_SEZ={home:'P',movimenti:'M',fatture:'F',calendario:'C',anno:'A',fisco:'I',conti:'R',cointestato:'O'};
+const sezioneDi=p=>SEZIONI.find(z=>z.pag.includes(p))||(p==='impostazioni'?{id:'impostazioni',nome:'Impostazioni',pag:['impostazioni']}:SEZIONI[0]);
+function vaiSezione(id){const z=SEZIONI.find(x=>x.id===id);if(!z)return;const ult=(UI.ultimaScheda||{})[id];UI.pagina=z.pag.includes(ult)?ult:z.pag[0];salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0)}
+const svgSide=id=>`<svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg>`;
 function renderSide(){
-  const anni=anniDisponibili(), ultimo=anni[anni.length-1];
-  const ver=`<span class="sd-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span>`;
-  $('#side').innerHTML='<div class="logo">Contabilità</div><div class="sd-sotto">entrate, spese e tasse</div>'+
-    `<label class="anno-sel"><span>Anno</span><select id="sel-anno">${anni.map(a=>`<option value="${a}" ${a===S.anno?'selected':''}>${a}</option>`).join('')}<option value="nuovo">+ Crea il ${ultimo+1}…</option></select></label>`+
-    '<div class="sd-corpo">'+SIDE_GRUPPI.map(([g,ids])=>`<div class="sd-tit">${g}</div>`+ids.map(voceSide).join('')).join('')+'</div>'+
-    `<div class="sd-fondo">${voceSide('impostazioni').replace('</span>','</span>'+ver)}</div>`;
+  const att=sezioneDi(UI.pagina).id;
+  const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${z.nome}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`;
+  $('#side').className='bl';
+  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
+   <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
+   <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
+   <div class="bl-stato"><span id="salvato"></span><span class="bl-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span></div></div>`;
+}
+/* periodo: in Movimenti e Calendario il mese, altrove l'anno */
+function periodoTesto(){
+  const p=UI.pagina, cap=t=>t[0].toUpperCase()+t.slice(1);
+  if(p==='calendario'&&UI.calM){const [a,m]=UI.calM.split('-').map(Number);return cap(MESI[m-1])+' '+a}
+  if(p==='movimenti'){const v=String(UI.mese||'');if(/^q\d/.test(v))return ROMANI[+v[1]-1]+' trimestre '+S.anno;if(+v)return cap(MESI[+v-1])+' '+S.anno;return 'Tutto il '+S.anno}
+  return String(S.anno);
+}
+function periodoPasso(d){
+  const p=UI.pagina, anni=anniDisponibili();
+  const cambiaAnno=a=>{if(!anni.includes(a)){if(a>anni[anni.length-1])apriNuovoAnno(a);return false}S.anno=a;HM=null;salva();return true};
+  if(p==='calendario'&&UI.calM){let [a,m]=UI.calM.split('-').map(Number);m+=d;if(m<1){m=12;a--}if(m>12){m=1;a++}UI.calM=a+'-'+String(m).padStart(2,'0');salvaUI();render();return}
+  if(p==='movimenti'&&+UI.mese&&!/^q/.test(String(UI.mese))){let m=+UI.mese+d,a=S.anno;if(m<1){m=12;a--}if(m>12){m=1;a++}if(a!==S.anno&&!cambiaAnno(a))return;UI.mese=String(m);salvaUI();render();return}
+  if(p==='movimenti'&&/^q/.test(String(UI.mese))){let q=+String(UI.mese)[1]+d;if(q<1||q>4)return;UI.mese='q'+q;salvaUI();render();return}
+  if(cambiaAnno(S.anno+d)){render();toast('Stai lavorando sul '+S.anno)}
 }
 function renderTop(){
-  const d=new Date();
-  $('#top').innerHTML=`<button class="btn chiaro piccolo menu-btn" data-act="menu" aria-label="Menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
-    <button class="btn chiaro piccolo ico-b" data-pag="home" title="Torna alla Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <span class="nav-b"><button class="btn chiaro piccolo" data-act="nav-indietro" title="Pagina precedente" ${NAV.i>0?'':'disabled'}>←</button><button class="btn chiaro piccolo" data-act="nav-avanti" title="Pagina successiva" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
-    <button class="btn" data-act="nuova-spesa" title="Spesa, entrata (non da fattura), giroconto tra conti o voce del conto cointestato">+ Movimento</button>
-    <button class="btn" data-act="nuova-fattura" title="Fattura: crea da sola l'incasso in Movimenti">+ Fattura</button>
-    <button class="btn chiaro piccolo btn-posso" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>
-    ${(()=>{let n=0;try{n=datiDaFare().n}catch(e){}return `<button class="btn chiaro piccolo btn-dafare" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito: tutto quello da aggiornare a mano">Da fare${n?`<i class="df-n">${n}</i>`:''}</button>`})()}
-    <span class="spazio"></span>${(()=>{const A=d.getFullYear();return `<span class="an-filt top-base" title="Vale per tutte le pagine: su quale fatturato ${A} fare i conti (Inarcassa e tasse, accantonamento, Previsione, Conti e risparmi, Annuario)"><span class="tb-l">fatturato ${A}</span><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}" title="Solo le fatture ${A} già incassate">incassato <b>${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</b></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}" title="Tutte le fatture ${A}, anche da incassare (o il volume previsto nel Riepilogo fiscale)">previsto <b>${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</b></button></span>`})()}
-    <span class="oggi">${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}</span>
-    <span class="salvato" id="salvato"></span>`;
+  const p=UI.pagina, z=sezioneDi(p), sch=z.schede?z.schede():null, A=new Date().getFullYear();
+  const schede=sch?`<span class="ba-seg">${sch.map(([id,n])=>`<button data-pag="${id}" class="${p===id?'on':''}">${esc(n)}</button>`).join('')}</span>`:'';
+  const mov=p==='movimenti', meseMov=mov&&String(UI.mese||'');
+  const per=`<span class="ba-per ${p==='movimenti'||p==='calendario'?'ba-mese':''}"><button data-act="per-prec" title="Periodo precedente (←)">‹</button><b>${periodoTesto()}</b><button data-act="per-succ" title="Periodo successivo (→)">›</button></span>`
+    +(mov?`<span class="ba-seg"><button data-act="per-mese" class="${meseMov&&!/^q/.test(meseMov)?'on':''}">Mese</button><button data-act="per-anno" class="${!meseMov?'on':''}">Anno</button></span>`:'');
+  const analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(p);
+  const base=analisi?`<span class="ba-seg ba-base" title="Su quale fatturato ${A} fare i conti (accantonamento, Previsione, Conti e risparmi, Annuario)"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato<em> ${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</em></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto<em> ${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</em></button></span>`:'';
+  let n=0;try{n=datiDaFare().n}catch(e){}
+  $('#top').className='ba';
+  $('#top').innerHTML=`<button class="ba-ico" data-act="menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
+    <span class="ba-nav"><button class="ba-ico" data-act="nav-indietro" title="Indietro" ${NAV.i>0?'':'disabled'}>←</button><button class="ba-ico" data-act="nav-avanti" title="Avanti" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
+    ${per}${schede}
+    <button class="ba-cerca" data-act="comandi" title="Cerca movimenti e fatture, apri pagine, avvia azioni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca o scrivi un comando</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
+    <span class="spazio"></span>${base}
+    ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
+    <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
+    <button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
+    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`;
   renderSalvato();
 }
 function renderSalvato(){

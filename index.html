@@ -3563,6 +3563,89 @@ h1,.tq-k-v{letter-spacing:-.4px}
 .tq.co .lo-l{grid-template-columns:5.7em minmax(0,1fr) 4.5em .9em}
 .tq.co .lo-r input{text-overflow:clip}
 .tq.co .lo-r.h{font-size:inherit}.tq.co .lo-r.h>*{font-size:var(--f-mini)}
+/* ===== Struttura (revisione 18/12/2026) =====
+   Barra laterale piena altezza con 8 voci, barra in alto con periodo, schede, ricerca e azioni.
+   Misure su griglia di 8 px; raggi 6 (controlli) e 10 (finestre); colori della versione attuale. */
+:root{--r-ctl:6px;--r-fin:10px;--ba-h:56px;--bl-w:232px;--ombra-f:0 1px 2px rgba(34,64,59,.08),0 12px 32px rgba(34,64,59,.16)}
+.app{grid-template-columns:var(--bl-w) minmax(0,1fr)}
+@media (min-width:1800px){.app{grid-template-columns:248px minmax(0,1fr)}}
+kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 4px;min-width:16px;text-align:center;display:inline-block}
+
+/* barra laterale */
+.bl{background:#355b56;color:#eef3ee;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px 12px;z-index:30}
+.bl-marchio{font:800 20px/32px var(--font-titoli);color:#fff;letter-spacing:-.2px;padding:0 8px 16px}
+.bl-corpo{flex:1;overflow:auto;scrollbar-width:none}
+.bl-gr{font-size:var(--f-mini);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a9c2ba;padding:16px 8px 4px}
+.bl-v{display:flex;align-items:center;gap:12px;height:36px;padding:0 8px;border-radius:var(--r-ctl);color:#eef3ee;font-size:var(--f-testo);font-weight:500;cursor:pointer;text-decoration:none}
+.bl-v svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bl-v kbd{margin-left:auto;opacity:0;border-color:#6f918a;color:#a9c2ba;transition:opacity .15s}
+.bl:hover .bl-v kbd{opacity:1}
+.bl-v:hover{background:#416a64}
+.bl-v.on{background:var(--giallo);color:var(--inchiostro);font-weight:700}
+.bl-v.on kbd{border-color:#7fa595;color:var(--inchiostro)}
+.bl-fondo{border-top:1px solid #4c746d;padding-top:8px;margin-top:8px}
+.bl-stato{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 0;font-size:var(--f-piccolo);color:#a9c2ba}
+.bl-stato #salvato{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-ver{font-size:var(--f-mini);opacity:.8;white-space:nowrap}
+.app.chiusa>.bl{display:none}
+
+/* barra in alto */
+.ba{position:sticky;top:0;z-index:20;height:var(--ba-h);display:flex;align-items:center;gap:8px;padding:0 24px 0 16px;background:var(--panna);border-bottom:1px solid var(--grigio-chiaro)}
+.ba .spazio{flex:1}
+.ba button{font:inherit;color:inherit;cursor:pointer}
+.ba-ico{width:32px;height:32px;border:0;background:transparent;border-radius:var(--r-ctl);font-size:16px;line-height:1;color:var(--grigio)!important}
+.ba-ico:hover:not(:disabled){background:var(--grigino);color:var(--inchiostro)!important}
+.ba-ico:disabled{opacity:.3;cursor:default}
+.ba-nav{display:inline-flex}
+.ba-per{display:inline-flex;align-items:center;height:32px;margin-left:8px}
+.ba-per b{font-size:var(--f-medio);font-weight:700;min-width:120px;text-align:center;padding:0 4px;white-space:nowrap}
+.ba-per button{width:28px;height:32px;border:0;background:transparent;border-radius:var(--r-ctl);font-size:20px;line-height:1;color:var(--grigio)}
+.ba-per button:hover{background:var(--grigino);color:var(--inchiostro)}
+.ba-seg{display:inline-flex;height:32px;padding:2px;border:1px solid var(--grigio-chiaro);border-radius:var(--r-ctl);background:var(--carta)}
+.ba-seg button{border:0;background:transparent;border-radius:4px;padding:0 12px;font-size:var(--f-piccolo);font-weight:600;color:var(--grigio);white-space:nowrap}
+.ba-seg button:hover{color:var(--inchiostro)}
+.ba-seg button.on{background:var(--inchiostro);color:#fff}
+.ba-cerca{display:flex;align-items:center;gap:8px;height:32px;width:min(320px,24vw);margin-left:8px;padding:0 8px 0 10px;border:1px solid var(--grigio-chiaro);border-radius:var(--r-ctl);background:var(--carta);color:var(--grigio)!important;font-size:var(--f-piccolo)!important;text-align:left}
+.ba-cerca svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.ba-cerca span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba-cerca:hover{border-color:var(--grigio)}
+.ba-btn{position:relative;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--grigio-chiaro);border-radius:var(--r-ctl);background:var(--carta);font-size:var(--f-piccolo)!important;font-weight:600;white-space:nowrap}
+.ba-btn:hover{border-color:var(--grigio)}
+.ba-btn.ba-prim{background:var(--inchiostro);border-color:var(--inchiostro);color:#fff!important}
+.ba-btn.ba-prim:hover{background:#355b56}
+.ba-btn i{font-style:normal;min-width:18px;height:18px;border-radius:9px;background:var(--rosso);color:#fff;font-size:var(--f-mini);font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.ba-base button{font-variant-numeric:tabular-nums}.ba-base em{font-style:normal}
+.ba-per b{min-width:72px}.ba-per.ba-mese b{min-width:132px}
+@media (max-width:1700px){.ba-btn kbd,.ba-cerca kbd{display:none}.ba-cerca{width:200px}.ba-nav{display:none}}
+@media (max-width:1500px){.ba-base em{display:none}.ba:has(.ba-base) .ba-cerca span,.ba:has(.ba-seg+.ba-seg) .ba-cerca span{display:none}.ba:has(.ba-base) .ba-cerca,.ba:has(.ba-seg+.ba-seg) .ba-cerca{width:32px;padding:0;justify-content:center}}
+@media (max-width:1280px){.ba-cerca span{display:none}.ba-cerca{width:32px;padding:0;justify-content:center}.ba{padding:0 16px 0 8px;gap:6px}.ba-nav{display:none}}
+@media (max-width:900px){
+  .bl{position:fixed;left:0;top:0;bottom:0;width:240px;transform:translateX(-100%);transition:transform .2s;z-index:40}
+  #side.aperto{transform:none}
+}
+
+/* tavolozza dei comandi */
+#comandi:empty{display:none}
+.cm-velo{position:fixed;inset:0;background:rgba(34,64,59,.18);z-index:90}
+.cm{position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(640px,92vw);background:var(--carta);border-radius:var(--r-fin);box-shadow:var(--ombra-f);z-index:91;overflow:hidden}
+.cm-campo{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--grigio-chiaro)}
+.cm-campo svg{width:16px;height:16px;stroke:var(--grigio);fill:none;stroke-width:1.6;flex:none}
+.cm-campo input{flex:1;border:0;background:transparent;font:500 var(--f-medio) var(--font);color:var(--inchiostro);outline:0}
+.cm-campo kbd{color:var(--grigio)}
+.cm-lista{max-height:min(420px,60vh);overflow:auto;padding:4px}
+.cm-gr{font-size:var(--f-mini);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grigio);padding:10px 12px 4px}
+.cm-v{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:4px 12px;border:0;background:transparent;border-radius:var(--r-ctl);text-align:left;font:inherit;color:var(--inchiostro);cursor:pointer}
+.cm-v.on,.cm-v:hover{background:var(--grigino)}
+.cm-t{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-t small{font-weight:400;color:var(--grigio);margin-left:8px;font-size:var(--f-piccolo)}
+.cm-n{font-variant-numeric:tabular-nums;font-weight:600}
+.cm-v kbd{color:var(--grigio)}
+.cm-vuoto{padding:24px 16px;color:var(--grigio)}
+.cm-piede{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--grigio-chiaro);font-size:var(--f-mini);color:var(--grigio)}
+.sc-fin{width:min(440px,92vw)}
+.sc-r{display:flex;justify-content:space-between;align-items:center;height:32px;border-bottom:1px solid var(--grigino);font-size:var(--f-testo)}
+.sc-r kbd{color:var(--grigio)}
+
 </style>
 </head>
 <body>
@@ -3880,15 +3963,6 @@ function adattaTesti(root){
 function anniDisponibili(){
   return [...new Set([S.anno,...Object.keys(S.impostazioni.saldiIniziali).map(Number),...S.movimenti.map(m=>annoDi(m.data)),...S.fatture.map(f=>annoDi(f.data))])].sort();
 }
-function mesiSide(){
-  const o=new Date(), mo=o.getFullYear()===S.anno?o.getMonth()+1:0, inMov=UI.pagina==='movimenti';
-  const fut=k=>S.anno>o.getFullYear()||(S.anno===o.getFullYear()&&k>mo);
-  const ROM=['I','II','III','IV'], inTrim=UI.pagina==='trimestre';
-  const btnMese=k=>`<button data-mese-side="${k}" class="${inMov&&+UI.mese===k?'on':''} ${k===mo?'oggi':''} ${fut(k)?'fut':''}" title="Movimenti di ${MESI[k-1]} ${S.anno}${k===mo?' (mese in corso)':''}">${MESI3[k-1][0].toUpperCase()+MESI3[k-1].slice(1)}</button>`;
-  return `<div class="mesi-side"><div class="ms-tit">Mesi ${S.anno}</div><div class="ms-griglia">${[1,2,3,4].map(q=>[1,2,3].map(x=>btnMese((q-1)*3+x)).join('')+
-'').join('')}</div>
-    <button data-mese-side="0" class="ms-anno ${inMov&&!UI.mese?'on':''}" title="Tutti i movimenti del ${S.anno}"><b>${S.anno}</b><small>tutto l'anno</small></button></div>`;
-}
 const APP_VER='4.0';
 const SIDE_ICO={
  trimestre:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.75 5v14M12 5v14M16.25 5v14"/>',
@@ -3905,33 +3979,64 @@ const SIDE_ICO={
  conti:'<path d="M4 7.5a2 2 0 0 1 2-2h11.5v3"/><rect x="4" y="8.5" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h2"/>',
  obiettivi:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
  impostazioni:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'};
-const SIDE_GRUPPI=[['Generale',['home','calendario']],['Registri',['fatture','radames','cointestato']],['Analisi',['anno','trimestre','previsione']],['Fisco',['fiscale','annuario']],['Risparmi',['conti']]];
-const SIDE_NOMI={trimestre:()=>'Trimestri '+S.anno,previsione:()=>'Previsione '+(S.anno+1),anno:()=>'Anno (totali)',impostazioni:()=>'Impostazioni'};
-function voceSide(id){
-  const p=PAGINE.find(x=>x[0]===id); if(!p)return '';
-  const n=SIDE_NOMI[id]?SIDE_NOMI[id]():p[1];
-  return `<a data-pag="${id}" class="${UI.pagina===id?'on':''}" title="${esc(p[1])}"><svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg><span>${esc(n)}</span>${PRONTE.has(id)?'':'<span class="presto">· in arrivo</span>'}</a>`+(id==='home'?mesiSide():'');
-}
+/* ===== Struttura (revisione 18/12/2026): 8 voci, schede dentro le voci, periodo unico in alto ===== */
+const SEZIONI=[
+ {id:'home',nome:'Panoramica',ico:'home',pag:['home']},
+ {id:'movimenti',nome:'Movimenti',ico:'movimenti',pag:['movimenti']},
+ {id:'fatture',nome:'Fatture',ico:'fatture',pag:['fatture','radames'],schede:()=>[['fatture','Elenco'],['radames','Radames']]},
+ {id:'calendario',nome:'Calendario',ico:'calendario',pag:['calendario']},
+ {id:'anno',gruppo:'Analisi',nome:'Anno e previsione',ico:'anno',pag:['anno','trimestre','previsione'],schede:()=>[['anno','Mese per mese'],['trimestre','Trimestri'],['previsione','Previsione '+(S.anno+1)]]},
+ {id:'fisco',nome:'Fisco',ico:'fiscale',pag:['fiscale','annuario'],schede:()=>[['fiscale','Riepilogo fiscale'],['annuario','Annuario contributi']]},
+ {id:'conti',gruppo:'Patrimonio',nome:'Conti e risparmi',ico:'conti',pag:['conti']},
+ {id:'cointestato',nome:'Cointestato',ico:'cointestato',pag:['cointestato']}];
+SIDE_ICO.movimenti='<path d="M4 6.5h16M4 12h16M4 17.5h10"/>';
+const TASTI_SEZ={home:'P',movimenti:'M',fatture:'F',calendario:'C',anno:'A',fisco:'I',conti:'R',cointestato:'O'};
+const sezioneDi=p=>SEZIONI.find(z=>z.pag.includes(p))||(p==='impostazioni'?{id:'impostazioni',nome:'Impostazioni',pag:['impostazioni']}:SEZIONI[0]);
+function vaiSezione(id){const z=SEZIONI.find(x=>x.id===id);if(!z)return;const ult=(UI.ultimaScheda||{})[id];UI.pagina=z.pag.includes(ult)?ult:z.pag[0];salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0)}
+const svgSide=id=>`<svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg>`;
 function renderSide(){
-  const anni=anniDisponibili(), ultimo=anni[anni.length-1];
-  const ver=`<span class="sd-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span>`;
-  $('#side').innerHTML='<div class="logo">Contabilità</div><div class="sd-sotto">entrate, spese e tasse</div>'+
-    `<label class="anno-sel"><span>Anno</span><select id="sel-anno">${anni.map(a=>`<option value="${a}" ${a===S.anno?'selected':''}>${a}</option>`).join('')}<option value="nuovo">+ Crea il ${ultimo+1}…</option></select></label>`+
-    '<div class="sd-corpo">'+SIDE_GRUPPI.map(([g,ids])=>`<div class="sd-tit">${g}</div>`+ids.map(voceSide).join('')).join('')+'</div>'+
-    `<div class="sd-fondo">${voceSide('impostazioni').replace('</span>','</span>'+ver)}</div>`;
+  const att=sezioneDi(UI.pagina).id;
+  const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${z.nome}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`;
+  $('#side').className='bl';
+  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
+   <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
+   <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
+   <div class="bl-stato"><span id="salvato"></span><span class="bl-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span></div></div>`;
+}
+/* periodo: in Movimenti e Calendario il mese, altrove l'anno */
+function periodoTesto(){
+  const p=UI.pagina, cap=t=>t[0].toUpperCase()+t.slice(1);
+  if(p==='calendario'&&UI.calM){const [a,m]=UI.calM.split('-').map(Number);return cap(MESI[m-1])+' '+a}
+  if(p==='movimenti'){const v=String(UI.mese||'');if(/^q\d/.test(v))return ROMANI[+v[1]-1]+' trimestre '+S.anno;if(+v)return cap(MESI[+v-1])+' '+S.anno;return 'Tutto il '+S.anno}
+  return String(S.anno);
+}
+function periodoPasso(d){
+  const p=UI.pagina, anni=anniDisponibili();
+  const cambiaAnno=a=>{if(!anni.includes(a)){if(a>anni[anni.length-1])apriNuovoAnno(a);return false}S.anno=a;HM=null;salva();return true};
+  if(p==='calendario'&&UI.calM){let [a,m]=UI.calM.split('-').map(Number);m+=d;if(m<1){m=12;a--}if(m>12){m=1;a++}UI.calM=a+'-'+String(m).padStart(2,'0');salvaUI();render();return}
+  if(p==='movimenti'&&+UI.mese&&!/^q/.test(String(UI.mese))){let m=+UI.mese+d,a=S.anno;if(m<1){m=12;a--}if(m>12){m=1;a++}if(a!==S.anno&&!cambiaAnno(a))return;UI.mese=String(m);salvaUI();render();return}
+  if(p==='movimenti'&&/^q/.test(String(UI.mese))){let q=+String(UI.mese)[1]+d;if(q<1||q>4)return;UI.mese='q'+q;salvaUI();render();return}
+  if(cambiaAnno(S.anno+d)){render();toast('Stai lavorando sul '+S.anno)}
 }
 function renderTop(){
-  const d=new Date();
-  $('#top').innerHTML=`<button class="btn chiaro piccolo menu-btn" data-act="menu" aria-label="Menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
-    <button class="btn chiaro piccolo ico-b" data-pag="home" title="Torna alla Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <span class="nav-b"><button class="btn chiaro piccolo" data-act="nav-indietro" title="Pagina precedente" ${NAV.i>0?'':'disabled'}>←</button><button class="btn chiaro piccolo" data-act="nav-avanti" title="Pagina successiva" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
-    <button class="btn" data-act="nuova-spesa" title="Spesa, entrata (non da fattura), giroconto tra conti o voce del conto cointestato">+ Movimento</button>
-    <button class="btn" data-act="nuova-fattura" title="Fattura: crea da sola l'incasso in Movimenti">+ Fattura</button>
-    <button class="btn chiaro piccolo btn-posso" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>
-    ${(()=>{let n=0;try{n=datiDaFare().n}catch(e){}return `<button class="btn chiaro piccolo btn-dafare" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito: tutto quello da aggiornare a mano">Da fare${n?`<i class="df-n">${n}</i>`:''}</button>`})()}
-    <span class="spazio"></span>${(()=>{const A=d.getFullYear();return `<span class="an-filt top-base" title="Vale per tutte le pagine: su quale fatturato ${A} fare i conti (Inarcassa e tasse, accantonamento, Previsione, Conti e risparmi, Annuario)"><span class="tb-l">fatturato ${A}</span><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}" title="Solo le fatture ${A} già incassate">incassato <b>${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</b></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}" title="Tutte le fatture ${A}, anche da incassare (o il volume previsto nel Riepilogo fiscale)">previsto <b>${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</b></button></span>`})()}
-    <span class="oggi">${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}</span>
-    <span class="salvato" id="salvato"></span>`;
+  const p=UI.pagina, z=sezioneDi(p), sch=z.schede?z.schede():null, A=new Date().getFullYear();
+  const schede=sch?`<span class="ba-seg">${sch.map(([id,n])=>`<button data-pag="${id}" class="${p===id?'on':''}">${esc(n)}</button>`).join('')}</span>`:'';
+  const mov=p==='movimenti', meseMov=mov&&String(UI.mese||'');
+  const per=`<span class="ba-per ${p==='movimenti'||p==='calendario'?'ba-mese':''}"><button data-act="per-prec" title="Periodo precedente (←)">‹</button><b>${periodoTesto()}</b><button data-act="per-succ" title="Periodo successivo (→)">›</button></span>`
+    +(mov?`<span class="ba-seg"><button data-act="per-mese" class="${meseMov&&!/^q/.test(meseMov)?'on':''}">Mese</button><button data-act="per-anno" class="${!meseMov?'on':''}">Anno</button></span>`:'');
+  const analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(p);
+  const base=analisi?`<span class="ba-seg ba-base" title="Su quale fatturato ${A} fare i conti (accantonamento, Previsione, Conti e risparmi, Annuario)"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato<em> ${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</em></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto<em> ${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</em></button></span>`:'';
+  let n=0;try{n=datiDaFare().n}catch(e){}
+  $('#top').className='ba';
+  $('#top').innerHTML=`<button class="ba-ico" data-act="menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
+    <span class="ba-nav"><button class="ba-ico" data-act="nav-indietro" title="Indietro" ${NAV.i>0?'':'disabled'}>←</button><button class="ba-ico" data-act="nav-avanti" title="Avanti" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
+    ${per}${schede}
+    <button class="ba-cerca" data-act="comandi" title="Cerca movimenti e fatture, apri pagine, avvia azioni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca o scrivi un comando</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
+    <span class="spazio"></span>${base}
+    ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
+    <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
+    <button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
+    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`;
   renderSalvato();
 }
 function renderSalvato(){
@@ -7615,8 +7720,9 @@ document.addEventListener('click',e=>{
   if(ts){UI.pagina='trimestre';UI.trim=ts.dataset.trimSide;salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
   const ms=e.target.closest('[data-mese-side]');
   if(ms){const k=+ms.dataset.meseSide;Object.assign(UI,{pagina:'movimenti',mese:k?String(k):'',cat:'',conto:'',stato:'',nota:'',q:''});salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
+  const sz=e.target.closest('[data-sez]');if(sz){vaiSezione(sz.dataset.sez);return}
   const pag=e.target.closest('[data-pag]');
-  if(pag){UI.pagina=pag.dataset.pag;salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
+  if(pag){UI.pagina=pag.dataset.pag;{const z=sezioneDi(UI.pagina);UI.ultimaScheda=Object.assign(UI.ultimaScheda||{},{[z.id]:UI.pagina})}salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0);return}
   const t=e.target.closest('[data-tipo]');if(t&&bozza){leggiFinestra();const da=bozza.tipo;bozza.tipo=t.dataset.tipo;if((da==='coi')!==(bozza.tipo==='coi'))bozza.cat=bozza.tipo==='coi'?'':'spese variabili';disegnaFinestra();return}
   const cv=e.target.closest('[data-coi-v]');if(cv&&bozza){leggiFinestra();bozza.coiV=cv.dataset.coiV;disegnaFinestra();return}
   if(e.target.id==='f-tipo'&&bozzaF)bozzaF.tipo=e.target.value;
@@ -7646,6 +7752,11 @@ document.addEventListener('click',e=>{
   switch(act){
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
+    case 'per-prec':periodoPasso(-1);break;
+    case 'per-succ':periodoPasso(1);break;
+    case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
+    case 'per-anno':UI.mese='';salvaUI();render();break;
+    case 'comandi':apriComandi();break;
     case 'nav-avanti':navVai(1);break;
     case 'nuova-spesa':apriMovimento(null,UI.pagina==='cointestato'?'coi':'uscita');break;
     case 'nuova-entrata':apriMovimento(null,'entrata');break;
@@ -7788,6 +7899,87 @@ document.addEventListener('keydown',e=>{
 });
 
 carica();salva();render();
+/* ===== Tavolozza dei comandi e scorciatoie da tastiera (revisione 18/12/2026) =====
+   Ctrl+K / ⌘K o "/": cerca movimenti (testo o importo) e fatture, apre pagine e avvia azioni.
+   N nuovo movimento · F nuova fattura · G poi lettera = vai alla voce · ← → periodo · ? elenco delle scorciatoie */
+const CMD={q:'',i:0,voci:[]};
+function cmdAzioni(){
+  return [
+    ['Nuovo movimento','N',()=>apriMovimento(null,'uscita')],
+    ['Nuova fattura','F',()=>apriFattura(null)],
+    ['Posso permettermelo?','',()=>apriPosso()],
+    ['Da fare','',()=>apriDaFare()],
+    ['Scarica backup','',()=>esporta()],
+    ['Annulla l\'ultima modifica','Ctrl Z',()=>annulla()],
+    ['Scorciatoie da tastiera','?',()=>apriScorciatoie()],
+    ...SEZIONI.flatMap(z=>(z.schede?z.schede():[[z.pag[0],z.nome]]).map(([id,n])=>[(z.schede?z.nome+' · ':'Vai a ')+n,z.schede?'':'G '+TASTI_SEZ[z.id],()=>{UI.pagina=id;salvaUI();render();window.scrollTo(0,0)}])),
+    ['Vai a Impostazioni','',()=>{UI.pagina='impostazioni';salvaUI();render()}]];
+}
+const cmdNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function cmdCerca(q){
+  const n=cmdNorm(q).trim(), V=[];
+  const az=cmdAzioni().filter(([t])=>!n||cmdNorm(t).includes(n)).slice(0,n?6:8);
+  az.forEach(([t,k,f])=>V.push({tipo:'Azioni',t,k,f}));
+  if(n.length>=2){
+    const imp=parseNum(q), conImp=!isNaN(imp)&&/\d/.test(q);
+    const mov=S.movimenti.filter(m=>conImp?Math.abs(Math.abs(m.eur)-Math.abs(imp))<0.005||cmdNorm(m.det).includes(n):cmdNorm(m.det).includes(n)||cmdNorm(nomeCat(m.cat)).includes(n))
+      .sort((a,b)=>b.data.localeCompare(a.data)).slice(0,8);
+    mov.forEach(m=>V.push({tipo:'Movimenti',t:m.det||'(senza dettaglio)',s:`${dataIt(m.data)} · ${nomeCat(m.cat)||''} · ${nomeConto(m.conto)||''}`,v:(m.eur<0?'+ ':'')+numIt(Math.abs(m.eur)),pos:m.eur<0,f:()=>apriMovimento(m)}));
+    const fat=S.fatture.filter(f=>cmdNorm(f.rif).includes(n)||cmdNorm(f.tipo).includes(n)||(conImp&&Math.abs((+f.prest||0)-imp)<0.005)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
+    fat.forEach(f=>V.push({tipo:'Fatture',t:`${f.tipo||'Fattura'} ${f.rif?'· '+f.rif:''}`,s:`n. ${f.n||'–'} · ${dataIt(f.data)}`,v:numIt(+f.prest||0),f:()=>apriFattura(f)}));
+  }
+  return V;
+}
+function apriComandi(){
+  let el=$('#comandi');if(!el){el=document.createElement('div');el.id='comandi';document.body.appendChild(el)}
+  CMD.q='';CMD.i=0;
+  el.innerHTML=`<div class="cm-velo" data-cm-chiudi></div><div class="cm" role="dialog" aria-label="Comandi"><div class="cm-campo"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><input id="cm-q" placeholder="Cerca un movimento, un importo, una fattura o un comando" autocomplete="off"><kbd>Esc</kbd></div><div class="cm-lista" id="cm-lista"></div><div class="cm-piede"><span>↑ ↓ scegli</span><span>↵ apri</span><span>Esc chiudi</span></div></div>`;
+  const inp=$('#cm-q');inp.focus();cmdDisegna();
+  inp.addEventListener('input',()=>{CMD.q=inp.value;CMD.i=0;cmdDisegna()});
+}
+function cmdDisegna(){
+  CMD.voci=cmdCerca(CMD.q);const L=$('#cm-lista');if(!L)return;
+  if(!CMD.voci.length){L.innerHTML='<div class="cm-vuoto">Nessun risultato. Prova con una parte della descrizione o con l\'importo (es. 97,00).</div>';return}
+  let g='';L.innerHTML=CMD.voci.map((v,i)=>{const h=v.tipo!==g?`<div class="cm-gr">${(g=v.tipo)}</div>`:'';
+    return h+`<button class="cm-v ${i===CMD.i?'on':''}" data-cm="${i}"><span class="cm-t">${esc(v.t)}${v.s?`<small>${esc(v.s)}</small>`:''}</span>${v.v?`<span class="cm-n ${v.pos?'pos':''}">${v.v}</span>`:''}${v.k?`<kbd>${v.k}</kbd>`:''}</button>`}).join('');
+  const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});
+}
+function chiudiComandi(){const el=$('#comandi');if(el)el.innerHTML=''}
+function cmdEsegui(i){const v=CMD.voci[i];if(!v)return;chiudiComandi();v.f()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-cm-chiudi]')){chiudiComandi();return}
+  const b=e.target.closest('[data-cm]');if(b){cmdEsegui(+b.dataset.cm)}
+});
+function apriScorciatoie(){
+  const r=(k,t)=>`<div class="sc-r"><span>${t}</span><span>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span></div>`;
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra sc-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" aria-label="Chiudi">✕</button><h2>Scorciatoie da tastiera</h2>
+   ${r('Ctrl K','Cerca e comandi (anche /)')}${r('N','Nuovo movimento')}${r('F','Nuova fattura')}${r('← →','Periodo precedente / successivo')}
+   ${SEZIONI.map(z=>r('G '+TASTI_SEZ[z.id],'Vai a '+z.nome)).join('')}${r('Ctrl Z','Annulla l\'ultima modifica')}${r('Esc','Chiudi finestre e selezione')}</div></div>`;
+}
+let cmdG=0;
+document.addEventListener('keydown',e=>{
+  const cm=$('#cm-q');
+  if(cm&&document.activeElement===cm){
+    if(e.key==='ArrowDown'){e.preventDefault();CMD.i=Math.min(CMD.voci.length-1,CMD.i+1);cmdDisegna();return}
+    if(e.key==='ArrowUp'){e.preventDefault();CMD.i=Math.max(0,CMD.i-1);cmdDisegna();return}
+    if(e.key==='Enter'){e.preventDefault();cmdEsegui(CMD.i);return}
+    if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();chiudiComandi();return}
+    return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();apriComandi();return}
+  if(document.body.classList.contains('mob'))return;
+  const a=document.activeElement, inCampo=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
+  if(inCampo||e.ctrlKey||e.metaKey||e.altKey||$('#modale').innerHTML)return;
+  const k=e.key;
+  if(cmdG&&Date.now()-cmdG<1500){cmdG=0;const z=Object.keys(TASTI_SEZ).find(id=>TASTI_SEZ[id]===k.toUpperCase());if(z){e.preventDefault();vaiSezione(z)}return}
+  if(k==='g'||k==='G'){cmdG=Date.now();return}
+  if(k==='/'){e.preventDefault();apriComandi();return}
+  if(k==='n'||k==='N'){e.preventDefault();apriMovimento(null,UI.pagina==='cointestato'?'coi':'uscita');return}
+  if(k==='f'||k==='F'){e.preventDefault();apriFattura(null);return}
+  if(k==='?'){e.preventDefault();apriScorciatoie();return}
+  if(k==='ArrowLeft'||k==='ArrowRight'){if(SEL.size)return;e.preventDefault();periodoPasso(k==='ArrowLeft'?-1:1);return}
+});
+
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
 <script type="module" src="sync.js"></script>
