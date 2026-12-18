@@ -895,13 +895,16 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .fm-n{font-size:var(--f-mini);color:var(--grigio);margin-top:3px;border-top:1.5px solid var(--div);width:100%;text-align:center;padding-top:2px}
 .fm-col.ora .fm-n{color:var(--inchiostro);font-weight:700}
 .fm-leg{gap:8px !important}.fm-leg span{display:inline-flex;align-items:center;gap:3px}.fm-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1px solid var(--inchiostro)}
-.ft-ttab{grid-template-columns:auto minmax(40px,100px) 26px repeat(5,auto);column-gap:0;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums}
+.ft-ttab{grid-template-columns:max-content minmax(30px,90px) 26px repeat(5,auto);column-gap:0;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums}
 .ft-ttab>.r>.tq-cr-b{margin-left:10px}
 .ft-ttab>.r>.n{text-align:center !important;justify-content:center !important} /* numeri al centro sotto l'intestazione (Paolo 7/12) */
-.ft-ttab>.r>.ft-md:nth-child(7){border-left:1.5px solid var(--div);padding-left:12px}
+.ft-ttab>.r>:nth-child(6){border-left:1.5px solid var(--div);padding-left:12px} /* stacco tra lordo e netto */
+.ft-ttab>.r>.n{padding-left:9px;padding-right:9px}
+.ft-ttab>.r>.ft-mm{background:color-mix(in srgb,var(--ambra) 10%,transparent)}
 .ft-ttab>.r.tot>*{font-weight:700;border-top:1.5px solid var(--div);border-bottom:0}
 .ft-ttab>.r.tot>:first-child{font-size:var(--f-mini);text-transform:uppercase;color:var(--grigio)}
 .ft-ttab>.r.h>*{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;color:var(--grigio);border-bottom:1.5px solid var(--div);padding:2px 0}
+.ft-ttab>.r.h>.n{padding-left:9px;padding-right:9px}
 .ft-calc{gap:6px}
 /* Riepilogo fiscale */
 .fi-tre{flex:1;min-height:0;align-items:start;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1.06fr) minmax(0,1.06fr);grid-template-rows:auto minmax(0,1fr);gap:10px}
@@ -4727,6 +4730,7 @@ function renderCalcFat(){
       <span class="t c-n${da==='netto'?' fc-on':''}">= netto in mano</span><b class="t c-n${da==='netto'?' fc-on':''}">${euro(c.netto)}</b>
     </div><div class="fc-az"><span>Volume d'affari ${euro(c.conBollo)}</span><button class="btn piccolo" data-fc-crea="${r2(p)}" title="Apre la finestra + Fattura con questa prestazione">+ Crea<span class="fc-lungo"> questa fattura</span></button></div>`;
 }
+let FT_TIPO_COL=['pr','md','nt','mn','mm']; // colonne della tabella Per tipo (Paolo 18/12)
 function renderFatture(){
   const a=S.anno, L=datiFatture(a), perc=S.impostazioni.accantonamento[a]??0.25;
   const som=(arr,k)=>arr.reduce((s,x)=>s+x.c[k],0);
@@ -4740,7 +4744,7 @@ function renderFatture(){
     +kpi('k-net','netto','Netto',euro(som(Lx,'netto')),sx,`<span class="ft-mese" title="netto diviso 12">circa <b>${euro(Math.round(som(Lx,'netto')/12)).replace(/,00$/,'')}</b> al mese</span>`);
   // tabella
   const ap=UI.fatAperta;
-  const righe=L.map(x=>{const {f,c,m}=x, aperta=ap===f.id;
+  const righe=[...L].sort((x,y)=>(+x.f.n||0)-(+y.f.n||0)).map(x=>{const {f,c,m}=x, aperta=ap===f.id; // elenco nell'ordine dei numeri (Paolo 18/12)
     const stato=x.inc?`<span class="ft-inc ok" title="Incassata il ${dataIt(x.dataInc)}">${SVG_OK}<em>${dataIt(x.dataInc).slice(0,5)}</em></span>`
       :`<span class="ft-inc" title="${x.dataInc?'Incasso previsto il '+dataIt(x.dataInc):'Non incassata'}">${SVG_PREV}<em>${x.dataInc?dataIt(x.dataInc).slice(0,5):''}</em></span>`;
     const det=aperta?`<div class="ft-det"><div class="ft-det-g">
@@ -4774,8 +4778,18 @@ function renderFatture(){
   // per tipo
   const perT=tipiFat().map(([t,nm,col])=>{const xs=L.filter(x=>x.f.tipo===t), v=xs.reduce((s,x)=>s+x.c.conBollo,0), pr=xs.reduce((s,x)=>s+(+x.f.prest||0),0), nt=xs.reduce((s,x)=>s+x.c.netto,0);return {t,nm,col,n:xs.length,v,pr,nt,media:xs.length?pr/xs.length:0,mNet:xs.length?nt/xs.length:0}});
   const i0=v=>numIt(Math.round(v)).replace(/,00$/,''), totN=L.length, totPr=perT.reduce((s,r)=>s+r.pr,0);
-  const tipoR=perT.map(r=>`<div class="r" title="${r.nm}: ${r.n} ${r.n===1?'pratica':'pratiche'} · ${vol?Math.round(r.v/vol*100):0}% del volume"><span><i class="ft-tipo" style="--c:${r.col}">${r.nm}</i></span><span class="tq-cr-b"><i style="width:${vol?r.v/vol*100:0}%;background:${r.col}"></i></span><span class="n">${r.n}</span><span class="n">${i0(r.pr)}</span><b class="n">${i0(r.v)}</b><span class="n ft-nt">${i0(r.nt)}</span><span class="n ft-md">${r.n?i0(r.media):'—'}</span><span class="n ft-nt ft-md">${r.n?i0(r.mNet):'—'}</span></div>`).join('')
-    +`<div class="r tot"><span>totale</span><span></span><span class="n">${totN}</span><span class="n">${i0(totPr)}</span><b class="n">${i0(vol)}</b><span class="n ft-nt">${i0(netto)}</span><span class="n ft-md">${totN?i0(totPr/totN):'—'}</span><span class="n ft-nt ft-md">${totN?i0(netto/totN):'—'}</span></div>`;
+  // mesi per la media mensile: anno in corso = mesi trascorsi (mese attuale compreso), altri anni = 12
+  const oggiD=new Date(), mesiM=oggiD.getFullYear()===a?oggiD.getMonth()+1:12;
+  const cols=FT_TIPO_COL.map(k=>({
+    pr:['n','totale delle prestazioni','prestaz.',r=>i0(r.pr)],
+    md:['n ft-md','prestazione media per pratica','media',r=>r.n?i0(r.pr/r.n):'—'],
+    nt:['n ft-nt','totale netto (lordo − accantonamento '+Math.round(perc*100)+'%)','netto',r=>i0(r.nt)],
+    mn:['n ft-nt ft-md','netto medio per pratica (lordo − '+Math.round(perc*100)+'%)','media netta',r=>r.n?i0(r.nt/r.n):'—'],
+    mm:['n ft-nt ft-mm','netto diviso '+mesiM+' mesi: quanto rende questo tipo in un mese','al mese',r=>i0(r.nt/mesiM)]}[k]));
+  const celle=r=>cols.map(([c,,,f])=>`<span class="${c}">${f(r)}</span>`).join('');
+  const tipoR=perT.map(r=>`<div class="r" title="${r.nm}: ${r.n} ${r.n===1?'pratica':'pratiche'} · ${totPr?Math.round(r.pr/totPr*100):0}% delle prestazioni"><span><i class="ft-tipo" style="--c:${r.col}">${r.nm}</i></span><span class="tq-cr-b"><i style="width:${totPr?r.pr/totPr*100:0}%;background:${r.col}"></i></span><span class="n">${r.n}</span>${celle(r)}</div>`).join('')
+    +`<div class="r tot"><span>totale</span><span></span><span class="n">${totN}</span>${celle({n:totN,pr:totPr,nt:netto})}</div>`;
+  const tipoH=`<div class="r h"><span></span><span title="quota delle prestazioni">quota</span><span class="n" title="numero di pratiche">n.</span>${cols.map(([c,t,h])=>`<span class="${c}" title="${t}">${h}</span>`).join('')}</div>`;
   const calcSalv=UI.fcX||'', daSalv=UI.fcDa||'prest';
   $('#main').innerHTML=`<div class="tq ft">
     <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">fatture per data di emissione · l'incasso si segna con la spunta</span></div>
@@ -4784,7 +4798,7 @@ function renderFatture(){
       <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
-        <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab"><div class="r h"><span></span><span title="quota del volume d'affari">quota</span><span class="n" title="numero di pratiche">n.</span><span class="n" title="totale delle prestazioni">prestaz.</span><span class="n" title="volume d'affari = prestazioni + bolli">volume</span><span class="n" title="totale netto (lordo − accantonamento)">netto</span><span class="n ft-md" title="prestazione media per pratica">media</span><span class="n ft-md" title="netto medio per pratica (lordo − ${Math.round(perc*100)}%)">media netta</span></div>${tipoR}</div></section>
+        <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab">${tipoH}${tipoR}</div></section>
         <section class="tq-p ft-calc"><h3>${ico('netto')} Calcola una fattura<small class="pp-w">accantono ${pillPerc('calc',percCalc())}${UI.fcPerc!=null&&Math.abs(UI.fcPerc-perc)>1e-9?`<button class="pp-r" data-pp-reset title="Torna alla percentuale dell'anno (${Math.round(perc*100)}%)">↺</button>`:''}</small></h3>
           <div class="fc-in"><span class="fc-da">${[['prest','prestazione'],['lordo','lordo'],['netto','netto']].map(([v,n])=>`<button data-fc-da="${v}" class="${daSalv===v?'on':''}">${n}</button>`).join('')}</span><label>€<input id="fc-x" inputmode="decimal" placeholder="importo" value="${esc(calcSalv)}"></label></div>
           <div id="fc-out"></div></section>
@@ -5469,7 +5483,7 @@ function pagamentiFisc(Y,va1){
 function rinumeraFatture(){ // Paolo 26/11 + 30/11: numeri sempre consecutivi 1, 2, 3… senza buchi: prima le incassate (emesse) in ordine di data, poi quelle da incassare in ordine di data d'incasso
   let cambiato=false;const aOra=new Date().getFullYear();
   for(const a of [...new Set(S.fatture.map(f=>annoDi(f.data)))].filter(a=>a>=aOra)){
-    const L=datiFatture(a), inc=L.filter(x=>x.inc).sort((x,y)=>x.f.data.localeCompare(y.f.data)||(+x.f.n||0)-(+y.f.n||0)),
+    const L=datiFatture(a), inc=L.filter(x=>x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||(+x.f.n||0)-(+y.f.n||0)), // 18/12: in ordine di data d'incasso, la stessa che si vede in tabella
       prev=L.filter(x=>!x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||(+x.f.n||0)-(+y.f.n||0));
     [...inc,...prev].forEach((x,i)=>{if(x.f.n!==i+1){x.f.n=i+1;cambiato=true}})}
   return cambiato}
@@ -7849,7 +7863,9 @@ function salvaFattura(){
   const b=bozzaF;
   b.tipo=$('#f-tipo')?$('#f-tipo').value:b.tipo;b.prest=parseNum($('#f-prest').value);b.n=parseInt($('#f-n').value)||b.n;const d0=b.data,i0=b.dataInc;b.rif=$('#f-rif').value.trim();
   b.nonImp=parseNum($('#f-nonimp').value)||0;if(b.nonImp<0){toast('Le spese non imponibili devono essere positive');return}
-  b.incassata=$('#f-inc').checked;b.dataInc=$('#f-dinc').value;b.data=!b.id||d0===i0||!d0?b.dataInc:d0; // Paolo 18/11: basta la data di incasso (le fatture vecchie con date diverse tengono la loro)b.conto=$('#f-conto').value;b.rip=$('#f-rip').checked;
+  b.incassata=$('#f-inc').checked;b.dataInc=$('#f-dinc').value;b.data=!b.id||d0===i0||!d0?b.dataInc:d0; // Paolo 18/11: basta la data di incasso (le fatture vecchie con date diverse tengono la loro)
+  const fc=[...document.querySelectorAll('#f-conto')].find(x=>x.closest('label')); // il filtro dei Movimenti ha lo stesso id: prendo quello della finestra
+  if(fc)b.conto=fc.value||b.conto;if($('#f-rip'))b.rip=$('#f-rip').checked;
   if(!(b.prest>0)){toast('Scrivi l\'importo della prestazione');return}
   if(!b.dataInc){toast('Manca la data di incasso');return}
   modifica(()=>{
@@ -8421,7 +8437,8 @@ document.addEventListener('change',e=>{
     const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id),f=el.dataset.f;
     let v=el.type==='checkbox'?el.checked:el.value;
     if(f==='eur'){v=parseNum(v);if(isNaN(v)){toast('Importo non valido');el.value=numIt(m.eur).replace('−','-');return}v=r2(v)}
-    if(f==='data'){v=parseData(v);if(!v){toast('Data non valida: usa gg/mm/aaaa');el.value=dataIt(m.data);return}el.value=dataIt(v)}
+    if(f==='data'){v=parseData(v);if(!v){toast('Data non valida: usa gg/mm/aaaa');el.value=dataIt(m.data);return}el.value=dataIt(v);
+      const fm=m.fat&&m.fatParte!=='rimborso'&&S.fatture.find(x=>x.id===m.fat);if(fm&&fm.data===m.data)fm.data=v} // la fattura segue la data d'incasso (Paolo 18/12)
     if(f==='det')v=v.trim();
     if(f==='conto'&&v===idCoi()&&!m.giro){modifica(()=>{S.movimenti.splice(S.movimenti.indexOf(m),1);const k=(nomeCat(m.cat)||m.det||'ALTRO').toUpperCase();S.cointestato.push({id:nuovoId(),data:m.data,ok:m.ok,cat:k,ogg:(m.det||k).toUpperCase(),add:m.eur>0?r2(m.eur):0,acc:m.eur<0?r2(-m.eur):0,nota:m.nota||''})});toast('Spostato sul cointestato: da ora è fuori dai totali',true);return}
     cambiaCampo(tr,m,f,v);
