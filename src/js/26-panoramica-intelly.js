@@ -11,11 +11,7 @@ function renderPanoramica(){
   const n0=v=>numIt(Math.round(Math.abs(v))).replace(/,00$/,''), e0=v=>(v<-0.5?'− ':'')+'€ '+n0(v);
   // --- questo mese
   const P=budStip(a,m), conT=P.T!=null&&P.completo, resta=conT?P.rim:P.restaStip;
-  // --- l'anno (segue il selettore in alto: con "incassato" le entrate previste non contano)
-  const M=paMesi(a), ent=M.reduce((s,x)=>s+x.eP+(prev?x.eV:0),0), spe=M.reduce((s,x)=>s+x.sP+x.sV,0);
-  // --- fatture e accantonamento
-  const LF=datiFatture(a), inc=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.conBollo,0), daInc=LF.filter(x=>!x.inc).reduce((s,x)=>s+x.c.conBollo,0), Y=h3Anno(X);
-  const accF=X.fare.find(f=>/^data-tb-acc/.test(f.att||'')&&!f.st);
+  const LF=datiFatture(a);
   // --- da fare
   const AR=X.corr?h3AllarmeRev():null, SG=paSegnali(a,m);
   const fare=[...(AR?[{st:'no',tit:`Il Revolut non basta per il ${+AR.primo.d.slice(8)} ${MESI3[+AR.primo.d.slice(5,7)-1]}`,sub:`sposta ${paE(Math.ceil(AR.min))} da Unicredit`,att:`data-rev-sposta="${Math.ceil(AR.min)}"`,az:'Registra'}]:[]),
@@ -30,7 +26,7 @@ function renderPanoramica(){
     :`Stai guardando il ${a}.`;
   // --- quattro riquadri con la stessa anatomia: etichetta, una cifra, una riga di dettaglio, un grafico a colonne, l'asse
   const kk=(cls,att,et,cifra,neg,sub,id,ax)=>`<section class="pn-k ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p><div class="pn-gr" id="${id}"></div><div class="pn-ax"><span>${ax[0]}</span><span>${ax[1]}</span></div></section>`;
-  const mA=['gen','dic'], dif=ent-spe, D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
+  const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
   // --- in primo piano: quanto puoi ancora spendere questo mese, con il conto che lo spiega
   const conto=conT?[['Budget delle variabili',P.T,''],['Variabili spese e previste',-P.sp,''],['Puoi ancora spendere',resta,'t']]
     :[['Stipendio del mese',P.stip,''],['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Puoi ancora spendere',resta,'t']];
@@ -39,8 +35,10 @@ function renderPanoramica(){
         <p class="pn-sub">${resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`circa ${e0(resta/X.gRest)} al giorno per ${X.gRest} giorni`:'fino a fine mese'}</p>
         <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>spese variabili giorno per giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></div>
       <dl class="pn-conto">${conto.map(([l,v,c])=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${c?e0(v):(v<-0.5?'− ':'')+'€ '+n0(v)}</dd></div>`).join('')}</dl></section>`;
-  const k2=`<section class="pn-k pn-k2" data-sez="anno" title="Entrate ${prev?'previste':'incassate'} ${e0(ent)} · spese ${e0(spe)}. Clicca per aprire Anno">
-      <h2>Il ${a} · entrate meno spese</h2><b class="pn-big ${dif<-0.5?'neg':''}">${dif>=0?'+ ':''}${e0(dif)}</b><p class="pn-sub">fatture incassate ${e0(inc)}${daInc>0.5?` · attese ${e0(daInc)}`:''}</p>
+  // --- l'anno: quanto metti da parte, come in Trimestri e in Conti e risparmi (stipendio = netto del trimestre prima ÷ 3, meno fisse e variabili)
+  const OM=(()=>{try{return obMesi(a,D0||datiConti(a))}catch(e){return []}})(), fatto=OM.filter(x=>!x.fut&&x.r!=null).reduce((s,x)=>s+x.r,0), tutto=OM.reduce((s,x)=>s+(x.r||0),0);
+  const k2=`<section class="pn-k pn-k2" data-sez="conti" title="Avanzo di ogni mese: stipendio − spese fisse e variabili da Unicredit. Clicca per aprire Conti e risparmi">
+      <h2>Il ${a} · messo da parte</h2><b class="pn-big ${fatto<-0.5?'neg':''}">${fatto>=0.5?'+ ':''}${e0(fatto)}</b><p class="pn-sub">${OM.some(x=>x.fut)?`a fine anno circa ${tutto>=0.5?'+ ':''}${e0(tutto)}`:'stipendio meno spese, mese per mese'}</p>
       <div class="pn-gr" id="pn-g2"></div><div class="pn-ax"><span>gen</span><span>dic</span></div></section>`;
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
@@ -103,7 +101,7 @@ function pnGrafici(a,m,X){
   {const n=X.giorniMese, v=Array(n).fill(0), pv=Array(n).fill(0);
    S.movimenti.forEach(x=>{if(x.giro||annoDi(x.data)!==a||meseDi(x.data)!==m||bollaMov(x)!=='variabili'||x.eur<=0)return;const k=+x.data.slice(8,10)-1;(x.ok?v:pv)[k]+=x.eur});
    pnColonne($('#pn-g1'),v.map((x,i)=>({v:x+pv[i],fut:x<0.005&&pv[i]>0.005})),X.corr?X.gOggi-1:-1,(i,x)=>`${i+1} ${MESI3[m-1]}: ${x.v?euro(x.v)+(x.fut?' previsti':''):'niente'}`)}
-  {const D=paMesi(a);pnColonne($('#pn-g2'),D.map((x,i)=>({v:x.eP+(prev?x.eV:0)-x.sP-x.sV,fut:cur>=0&&i>cur})),cur,(i,x)=>`${MESI[i]}: entrate meno spese ${x.v<0?'− ':'+ '}${euro(Math.abs(x.v))}${x.fut?' (previsto)':''}`)}
+  try{const OM=obMesi(a,datiConti(a));pnColonne($('#pn-g2'),OM.map(x=>({v:x.r||0,fut:x.fut})),cur,(i,x)=>`${MESI[i]}: ${x.v<0?'− ':'+ '}${euro(Math.abs(x.v))}${x.fut?' (stima)':''}`)}catch(e){}
   try{const D=datiConti(a);document.querySelectorAll('.pn-ct-g').forEach(el=>{const k=el.dataset.k;if(!k)return;
     pnColonne(el,D.serie.slice(1).map(s=>({v:k==='tot'?D.tot(s):s[k],fut:!!s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)})}catch(e){}
 }
