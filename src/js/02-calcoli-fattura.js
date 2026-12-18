@@ -1,0 +1,123 @@
+/* ====== Calcoli fattura (come nel foglio RIASSUNTO FATTURE) ====== */
+function calcFattura(f){
+  const A=S.impostazioni.aliquote, perc=S.impostazioni.accantonamento[annoDi(f.data)]??0.25;
+  const p=+f.prest||0;
+  const bollo=p>S.impostazioni.bolloSoglia?S.impostazioni.bollo:0;
+  const conBollo=p+bollo, integr=conBollo*A.integrativo, lordo=r2(conBollo+integr);
+  const reddito=conBollo*A.reddito, sogg=reddito*A.soggettivo, base=reddito-sogg, stato=base*A.imposta;
+  const accant=lordo*perc;
+  return {bollo,conBollo,integr,lordo,reddito,sogg,base,stato,perc,accant,netto:lordo-accant};
+}
+
+/* Collega fatture e incassi già presenti nei movimenti; le fatture senza incasso diventano entrate previste */
+function collegaFatture(anno){
+  const usati=new Set(S.movimenti.filter(m=>m.fat).map(m=>m.id));
+  for(const f of S.fatture.filter(f=>annoDi(f.data)===anno)){
+    if(S.movimenti.some(m=>m.fat===f.id&&m.fatParte!=='rimborso')) continue;
+    const L=calcFattura(f).lordo, cat=catTipo(f.tipo), fd=new Date(f.data);
+    let best=null;
+    for(const m of S.movimenti){
+      if(usati.has(m.id)||m.fat||m.rimb||m.cat!==cat||Math.abs(-m.eur-L)>0.015) continue;
+      const gg=Math.abs((new Date(m.data)-fd)/864e5);
+      if(gg<=60&&(!best||gg<best.gg)) best={m,gg};
+    }
+    if(best){best.m.fat=f.id;usati.add(best.m.id);}
+    else S.movimenti.push({id:nuovoId(),data:f.data,det:(nomeTipo(f.tipo).toUpperCase()+' '+(f.rif||'')).trim(),ok:false,eur:-L,cat,conto:'CONTO',nota:'',rip:false,fat:f.id});
+  }
+}
+
+function daFoglio(){
+  S=strutturaBase();
+  if(!FOGLIO)return; // versione online: i dati arrivano dal backup o da Firestore
+  for(const m of FOGLIO.mov) S.movimenti.push({id:nuovoId(),data:m.data,det:m.det,ok:m.ok,eur:m.eur,cat:catId(m.cat),conto:m.conto,nota:m.nota,rip:false});
+  // accantonamenti spostati su Revolut (riga "SOLDI DA ACCANTONARE" di CONTABILITA ANNO)
+  /* accantonamenti del foglio: solo nella versione locale */
+    S.movimenti.push({id:nuovoId(),data:d,det:t,ok:true,eur:v,cat:'',conto:'CONTO',verso:'REVOLUT',giro:true,nota:'',rip:false});
+  for(const f of FOGLIO.fat) S.fatture.push({id:nuovoId(),n:f.n,data:f.data,tipo:f.tipo,rif:f.rif,prest:f.prest,rip:false});
+  for(const c of FOGLIO.coi) S.cointestato.push({id:nuovoId(),data:c.data,cat:c.cat,ogg:c.ogg,add:c.add,acc:c.acc});
+  collegaFatture(2026);
+}
+
+/* ====== Stato, salvataggio, annulla ====== */
+let S=null, storia=[], ultimoSalvataggio=null, salvataggioOk=true;
+let UI={pagina:'home',mese:'',cat:'',conto:'',stato:'',nota:'',q:''};
+function carica(){
+  const raw=lsGet(CHIAVE);
+  if(raw){try{S=JSON.parse(raw)}catch(e){S=null}}
+  if(!S) daFoglio();
+  migra();
+  try{Object.assign(UI,JSON.parse(lsGet(CHIAVE_UI)||'{}'))}catch(e){}
+  UI.pagina='home'; // all'apertura si parte sempre dalla Home (Paolo 12/11)
+  if(UI.cat==='b:rate')UI.cat='b:variabili';
+}
+function salva(){
+  salvataggioOk=lsSet(CHIAVE,JSON.stringify(S));
+  ultimoSalvataggio=new Date();
+  renderSalvato();
+  if(window.dopoSalva)window.dopoSalva();
+}
+function salvaUI(){lsSet(CHIAVE_UI,JSON.stringify(UI))}
+function istantanea(){storia.push(JSON.stringify(S));if(storia.length>60)storia.shift()}
+function modifica(fn,{ridisegna=true}={}){istantanea();fn();salva();if(ridisegna)render();}
+function annulla(){
+  if(!storia.length){toast('Niente da annullare');return}
+  S=JSON.parse(storia.pop());salva();render();toast('Ultima modifica annullata');
+}
+
+/* ====== Saldi dei conti ====== */
+// Regole: € positivo = uscita, negativo = entrata.
+// Le spese con CARTE di un mese si addebitano sul conto di appoggio il mese successivo.
+// I giroconti (es. accantonamento) escono da un conto ed entrano in un altro.
+// Scenario del tasto in alto: con "incassato" le fatture non ancora incassate non entrano nelle previsioni dei saldi
+function movScen(){return pvBase()==='prev'?S.movimenti:S.movimenti.filter(m=>!(m.fat&&!m.ok&&m.eur<0))}
+function conScen(fn){const s=S.movimenti;S.movimenti=movScen();try{return fn()}finally{S.movimenti=s}}
+function saldiMensili(anno,soloPagati){
+  const si=S.impostazioni.saldiIniziali[anno]||{};
+  const ids=S.conti.map(c=>c.id);
+  const mov=(soloPagati?S.movimenti:movScen()).filter(m=>annoDi(m.data)===anno&&(!soloPagati||m.ok));
+  const perMese=Array.from({length:13},()=>({}));
+  const carte=S.conti.filter(c=>c.tipo==='carta'), coiC=S.conti.find(c=>c.tipo==='cointestato');
+  const carteMese={};carte.forEach(c=>carteMese[c.id]=Array(13).fill(0));
+  const entrate=Array(13).fill(0), uscite=Array(13).fill(0);
+  for(const m of mov){
+    const k=meseDi(m.data), P=perMese[k];
+    if(m.giro){P[m.conto]=(P[m.conto]||0)-m.eur;P[m.verso]=(P[m.verso]||0)+m.eur;continue}
+    if(m.eur<0) entrate[k]-=m.eur; else uscite[k]+=m.eur;
+    const c=S.conti.find(x=>x.id===m.conto);
+    if(c&&c.tipo==='carta'){carteMese[c.id][k]+=m.eur;continue}
+    P[m.conto]=(P[m.conto]||0)-m.eur;
+  }
+  const coi=Array(13).fill(0);
+  for(const c of S.cointestato) if(annoDi(c.data)===anno) coi[meseDi(c.data)]+=(+c.acc||0)-(+c.add||0);
+  const saldo={};ids.forEach(id=>saldo[id]=+si[id]||0);
+  const isCarta=new Set(carte.map(c=>c.id));
+  const out=[null];
+  for(let k=1;k<=12;k++){
+    let addebito=0, speseCarte=0;
+    for(const id of ids){
+      if((coiC&&id===coiC.id)||isCarta.has(id)) continue;
+      saldo[id]+=(perMese[k][id]||0);
+    }
+    for(const c of carte){
+      const a=k===1?(+si[c.id]||0):carteMese[c.id][k-1];
+      const app=S.conti.some(x=>x.id===c.addebito)?c.addebito:(S.conti.find(x=>x.tipo==='conto')||{}).id;
+      if(app) saldo[app]-=a;
+      addebito+=a; speseCarte+=carteMese[c.id][k];
+    }
+    if(coiC) saldo[coiC.id]+=coi[k];
+    const riga={mese:k,carte:speseCarte,addebito,entrate:entrate[k],uscite:uscite[k]};
+    ids.forEach(id=>{if(!isCarta.has(id)) riga[id]=r2(saldo[id])});
+    carte.forEach(c=>riga[c.id]=r2(carteMese[c.id][k]));
+    out.push(riga);
+  }
+  return out;
+}
+function patrimonio(r){ // soldi miei a fine mese
+  let t=0;
+  for(const c of contiVisibili()){
+    if(c.tipo==='carta') t-=r[c.id]||0;
+    else if(c.tipo==='cointestato') t+=(r[c.id]||0)*(c.quota??1);
+    else t+=r[c.id]||0;
+  }
+  return r2(t);
+}

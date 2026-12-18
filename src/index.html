@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contabilità</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contabilità">
+<link rel="apple-touch-icon" href="icona-180.png">
+<meta name="theme-color" content="#355b56">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+<!--@include css/01-inizio.css-->
+<!--@include css/02-fatture.css-->
+<!--@include css/03-testa-movimenti-griglia-unica-stesse-rig.css-->
+<!--@include css/04-testa-movimenti-compatta-con-i-conti.css-->
+<!--@include css/05-calendario.css-->
+<!--@include css/06-fatturare-e-risparmiare-card-colorate-ba.css-->
+<!--@include css/07-versione-telefono.css-->
+<!--@include css/08-conti-e-risparmi-a-fasce.css-->
+</style>
+<style id="tema-intelly">
+<!--@include css/09-inizio.css-->
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <div>
+    <div class="top" id="top"></div>
+    <div id="avviso"></div>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modale"></div>
+<div id="toast"></div>
+<script>
+<!--@include js/01-inizio.js-->
+<!--@include js/02-calcoli-fattura.js-->
+<!--@include js/03-disegno.js-->
+<!--@include js/04-renderfatturare.js-->
+<!--@include js/05-renderobiettivi.js-->
+<!--@include js/06-renderpiano.js-->
+<!--@include js/07-rendertrimestreb.js-->
+<!--@include js/08-rendercalendario.js-->
+<!--@include js/09-rendertrimestreinarrivo.js-->
+<!--@include js/10-renderradames.js-->
+<!--@include js/11-rendercointestato.js-->
+<!--@include js/12-rendercontirisparmi.js-->
+<!--@include js/13-renderannuario.js-->
+<!--@include js/14-renderprevisione.js-->
+<!--@include js/15-renderanno.js-->
+<!--@include js/16-rendermovimenti.js-->
+<!--@include js/17-rendertabella.js-->
+<!--@include js/18-rendertrimestre.js-->
+<!--@include js/19-renderhome.js-->
+<!--@include js/20-renderhomeb0.js-->
+<!--@include js/21-renderimpostazioni.js-->
+<!--@include js/22-messaggi.js-->
+</script>
+<script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
+<script type="module" src="sync.js"></script>
+
+<script>/* allinea 13/11: nelle liste che si adattano all'altezza, niente righe tagliate a metà */
+(function(){let q=0;function fit(){q=0;document.querySelectorAll('.hm-cats').forEach(c=>{const r=[...c.children];r.forEach(x=>x.style.display='');for(let i=r.length-1;i>0&&c.scrollHeight>c.clientHeight+1;i--)r[i].style.display='none'})}
+function pianifica(){if(!q)q=requestAnimationFrame(fit)}
+addEventListener('resize',pianifica);addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('main');if(m)new MutationObserver(pianifica).observe(m,{childList:true});pianifica()});
+if(document.fonts)document.fonts.ready.then(pianifica)})();
+</script>
+<script>/* Conti e risparmi 13/11: sugli schermi bassi (Mac 13") la pagina si rimpicciolisce invece di scorrere */
+(function(){let q=0;function fit(){q=0;const e=document.querySelector('#main>.tq.cr');if(!e)return;
+ let z=+e.dataset.zoom||1;
+ for(let i=0;i<20&&e.scrollHeight>e.clientHeight+1&&z>0.76;i++){z=Math.round((z-0.02)*1000)/1000;e.style.zoom=z;e.style.setProperty('--mz',z);e.dataset.zoom=z}}
+function pianifica(){if(!q)q=requestAnimationFrame(()=>requestAnimationFrame(fit))}
+addEventListener('resize',pianifica);addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('main');if(m)new MutationObserver(pianifica).observe(m,{childList:true});pianifica()});
+if(document.fonts)document.fonts.ready.then(pianifica)})();
+
+/* barre: segna i pezzi che toccano l'inizio o la fine (per le estremità curve del contorno) */
+function curveBarre(){document.querySelectorAll('.im-g-bar,.tg-bar').forEach(b=>{const w=b.clientWidth;if(!w)return;for(const c of b.children){if(c.tagName==='EM')continue;const l=c.offsetLeft,cw=c.offsetWidth;c.classList.toggle('b-ini',cw>0&&l<=1);c.classList.toggle('b-fin',cw>0&&l+cw>=w-1)}})}
+{let _cb=0;const pc=()=>{cancelAnimationFrame(_cb);_cb=requestAnimationFrame(curveBarre)};new MutationObserver(pc).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',pc)}
+</script>
+<script>/* ===== Versione telefono (Paolo 25/11/2026), stile Intelly =====
+   Sullo schermo stretto (iPhone) l'app mostra un'interfaccia sua: Oggi, Movimenti, Fatture, Anno + il tasto centrale
+   (aggiungi movimento/fattura, calcolatori). Stessi dati (S) e stesse funzioni di calcolo della versione per computer;
+   le finestre + Movimento e + Fattura sono le stesse, a tutto schermo. */
+(function(){
+const K_VISTA='contabilita_vista';
+const vista=()=>{try{return localStorage.getItem(K_VISTA)||''}catch(e){return ''}};
+const telefono=()=>vista()==='tel'||(vista()!=='pc'&&Math.min(screen.width,innerWidth)<=640);
+window.MOB=telefono();
+const MU={tab:'oggi',m:null,q:'',solo:'',conto:'',filtri:false,calc:'',cf:{da:'prest',v:''},pp:{imp:'',m:0,nr:1},piu:false};
+try{Object.assign(MU,JSON.parse(sessionStorage.getItem('mob_ui')||'{}'))}catch(e){}
+MU.piu=false;
+const salvaMU=()=>{try{sessionStorage.setItem('mob_ui',JSON.stringify(MU))}catch(e){}};
+const e0=v=>(v<-0.5?'− ':'')+'€ '+numIt(Math.abs(Math.round(v))).replace(/,00$/,'');
+const n0=v=>numIt(Math.abs(Math.round(v))).replace(/,00$/,'');
+const giga=(v,cls)=>`<div class="mb-giga ${cls||''}">${v<-0.5?'<i>−</i>':''}<small>€</small>${n0(v)}</div>`;
+const GS=['dom','lun','mar','mer','gio','ven','sab'], GL=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const giornoIt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} ${MESI3[d.getMonth()]}`};
+const nomeConto=id=>{const c=S.conti.find(c=>c.id===id);return c?c.nome:id||''};
+const icoC=(i,col,cls)=>`<span class="mb-ic ${cls||''}" style="--b:${col||'var(--grigino)'}">${ico(i)}</span>`;
+const TABS=[['oggi','Oggi','oggi'],['movimenti','Movimenti','variabili'],['+'],['fatture','Fatture','fattura'],['anno','Il '+new Date().getFullYear(),'anno']];
+
+/* niente forme decorative (Paolo 25/11): solo colori pieni */
+const forma=()=>'';
+
+const _render=window.render;
+window.render=function(){
+  if(!window.MOB){document.body.classList.remove('mob');return _render()}
+  document.body.classList.add('mob');try{aggiornaAutoFisc()}catch(e){}try{if(typeof rinumeraFatture==='function'&&rinumeraFatture())salva()}catch(e){}renderMob();
+};
+function annoOggi(){const a=new Date().getFullYear();if(S.anno!==a&&(S.movimenti.some(m=>annoDi(m.data)===a)||S.fatture.some(f=>annoDi(f.data)===a)))S.anno=a;return S.anno}
+
+function renderMob(){
+  annoOggi();
+  let el=document.getElementById('mob');
+  if(!el){el=document.createElement('div');el.id='mob';document.body.insertBefore(el,document.getElementById('modale'))}
+  let corpo='', head='', tema='';
+  try{
+    if(MU.calc){const C={fat:[calcFat,'Calcola una fattura','giallo'],pp:[calcPP,'Posso permettermelo?','rosa'],coi:[calcCoi,'Risparmi del cointestato','corallo'],prev:[calcPrev,'Previsionale '+(S.anno+1),'']}[MU.calc]||[calcFat,'',''];
+      tema=C[2];head=`<header class="mb-top"><button class="mb-cerchio" data-mb-chiudi-calc aria-label="Chiudi">✕</button><span class="mb-top-t">${C[1]}</span><span id="salvato"></span></header>`;corpo=C[0]()}
+    else{const T={oggi:pOggi,movimenti:pMov,fatture:pFat,anno:pAnno}[MU.tab]||pOggi;
+      head=`<header class="mb-top"><span class="mb-top-t">${{oggi:'',movimenti:'Movimenti',fatture:'Fatture '+S.anno,anno:'Il '+S.anno}[MU.tab]||''}</span><span id="salvato"></span></header>`;
+      tema=MU.tab==='anno'?'azzurro':'';corpo=T()}
+  }catch(x){console.error(x);corpo=`<div class="mb-card">Qualcosa non torna in questa pagina (${esc(x.message)}).</div>`}
+  el.className='';document.body.classList.toggle('mb-calcmode',!!MU.calc); // Paolo 25/11: un solo colore di sfondo
+  el.innerHTML=`${head}<div class="mb-body">${corpo}</div>
+    ${MU.piu?piuMenu():''}
+    <nav class="mb-tab">${TABS.map(([k,n,i])=>k==='+'?`<button class="mb-piu ${MU.piu?'on':''}" data-mb-piu aria-label="Aggiungi o calcola">${MU.piu?'✕':'+'}</button>`:`<button data-mb-tab="${k}" class="${MU.tab===k&&!MU.calc?'on':''}" aria-label="${n}">${ico(i)}</button>`).join('')}</nav>`;
+  renderSalvato();mesiAggancia();
+}
+
+/* mesi di Movimenti su una barra che scorre (Paolo 25/11): il mese che si ferma al centro è quello scelto */
+function mesiCentro(el){const r=el.getBoundingClientRect(), c=r.left+r.width/2;let best=null,d=1e9;
+  el.querySelectorAll('[data-mb-mm]').forEach(b=>{const q=b.getBoundingClientRect(), x=Math.abs(q.left+q.width/2-c);if(x<d){d=x;best=b}});return best}
+function mesiAggancia(){const el=document.querySelector('#mob .mb-mesi');if(!el)return;
+  const on=el.querySelector('button.on');if(on)el.scrollLeft=on.offsetLeft+on.offsetWidth/2-el.clientWidth/2;
+  let t=0;const fine=()=>{if(!el.isConnected)return;const b=mesiCentro(el);if(b&&+b.dataset.mbMm!==MU.m){MU.m=+b.dataset.mbMm;MU.giorno='';salvaMU();render()}};
+  el.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(fine,160)},{passive:true});
+}
+function piuMenu(){
+  const r=(att,i,col,t,s)=>`<button class="mb-pm-r" ${att}>${icoC(i,col)}<span><b>${t}</b><small>${s}</small></span></button>`;
+  return `<div class="mb-velo" data-mb-piu></div><div class="mb-pm"><h3>Aggiungi…</h3>
+    ${r('data-mb-nuovo="uscita"','variabili','var(--lavanda)','Uscita','spesa da un conto o da una carta')}
+    ${r('data-mb-nuovo="entrata"','entrate','var(--salvia)','Entrata','non da fattura')}
+    ${r('data-mb-nuovo="fat"','fattura','var(--salvia)','Fattura','con il calcolo del netto')}
+    ${r('data-mb-nuovo="giro"','netto','var(--grigino)','Giroconto','tra due conti')}
+    ${r('data-mb-nuovo="coi"','cointestato','var(--corallo)','Cointestato','voce del conto cointestato')}
+    <h3>Calcola…</h3>
+    ${r('data-mb-calc="fat"','fattura','var(--salvia)','Una fattura','da prestazione, bonifico o netto')}
+    ${r('data-mb-calc="pp"','salvadanaio','var(--giallo)','Posso permettermelo?','ci sta nello stipendio del mese?')}
+    ${r('data-mb-calc="prev"','calendario','var(--azzurro)','Previsionale '+(S.anno+1),'entrate, spese e Revolut dell\'anno prossimo')}${r('data-mb-calc="coi"','cointestato','var(--corallo)','Risparmi del cointestato','i prossimi anni')}</div>`;
+}
+
+/* ---------- regole uniche (Paolo 25/11 17:39): poche cose, stesse grandezze, numeri principali nelle bolle, tutto centrato ----------
+   pil()  = etichetta di sezione, pillola centrata (colorata solo per il periodo: mese, anno)
+   bol()  = bolla con un numero principale: etichetta, numero, riga piccola; colori come il computer
+   card   = .mb-card bianca per elenchi e tabelle */
+const pil=(t,c,dx)=>`<div class="mb-pil ${c||''}"><span>${t}${dx!=null?`<b>${dx}</b>`:''}</span></div>`;
+const bol=(cls,ic,t,v,s,att,tag)=>{tag=tag||(att?'button':'div');return `<${tag} class="mb-k ${cls||''}" ${att||''}><small>${ic?ico(ic):''}${t}</small><b>${v}</b>${s?`<span>${s}</span>`:''}</${tag}>`};
+const Ec=v=>euro(v).replace(/,00$/,'');
+const conBase=(b,fn)=>{const o=UI.prevBase;UI.prevBase=b;try{return conScen(fn)}finally{UI.prevBase=o}};
+const barra=(x,cl,col)=>`<i class="mb-bar"><i class="${cl||''}" style="width:${Math.max(0,Math.min(100,x*100))}%${col?';background:'+col:''}"></i></i>`;
+
+/* ---------- OGGI come la prima pagina di un'app della banca (Paolo 26/11) ---------- */
+/* ---------- IL 2026: il riassunto dell'anno (Paolo 26/11) ---------- */
+function mesiStriscia(a,m){const o=new Date(), mOra=o.getFullYear()===a?o.getMonth()+1:0, hasPrv=k=>S.movimenti.some(x=>annoDi(x.data)===a&&meseDi(x.data)===k&&!x.ok);
+  return `<div class="mb-mesi">${MESI3.map((n,i)=>`<button data-mb-mm="${i+1}" class="${i+1===m?'on':''} ${i+1===mOra?'ora':''}">${n}${hasPrv(i+1)&&i+1>=mOra?'<i></i>':''}</button>`).join('')}</div>`}
+function evRiga(x,X){return riga({att:x.m?`data-mb-mov="${x.m.id}"`:x.tipo==='acc'?`data-rev-sposta="${Math.round(x.eur)}"`:'',cls:(x.ok?'':'prv')+(x.rit?' rit':''),col:x.col,ic:x.tipo==='ent'?'entrate':x.tipo==='tas'?'fiscali':x.tipo==='acc'||x.tipo==='accG'?'salvadanaio':'variabili',
+    t:esc(x.det),s:`${x.data===X.oggi?'oggi':giornoIt(x.data)} · ${esc(x.sub||'')}`,v:(x.tipo==='ent'?'+ ':'')+Ec(x.eur),vc:x.tipo==='ent'?'pos':'',vs:x.rit?'è passata: fatta?':x.ok?'':'prevista'})}
+/* ---------- MOVIMENTI: in cima spese, carte, entrate del mese (come l'app della banca) ---------- */
+function pMov(){
+  const a=S.anno, o=new Date();if(!MU.m)MU.m=o.getFullYear()===a?o.getMonth()+1:12;
+  const m=MU.m, B=sommeBolle(a,m), K=['fisse','variabili','fiscali'], sp=K.reduce((s,k)=>s+B[k].pag,0), spP=K.reduce((s,k)=>s+B[k].prv,0);
+  const carta=new Set(S.conti.filter(c=>c.tipo==='carta').map(c=>c.id)), LC=S.movimenti.filter(x=>annoDi(x.data)===a&&meseDi(x.data)===m&&!x.giro&&carta.has(x.conto)&&x.eur>0);
+  const cP=LC.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), cV=LC.filter(x=>!x.ok).reduce((s,x)=>s+x.eur,0), idC=[...carta][0]||'';
+  // Paolo 26/11 16:54: riquadri tutti in una riga che scorre di lato, così il calendario sta intero nello schermo
+  const vo=(k,cls,ic,n)=>bol(cls+(MU.solo===k?' on':''),ic,n,e0(B[k].pag),B[k].prv>0.5?'+ '+e0(B[k].prv)+' previste':'tutte pagate','data-mb-voce="'+k+'"');
+  // Paolo 26/11 16:58: Spese = Fisse + Variabili + Attività, nello stesso riquadro colorato e con gli stessi numeri (pagate + previste)
+  let h=mesiStriscia(a,m)+`<div class="mb-kscr">${bol('ent'+(MU.solo==='ent'?' on':''),'entrate','Entrate',e0(B.entrate.pag),B.entrate.prv>0.5?'+ '+e0(B.entrate.prv)+' attese':'incassate','data-mb-solo-f="'+(MU.solo==='ent'?'':'ent')+'"')}${bol('car'+(MU.conto===idC&&idC?' on':''),'carta','Carte',e0(cP),cV>0.5?'+ '+e0(cV)+' previste':'questo mese','data-mb-conto-f="'+(MU.conto===idC?'':idC)+'"')}<div class="mb-kgr">${bol('spe'+(MU.solo==='spese'?' on':''),'variabili','Spese',e0(sp),spP>0.5?'+ '+e0(spP)+' previste':'tutte pagate','data-mb-solo-f="'+(MU.solo==='spese'?'':'spese')+'"')}<em>=</em>${vo('fisse','fis','fisse','Fisse')}<em>+</em>${vo('variabili','var','variabili','Variabili')}<em>+</em>${vo('fiscali','att','fiscali','Attività')}</div><i class="mb-kfine"></i></div>`;
+  h+=`<div class="mb-cerca"><input type="search" data-mb-q placeholder="Cerca (lidl, bolletta…)" value="${esc(MU.q)}"><button class="mb-filtro ${MU.vmov==='cal'?'attivo':''}" data-mb-vmov="${MU.vmov==='cal'?'':'cal'}" aria-label="Calendario"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="mb-filtro ${MU.solo||MU.conto?'attivo':''}" data-mb-filtri aria-label="Filtri"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
+    ${MU.filtri?`<div class="mb-card mb-filtri"><small>Mostra</small><div class="mb-chips">${[['','Tutti'],['prev','Da pagare'],['spese','Spese'],['ent','Entrate'],['fisse','Fisse'],['variabili','Variabili'],['fiscali','Attività'],['giro','Giroconti']].map(([k,n])=>`<button data-mb-solo-f="${k}" class="${MU.solo===k?'on':''}">${n}</button>`).join('')}</div>
+      <small>Conto</small><div class="mb-chips">${[['','Tutti']].concat(S.conti.map(c=>[c.id,c.nome])).map(([k,n])=>`<button data-mb-conto-f="${k}" class="${MU.conto===k?'on':''}">${esc(n)}</button>`).join('')}</div></div>`:''}`;
+  if(MU.vmov==='cal') return h+movCal(a,m,true); // Paolo 26/11: il calendario del mese torna in Movimenti
+  return h+`<div id="mb-mov-l">${movLista(movFiltra())}</div>`;
+}
+/* ---------- PREVISIONALE dell'anno prossimo (dal +), come la pagina Previsione del computer ---------- */
+function calcPrev(){const a=S.anno, N=a+1;
+  const D=conBase('prev',()=>datiPrevisione(a,pvVaX(N))) /* Paolo 26/11: le tasse 2027 si calcolano sul fatturato 2026 previsto, non solo incassato */, sT=v=>v.reduce((s,x)=>s+x,0);
+  const spese=sT(D.fisse)+sT(D.vari), resta=D.netto-spese, revFine=D.acc26+D.acc-D.tFis-D.tAtt, pc=Math.round(D.perc*100);
+  let h=pil('Entrate '+N)+`<div class="mb-k3">${bol('ent','entrate','Entrate',e0(D.lordo),D.lordo>0.5?'ipotizzate':'scrivile sul computer')}${bol('acc','salvadanaio','Accantoni',e0(D.acc),pc+'% sul Revolut')}${bol('net','netto','Netto',e0(D.netto),'quello che resta a te')}</div>`;
+  h+=pil('Spese '+N)+`<div class="mb-k3">${bol('fis','fisse','Fisse',e0(sT(D.fisse)),'come il '+a)}${bol('var','variabili','Variabili',e0(sT(D.vari)),'sul budget')}${bol('att','fiscali','Tasse',e0(D.tFis),'Inarcassa e F24 sul '+a+' previsto')}</div>`;
+  h+=pil('A fine '+N)+`<div class="mb-k2">${bol(resta<-0.5?'spe':'net','salvadanaio',resta<-0.5?'Ti mancano':'Ti avanzano',e0(Math.abs(resta)),'netto − fisse − variabili')}${bol(revFine<-0.5?'spe':'acc','deposito','Revolut',e0(revFine),revFine<-0.5?'non basta per tasse e attività':'dopo tasse e spese per attività')}</div>`;
+  // mese per mese: netto e spese
+  const M=[1,2,3,4,5,6,7,8,9,10,11,12], net=M.map(m=>D.totE[m]*(1-D.perc)), sp=M.map(m=>D.fisse[m]+D.vari[m]), mx=Math.max(1,...net,...sp);
+  h+=`<div class="mb-card mb-mm">${M.map((m,i)=>`<div><span class="mb-mm-b"><i class="n" style="height:${net[i]/mx*100}%"></i><i class="s" style="height:${sp[i]/mx*100}%"></i></span><small>${MESI3[i][0].toUpperCase()}</small></div>`).join('')}</div>
+    <p class="mb-nota"><i class="mb-lg n"></i>netto <i class="mb-lg s"></i>spese · il dettaglio e le entrate si cambiano nella pagina Previsione sul computer</p>`;
+  return h}
+function voci(B,CP,sel){ // fisse, variabili (senza quelle di coppia), attività: uguali in Oggi e in Movimenti
+  CP=CP||{pag:0,prv:0};const xV={pag:B.variabili.pag-CP.pag,prv:B.variabili.prv-CP.prv};
+  const v=(cls,id,nm,x)=>bol(cls+(sel===id?' on':''),id,nm,e0(x.pag),x.prv>0.5?'+ '+e0(x.prv)+' previste':'tutte pagate',sel===undefined?`data-mb-tab="movimenti" data-mb-solo="${id}"`:`data-mb-voce="${id}"`);
+  return `<div class="mb-k3">${v('fis','fisse','Fisse',B.fisse)}${v('var','variabili','Variabili',xV)}${v('att','fiscali','Attività',B.fiscali)}</div>`}
+function contiCard(X){
+  const ord={conto:0,carta:1,cointestato:2}, L=[...X.conti].sort((p,q)=>(ord[p.c.tipo]??3)-(ord[q.c.tipo]??3)), P=L.filter(r=>!r.carta&&r.cifra>0.5), tp=P.reduce((s,r)=>s+r.cifra,0);
+  const R=80,SW=22,C=2*Math.PI*R,gap=4;let pos=0;
+  const arc=P.length===1?`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${P[0].c.colore}" stroke-width="${SW}"/>`:P.map(r=>{const f=r.cifra/tp,s=pos*C+gap/2+SW/2,len=Math.max(0.1,f*C-gap-SW);pos+=f;
+    return `<circle r="${R}" cx="100" cy="100" fill="none" stroke="${r.c.colore}" stroke-width="${SW}" stroke-linecap="round" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-s}" transform="rotate(-90 100 100)"/>`}).join('');
+  return `<div class="mb-card"><div class="mb-tt"><svg viewBox="0 0 200 200"><circle r="${R}" cx="100" cy="100" fill="none" stroke="var(--grigino)" stroke-width="${SW}"/>${tp>0.5?arc:''}</svg><div class="mb-tt-c"><small>in tutto</small><b class="${X.tuoi<-0.5?'neg':''}">${Ec(Math.round(X.tuoi))}</b><small>${P.length} ${P.length===1?'conto':'conti'} in positivo</small></div></div>
+    ${L.map(r=>riga({col:r.c.colore,t:esc(r.tit),s:r.carta?'già tolte da Unicredit':r.sub,v:Ec(r.cifra),vc:r.cifra<-0.5?'neg':r.carta?'gr':'',vs:!r.carta&&r.cifra>0.5&&tp?Math.round(r.cifra/tp*100)+'%':r.cifra<-0.5?'in rosso':''})).join('')}</div>`}
+/* una riga di elenco, uguale ovunque: pallino o icona, titolo e riga piccola, cifra e riga piccola */
+function riga(o){const tag=o.att?'button':'div';
+  return `<${tag} class="mb-r ${o.cls||''}" ${o.att||''}>${o.num!=null?`<span class="mb-ic num" style="--b:${o.col}">${o.num}</span>`:o.ic?`<span class="mb-ic" style="--b:${o.col}">${ico(o.ic)}</span>`:`<i class="mb-dot" style="--b:${o.col}"></i>`}<span class="mb-r-t"><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}</span><span class="mb-r-v ${o.vc||''}">${o.v}${o.vs?`<small>${o.vs}</small>`:''}</span></${tag}>`}
+const card=(righe,vuoto)=>`<div class="mb-card">${righe||`<p class="mb-nota">${vuoto||'Niente.'}</p>`}</div>`;
+
+/* ---------- MOVIMENTI ---------- */
+function movRiga(x,conData){const ent=!x.giro&&x.eur<0, giro=x.giro, b=bollaMov(x);
+  return riga({att:`data-mb-mov="${x.id}"`,cls:x.ok?'':'prv',col:giro?'var(--grigino)':coloreCat(x.cat)||'#ccc',ic:giro?'netto':ent?'entrate':b==='fisse'?'fisse':b==='fiscali'?'fiscali':'variabili',
+    t:esc(x.det||nomeCat(x.cat)),s:(conData?giornoIt(x.data)+' · ':'')+(giro?`${esc(nomeConto(x.conto))} → ${esc(nomeConto(x.verso))}`:`${esc(nomeCat(x.cat))} · ${esc(nomeConto(x.conto))}`),
+    v:(ent?'+ ':giro?'':'− ')+euro(Math.abs(x.eur)),vc:ent?'pos':'',vs:x.ok?'':(ent?'da incassare':'prevista')})}
+function movLista(L){
+  const prv=L.filter(x=>!x.ok).sort((p,q)=>p.data.localeCompare(q.data)), fatti=L.filter(x=>x.ok).sort((p,q)=>q.data.localeCompare(p.data));
+  const perGiorno=L2=>{let gg='';const P=[];for(const x of L2){if(x.data!==gg){gg=x.data;P.push(`<div class="mb-d">${x.data===oggiISO()?'oggi':giornoIt(x.data)}</div>`)}P.push(movRiga(x))}return P.join('')};
+  let h='';
+  if(prv.length) h+=pil('Da pagare','',prv.length)+card(perGiorno(prv));
+  return h+pil('Fatti','',fatti.length)+card(perGiorno(fatti),'Nessun movimento.');
+}
+function movCal(a,m,home){const X=h3Dati();
+  const mm=String(m).padStart(2,'0'), gg=new Date(a,m,0).getDate(), primo=(new Date(a,m-1,1).getDay()+6)%7, fest=festivi(a), EV=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${gg}`);
+  let cal=['L','M','M','G','V','S','D'].map(s=>`<span class="mb-cal-gs">${s}</span>`).join('');
+  for(let i=0;i<primo;i++)cal+='<span></span>';
+  for(let d=1;d<=gg;d++){const iso=`${a}-${mm}-${String(d).padStart(2,'0')}`, Lg=EV.filter(x=>x.data===iso), wd=(primo+d-1)%7;
+    const usc=Lg.filter(x=>x.tipo==='spe'||x.tipo==='tas').reduce((s,x)=>s+x.eur,0), ent=Lg.filter(x=>x.tipo==='ent').reduce((s,x)=>s+x.eur,0);
+    cal+=`<button class="mb-cal-d ${wd>4||fest.has(iso)?'we':''} ${iso===X.oggi?'oggi':''} ${iso<X.oggi?'pass':''} ${MU.giorno===iso?'on':''}" data-mb-giorno="${iso}"><b>${d}</b><span class="mb-cal-p">${Lg.slice(0,4).map(x=>`<i class="${x.ok?'f':'p'}" style="--pc:${x.col}"></i>`).join('')}</span>${ent>0.5?`<em class="pos">+${Math.round(ent)}</em>`:usc>0.5?`<em>${Math.round(usc)}</em>`:'<em></em>'}</button>`}
+  let h=`<div class="mb-card mb-cal">${cal}</div>`;
+  const rigaE=x=>evRiga(x,X);
+  if(MU.giorno&&MU.giorno.slice(0,7)===`${a}-${mm}`){const Lg=EV.filter(x=>x.data===MU.giorno);h+=pil(giornoIt(MU.giorno))+card(Lg.map(x=>x.m&&!x.m.fat?movRiga(x.m):rigaE(x)).join(''),'Niente in questo giorno.')}
+  else if(home){}
+  else{const R=calEventi(X.fra(-60),X.fra(-1)).filter(x=>!x.ok&&x.tipo!=='acc').map(x=>({...x,rit:1})), P=[...R,...X.ag(30)].slice(0,10);h+=pil('Cosa ti aspetta')+card(P.map(rigaE).join(''),'Niente in programma.')}
+  return h;
+}
+
+/* ---------- FATTURE: i riquadri "Il 2026" del computer + l'elenco ---------- */
+function pFat(){
+  const P=conBase('prev',()=>({Y:h3Anno(h3Dati())}));
+  const LF=datiFatture(S.anno);
+  return conBase('eff',()=>{const X=h3Dati(), a=S.anno, Y=h3Anno(X), YP=P.Y, pv=(e,w)=>Math.abs(w-e)>=1?` · con il previsto ${e0(w)}`:'';
+  const inc=LF.filter(x=>x.inc), att=LF.filter(x=>!x.inc), s=(L,k)=>L.reduce((t,x)=>t+x.c[k],0);
+  let h=pil('Il '+a,'anno')+`<div class="mb-k2">${bol('vol','fattura','Fatturato',e0(Y.vol),'fatture già incassate<br>'+(pv(Y.vol,YP.vol).slice(3)||'&nbsp;'))}${bol('net','netto','Netto',e0(Y.netto),'tolto accantonamento<br>'+(pv(Y.netto,YP.netto).slice(3)||'&nbsp;'))}</div>${bol('acc','salvadanaio','Accantonato',e0(Y.spo),`${Y.acc?Math.round(Y.spo/Y.acc*100):100}% di ${e0(Y.acc)}${barra(Y.acc?Y.spo/Y.acc:1,Y.spo>=Y.acc-0.5?'':'no')}`)}`;
+  const r=x=>{const t=tipiFat().find(t=>t[0]===x.f.tipo);return riga({att:`data-mb-fat="${x.f.id}"`,cls:x.inc?'':'prv',num:x.f.n,col:t?t[2]:'var(--grigino)',t:esc(x.f.rif||nomeTipo(x.f.tipo)),s:`${esc(nomeTipo(x.f.tipo))} · ${x.dataInc?giornoIt(x.dataInc):''}`,v:euro(x.c.lordo),vs:x.inc?'netto '+e0(x.c.netto):'da incassare'})};
+  if(att.length) h+=pil('Da incassare','',e0(s(att,'lordo')))+card(att.sort((p,q)=>(p.dataInc||'').localeCompare(q.dataInc||'')).map(r).join(''));
+  h+=pil('Incassate','',inc.length)+card(inc.reverse().map(r).join(''),'Nessuna fattura incassata.');
+  return h})}
+
+function mobFisco(){
+  const a=S.anno, d=(S.fiscale||{})[a];if(!d||!fiscoAnno(a))return '';
+  const X=fiscoAnno(a), VF=X.VF, fis=x=>!x.giro&&(x.cat==='inarcassa'||x.cat==='tasse stato'), L=S.movimenti.filter(x=>annoDi(x.data)===a&&fis(x));
+  const pag=L.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), man=L.filter(x=>!x.ok).sort((p,q)=>p.data.localeCompare(q.data)), manT=man.reduce((s,x)=>s+x.eur,0);
+  const calc=inPrev=>{const vaPrev=d.vaPrev!=null?+d.vaPrev:X.va, vaY=inPrev||!VF?vaPrev:VF.inc, Y=fiscoAnno(a,0,vaY), N=fiscoAnno(a+1)||X;
+    const ina=N.minimi+(Y.rate>1?0:Y.cong), tot=ina+Y.saldo+Y.imposta, lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04)), perc=S.impostazioni.accantonamento[a]??0.25;
+    const LF=VF?datiFatture(a):[], accOggi=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.accant,0), accPrev=VF?VF.acc:0;
+    const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio').reduce((s,x)=>s+x.eur,0);
+    const accY=(!inPrev&&VF?accOggi:d.vaPrev!=null?lordoY*perc:accPrev)+Math.max(0,spostato-accOggi);return {vaY,Y,ina,tot,accY}};
+  const E=calc(true), PV=calc(false), /* Paolo 26/11: in grande il previsto */ {Y,ina,tot,accY}=E, diff=accY-tot, ok=diff>=-0.5;
+  return pil('Tasse e Inarcassa '+a)+`<div class="mb-k2">${bol('att','fiscali','Pagato',e0(pag),`di ${e0(pag+manT)}${barra((pag+manT)?pag/(pag+manT):1)}`)}${bol('bia','calendario','Manca',e0(manT),man[0]?'prossima '+giornoIt(man[0].data):'tutto pagato')}</div>
+    ${man.length?card(man.slice(0,3).map(x=>riga({col:coloreCat(x.cat)||'var(--cappuccino)',t:giornoIt(x.data),s:esc(x.det.toLowerCase()),v:e0(x.eur)})).join('')):''}
+    ${pil('Tasse e Inarcassa '+(a+1))}<div class="mb-k2">${bol('att','fiscali','Da pagare',e0(tot),Math.abs(PV.tot-tot)>=1?'ad oggi '+e0(PV.tot):'giugno e novembre')}${bol(ok?'net':'spe','salvadanaio','Accantonato',e0(accY),ok?(diff>=1?'avanzano '+e0(diff):'basta giusto'):'mancano '+e0(-diff))}</div>
+    ${card(riga({col:'var(--cappuccino)',t:'Inarcassa',s:`minimi ${a+1}${Y.rate>1?'':' + conguaglio '+a}`,v:e0(ina)})+riga({col:'var(--cappuccino)',t:'F24 giugno',s:`saldo ${a} + 1° acconto`,v:e0(Y.saldo+Y.imposta/2)})+riga({col:'var(--cappuccino)',t:'F24 novembre',s:'2° acconto',v:e0(Y.imposta/2)}))}
+    <p class="mb-nota">Su un volume d'affari ${a} di ${e0(E.vaY)} (previsto, con le fatture da incassare).</p>`;
+}
+
+function mobFiscoRighe(riga_,banda,kb){const E0=v=>isFinite(v)?e0(v):'—';
+  const a=S.anno, d=(S.fiscale||{})[a];if(!d||!fiscoAnno(a))return '';
+  const X=fiscoAnno(a), VF=X.VF, fis=x=>!x.giro&&(x.cat==='inarcassa'||x.cat==='tasse stato'), L=S.movimenti.filter(x=>annoDi(x.data)===a&&fis(x));
+  const pag=L.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), man=L.filter(x=>!x.ok).sort((p,q)=>p.data.localeCompare(q.data)), manT=man.reduce((s,x)=>s+x.eur,0);
+  const calc=inPrev=>{const vaPrev=d.vaPrev!=null?+d.vaPrev:X.va, vaY=inPrev||!VF?vaPrev:VF.inc, Y=fiscoAnno(a,0,vaY), N=fiscoAnno(a+1)||X;
+    const ina=N.minimi+(Y.rate>1?0:Y.cong), tot=ina+Y.saldo+Y.imposta, lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04)), perc=S.impostazioni.accantonamento[a]??0.25;
+    const LF=VF?datiFatture(a):[], accOggi=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.accant,0), accPrev=VF?VF.acc:0;
+    const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio').reduce((s,x)=>s+x.eur,0);
+    const accY=(!inPrev&&VF?accOggi:d.vaPrev!=null?lordoY*perc:accPrev)+Math.max(0,spostato-accOggi);return {vaY,Y,ina,tot,accY}};
+  const E=calc(true), PV=calc(false), {Y,ina,tot,accY}=E, diff=accY-tot, ok=diff>=-0.5, tt=pag+manT;
+  return pil('Tasse e Inarcassa')+riga_(
+    banda(String(a),kb('att','fiscali','Pagate',E0(pag),`di ${E0(tt)}`,tt?pag/tt:1,'var(--inchiostro)'),bol('bia','calendario','Mancano',E0(manT),man[0]?'prossima '+giornoIt(man[0].data):'tutto pagato')),
+    banda(String(a+1),bol('att','fiscali','Da pagare',E0(tot),Math.abs(PV.tot-tot)>=1?'ad oggi '+E0(PV.tot):'giugno e novembre'),bol(ok?'net':'spe','salvadanaio','Accantonato',E0(accY),ok?(diff>=1?'avanzano '+E0(diff):'basta giusto'):'mancano '+E0(-diff)),
+      bol('acc','fiscali','Inarcassa',E0(ina),'minimi'+(Y.rate>1?'':' + conguaglio')),bol('acc','fiscali','F24 giugno',E0(Y.saldo+Y.imposta/2),'saldo + 1° acconto'),bol('acc','fiscali','F24 novembre',E0(Y.imposta/2),'2° acconto')))
+    +`<p class="mb-nota">Volume d'affari ${a} previsto ${E0(E.vaY)}, con le fatture da incassare.</p>`}
+
+/* ---------- CALCOLATORI (dal tasto +) ---------- */
+function calcFatRis(){
+  const da=MU.cf.da, v=parseNum(MU.cf.v), perc=percCalc();
+  let p=NaN;
+  if(v>0){if(da==='prest')p=v;else if(da==='lordo')p=prestDaLordo(v);else p=prestDaLordo(v/(1-perc))}
+  const c=p>0?calcFattura({prest:r2(p),data:oggiISO()}):null;
+  if(!c) return '<p class="mb-nota mb-cf-vuoto">Scrivi un importo: '+(da==='prest'?'la prestazione che chiedi al cliente':da==='lordo'?'quanto vuoi incassare in tutto':'quanto vuoi avere in mano dopo l\'accantonamento')+'. I calcoli sono gli stessi della finestra + Fattura.</p>';
+  c.accant=c.lordo*perc; c.netto=c.lordo-c.accant;
+  const r=(t,v,cl,on)=>`<div class="mb-cr ${cl||''}${on?' on':''}"><span>${t}</span><b>${euro(v)}</b></div>`;
+  return `<div class="mb-k2">${bol('vol','fattura','Fattura lorda',Ec(c.lordo),'quello che incassi')}${bol('net','netto','Netto in mano',Ec(c.netto),'tolto l\'accantonamento')}</div>
+    <div class="mb-card mb-cg">${r('Prestazione',p,'',da==='prest')}${r('+ bollo',c.bollo)}${r('+ integrativo 4%',c.integr)}${r('= fattura lorda',c.lordo,'t',da==='lordo')}</div>
+    <div class="mb-card mb-cg">${r('Reddito 78%',c.reddito)}${r('contributi e tasse',c.sogg+c.stato)}${r('accantonamento '+numIt(Math.round(perc*1000)/10).replace(/,0+$/,'')+'%',c.accant)}${r('= netto in mano',c.netto,'t',da==='netto')}</div>
+    <p class="mb-nota">Volume d'affari ${euro(c.conBollo)} · soggettivo Inarcassa 14,5% + imposta 15%</p>
+    <div class="mb-riga-pill"><button class="mb-pill nero" data-mb-crea-fat="${r2(p)}">Crea questa fattura</button></div>`;
+}
+function calcCoi(){const P=coiPrev();
+  const campo=(k,v,lab,sub)=>`<div class="mb-r"><span class="mb-r-t"><b>${lab}</b><small>${sub}</small></span><span class="mb-in-s"><i>€</i><input data-mb-coi="${k}" inputmode="decimal" value="${n0(v)}"></span></div>`;
+  return `<div class="mb-k2">${bol('coi','cointestato','Saldo oggi',e0(P.D.saldoOggi),'a fine '+P.a+' '+e0(P.D.fine))}${bol('coi','conto','La tua metà',e0(P.D.saldoOggi*P.q),'quota '+Math.round(P.q*100)+'%')}</div>
+    <div class="mb-card">${campo('vers',P.versP,'Versate a testa','al mese')}${campo('extra',P.extra,'Spese extra','all\'anno · nel '+P.a+' '+e0(P.extra0))}${campo('ob',P.ob,'Obiettivo','saldo del conto')}</div>
+    <p class="mb-nota">Mutuo ${e0(P.mutuo)} e canone ${e0(P.canone)} al mese, bolli ${e0(P.bollo)} all'anno come nel ${P.a}.</p>
+    <div id="mb-coi-ris">${coiRis(P)}</div>`}
+function coiRis(P){const mx=Math.max(...[12,24,36,48].map(i=>P.pts[i]),P.ob,1);
+  return `<div class="mb-k ${P.annuo>=0?'net':'spe'}"><small>${P.annuo>=0?'Mettete da parte':'Il conto cala di'}</small><b>${e0(Math.abs(P.annuo))} all'anno</b><span>obiettivo ${e0(P.ob)}: ${P.quandoOb?'ci arrivate a '+P.quandoOb:'non entro il '+(P.a+3)}</span></div>
+    <div class="mb-card mb-anni">${[12,24,36,48].map((i,k)=>`<div><small>${P.a+k}</small><span class="mb-anni-b"><i style="height:${Math.max(4,Math.max(0,P.pts[i])/mx*100)}%"></i></span><b>${e0(P.pts[i])}</b><em>metà ${e0(P.pts[i]*P.q)}</em></div>`).join('')}</div>`}
+
+function movFiltra(){const a=S.anno, q=MU.q.trim().toLowerCase();
+  let L=S.movimenti.filter(x=>annoDi(x.data)===a&&meseDi(x.data)===MU.m);
+  if(q)L=L.filter(x=>(x.det+' '+nomeCat(x.cat)+' '+nomeConto(x.conto)+' '+(x.nota||'')).toLowerCase().includes(q));
+  if(MU.solo==='prev')L=L.filter(x=>!x.ok);
+  if(MU.solo==='ent')L=L.filter(x=>!x.giro&&x.eur<0);
+  if(MU.solo==='giro')L=L.filter(x=>x.giro);
+  if(MU.solo==='spese')L=L.filter(x=>!x.giro&&['fisse','variabili','fiscali'].includes(bollaMov(x)));
+  if(['fisse','variabili','fiscali'].includes(MU.solo))L=L.filter(x=>!x.giro&&bollaMov(x)===MU.solo);
+  if(MU.conto)L=L.filter(x=>x.conto===MU.conto||x.verso===MU.conto);
+  return L}
+function calcFat(){
+  const da=MU.cf.da, lab={prest:'Prestazione',lordo:'Bonifico (lordo)',netto:'Netto in tasca'}[da];
+  const pa=S.impostazioni.accantonamento[new Date().getFullYear()]??0.25, pv=percCalc(), pt=x=>numIt(Math.round(x*1000)/10).replace(/,0+$/,'');
+  return `<div class="mb-chips">${[['prest','Prestazione'],['lordo','Bonifico'],['netto','Netto']].map(([k,n])=>`<button data-mb-cfda="${k}" class="${da===k?'on':''}">${n}</button>`).join('')}</div>
+    <div class="mb-cf-riga"><label class="mb-campo"><small>${lab}</small><span><i>€</i><input data-mb-cf inputmode="decimal" placeholder="0" value="${esc(MU.cf.v)}"></span></label>
+    <div class="mb-perc"><small>Accantono${Math.abs(pv-pa)>1e-9?` · <button class="mb-perc-r" data-mb-perc="0">torna a ${pt(pa)}%</button>`:''}</small><span><button data-mb-perc="-1" aria-label="meno">−</button><label><input data-mb-perc-in inputmode="decimal" value="${pt(pv)}"><i>%</i></label><button data-mb-perc="1" aria-label="più">+</button></span></div></div>
+    <div class="mb-cf-ris">${calcFatRis()}</div>`;
+}
+// iPhone: stesso calcolo, stesso testo
+function calcPP(){const P=MU.pp;
+  return `<label class="mb-campo"><small>Quanto costa</small><span><i>€</i><input data-mb-pp="imp" inputmode="decimal" placeholder="es. 350" value="${esc(P.imp)}"></span></label>
+    <div id="mb-pp-ris">${ppRis()}</div>`;
+}
+function ppRis(){const imp=parseNum(MU.pp.imp);
+  if(!(imp>0)){const T=ppMaxTesto(conBase('eff',ppMax));return T?`<div class="mb-k nero mb-esito"><small>Questo mese puoi spendere fino a</small><b>${T.v}</b><span>${T.s}</span></div><p class="mb-nota">Scrivi quanto costa per sapere se ci sta.</p>`:`<p class="mb-nota mb-cf-vuoto">Scrivi quanto costa: ti dico se ci sta nello stipendio di questo mese.</p>`}
+  const X=conBase('eff',()=>pp2(imp));
+  return `<div class="mb-k ${{si:'ent',forse:'att',no:'spe'}[X.esito]} mb-esito"><small>Posso permettermelo?</small><b>${X.tit}</b><span>${pp2Frase(X)}</span></div>
+    ${card(pp2Righe(X).map(r=>riga({col:r.no?'var(--corallo)':'var(--salvia)',t:r.t,s:r.s+' · prima '+r.pt,v:r.dt,vs:'dopo'})).join(''))}`;
+}
+function coiPrev(){ // il previsionale "I risparmi nei prossimi anni" della pagina Conto cointestato (stessi conti, stessi campi)
+  const a=S.anno, D=datiCoi(a), q=D.q, mOra=new Date().getFullYear()===a?new Date().getMonth()+1:(new Date().getFullYear()>a?13:0);
+  const ult=re=>{const l=D.L.filter(c=>re.test((c.cat+' '+c.ogg).toUpperCase()));return l.length?l[l.length-1]:null};
+  const mutuo=+((ult(/MUTUO/)||{}).add||0), canone=+((ult(/CANONE/)||{}).add||0);
+  const bollo=D.L.filter(c=>/BOLLO/.test(c.cat.toUpperCase())).reduce((s,c)=>s+(+c.add||0),0);
+  const extra0=D.L.filter(c=>+c.add&&!/MUTUO|CANONE|BOLLO/.test(c.cat.toUpperCase())).reduce((s,c)=>s+(+c.add),0);
+  const vers0=+((ult(/BONIFICO PAOLO/)||{}).acc||0);
+  const versP=UI.coiVers!=null?UI.coiVers:vers0, extra=UI.coiExtra!=null?UI.coiExtra:Math.round(extra0/10)*10;
+  const annuo=versP*2*12-(mutuo+canone)*12-bollo-extra;
+  const bolM=Array(13).fill(0), extM=Array(13).fill(0);
+  D.L.forEach(c=>{const u=(c.cat||'').toUpperCase();if(!+c.add)return;if(/BOLLO/.test(u))bolM[meseDi(c.data)]+=+c.add;else if(!/MUTUO|CANONE/.test(u))extM[meseDi(c.data)]+=+c.add});
+  const fx=extra0>0?extra/extra0:0, pts=[D.ini,...D.mesi.slice(1).map(x=>x.saldo)];
+  for(let k=1;k<=3;k++)for(let m=1;m<=12;m++)pts.push(pts[pts.length-1]+versP*2-mutuo-canone-bolM[m]-(fx?extM[m]*fx:extra/12));
+  const ob=UI.coiOb!=null?UI.coiOb:20000, iOb=pts.findIndex(s=>s>=ob);
+  return {a,D,q,mOra,mutuo,canone,bollo,extra0,versP,extra,annuo,pts,ob,quandoOb:iOb>0?MESI[(iOb-1)%12]+' '+(a+Math.floor((iOb-1)/12)):null}
+}
+/* ---------- finestre (+ Movimento, + Fattura): tasti ✕ e ✓ in alto come Intelly ---------- */
+new MutationObserver(()=>{if(!window.MOB)return;const f=document.querySelector('#modale .finestra');if(!f||f.querySelector('.mb-ok'))return;
+  const s=f.querySelector('[data-act="m-salva"],[data-act="f-salva"]');if(!s)return;
+  const b=document.createElement('button');b.type='button';b.className='mb-ok';b.setAttribute('aria-label','Salva');b.textContent='✓';b.onclick=()=>s.click();f.prepend(b)})
+  .observe(document.getElementById('modale'),{childList:true,subtree:true});
+
+/* ---------- eventi ---------- */
+document.addEventListener('click',e=>{
+  if(!window.MOB||!e.target.closest('#mob'))return;
+  const t=e.target.closest('[data-mb-tab],[data-mb-nuovo],[data-mb-mov],[data-mb-fat],[data-mb-mm],[data-mb-calc],[data-mb-cfda],[data-mb-crea-fat],[data-mb-vista],[data-mb-perc],[data-mb-vmov],[data-mb-giorno],[data-mb-voce],[data-mb-filtri],[data-mb-solo-f],[data-mb-conto-f],[data-mb-prev],[data-mb-piu],[data-mb-chiudi-calc],[data-mb-vedi],[data-mb-rivela]');if(!t)return;
+  e.preventDefault();e.stopPropagation();const d=t.dataset;
+  if(t.matches('[data-mb-piu]')){MU.piu=!MU.piu;render();return}
+  if(t.matches('[data-mb-rivela]')){const k=d.mbRivela;MU.rivela={...(MU.rivela||{}),[k]:!(MU.rivela||{})[k]};render();return}
+  if(t.matches('[data-mb-vedi]')){MU.entrato=!MU.entrato;salvaMU();scrollTo(0,0);render();return} // Paolo 26/11: all'apertura un saluto senza cifre; i conti dopo il tocco
+  MU.piu=false;
+  if(d.mbNuovo){render();d.mbNuovo==='fat'?apriFattura(null):apriMovimento(null,d.mbNuovo);return}
+  if(d.mbMov){const m=S.movimenti.find(x=>x.id==d.mbMov);if(m)apriMovimento(m);return}
+  if(d.mbFat){const f=S.fatture.find(x=>x.id==d.mbFat);if(f)apriFattura(f);return}
+  if(d.mbCreaFat){apriFattura(null);setTimeout(()=>{const i=$('#f-prest');if(i){i.value=numIt(+d.mbCreaFat);calcoliFattura()}},30);return}
+  if(d.mbVista){try{localStorage.setItem(K_VISTA,'pc')}catch(x){}window.MOB=false;render();return}
+  if(d.mbCalc){MU.calc=d.mbCalc;scrollTo(0,0)}
+  else if(t.matches('[data-mb-chiudi-calc]'))MU.calc='';
+  else if(d.mbTab){MU.tab=d.mbTab;MU.calc='';if(d.mbTab==='movimenti'){MU.m=null;MU.solo=d.mbSolo||'';MU.conto=d.mbConto||''}if(d.mbTab==='oggi')MU.giorno='';scrollTo(0,0)}
+  else if(d.mbMm){const el=t.closest('.mb-mesi');if(el&&+d.mbMm!==MU.m){el.scrollTo({left:t.offsetLeft+t.offsetWidth/2-el.clientWidth/2,behavior:'smooth'});return}MU.m=+d.mbMm}
+  else if(d.mbCfda)MU.cf.da=d.mbCfda;
+  else if(d.mbVmov!=null){MU.vmov=d.mbVmov;MU.giorno=''}
+  else if(d.mbGiorno){MU.giorno=MU.giorno===d.mbGiorno?'':d.mbGiorno}
+  else if(d.mbVoce!=null)MU.solo=MU.solo===d.mbVoce?'':d.mbVoce;
+  else if(t.matches('[data-mb-filtri]'))MU.filtri=!MU.filtri;
+  else if(d.mbSoloF!=null)MU.solo=d.mbSoloF;
+  else if(d.mbContoF!=null)MU.conto=d.mbContoF;
+  else if(d.mbPerc!=null){const k=+d.mbPerc;UI.fcPerc=k?Math.max(0,Math.min(0.9,Math.round(percCalc()*100+k)/100)):null;salvaUI()}
+  else if(t.matches('[data-mb-prev]')){UI.prevBase=pvBase()==='prev'?'eff':'prev';salvaUI()}
+  salvaMU();render();
+},true);
+let tIn=0;
+document.addEventListener('input',e=>{
+  if(!window.MOB||!e.target.closest('#mob'))return;const t=e.target, d=t.dataset;
+  // si aggiorna solo la parte dei risultati: il campo resta com'è e la tastiera non si chiude
+  if(d.mbQ!=null){MU.q=t.value;salvaMU();clearTimeout(tIn);tIn=setTimeout(()=>{const el=$('#mb-mov-l');if(el)el.innerHTML=movLista(movFiltra())},200)}
+  else if(t.matches('[data-mb-solo-sel]')){MU.solo=t.value;salvaMU();const el=$('#mb-mov-l');if(el)el.innerHTML=movLista(movFiltra())}
+  else if(d.mbPercIn!=null){const v=parseNum(t.value);if(v>=0&&v<100){UI.fcPerc=v/100;salvaUI();const el=$('#mob .mb-cf-ris');if(el)el.innerHTML=calcFatRis()}}
+  else if(d.mbCf!=null){MU.cf.v=t.value;salvaMU();const el=$('#mob .mb-cf-ris');if(el)el.innerHTML=calcFatRis()}
+  else if(d.mbCoi){const v=parseNum(t.value);if(!isNaN(v)&&v>=0){UI[{vers:'coiVers',extra:'coiExtra',ob:'coiOb'}[d.mbCoi]]=v;salvaUI();const el=$('#mb-coi-ris');if(el)el.innerHTML=coiRis(coiPrev())}}
+  else if(d.mbPp){MU.pp[d.mbPp]=t.value;salvaMU();const el=$('#mb-pp-ris');if(el)el.innerHTML=ppRis()}
+});
+// la versione per computer, su un telefono, ha un tasto per tornare a quella per telefono
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mb-vista-tel]');if(!b)return;e.preventDefault();try{localStorage.setItem(K_VISTA,'tel')}catch(x){}window.MOB=true;render()});
+// Paolo 26/11 16:40: finestra "Segna una spesa" ordinata: colonne allineate, categorie solo del tipo giusto (uscita senza entrate e viceversa)
+const gTipo=id=>{const c=S.categorie.find(c=>c.id===id);const g=c&&S.gruppi.find(g=>g.id===c.gruppo);return g?(g.tipo==='entrata'?'entrata':'uscita'):''};
+function mobFinestra(){const f=document.querySelector('#modale .finestra');if(!f)return;f.classList.add('mb-fin');if(!f.querySelector('#m-imp')||!bozza){const fr=f.querySelector('#f-rip');if(fr&&fr.nextSibling)fr.nextSibling.textContent=' Ogni anno';mobCoppie(f);return}
+  const be=f.querySelector('.tipi [data-tipo="entrata"]');if(be)be.textContent='Entrata';
+  const t=bozza.tipo, pan=f.querySelector('.cp-pan');
+  if(t==='uscita')f.querySelectorAll('.cp-g').forEach(g=>{const v=g.querySelector('[data-cp-v]');g.hidden=!!v&&gTipo(v.dataset.cpV)==='entrata'&&!g.querySelector('.on')});
+  if(t==='entrata'&&pan&&!pan.querySelector('.mb-rimb-t')){const G=[...pan.querySelectorAll('.cp-g')],E=G.filter(g=>{const v=g.querySelector('[data-cp-v]');return v&&gTipo(v.dataset.cpV)==='entrata'}),A=G.filter(g=>!E.includes(g));
+    E.forEach(g=>pan.prepend(g));if(A.length){const h=document.createElement('p');h.className='mb-rimb-t';h.innerHTML='<b>È un rimborso di una tua spesa?</b>Scegli la categoria della spesa: l\'importo si toglie da quella voce.';A[0].before(h)}}
+  const fr=f.querySelector('#f-rip');if(fr&&fr.nextSibling)fr.nextSibling.textContent=' Ogni anno';
+  const rp=f.querySelector('#m-rip');if(rp&&rp.nextSibling)rp.nextSibling.textContent=' Si ripete ogni anno';
+  const fa=f.querySelector('#m-ok');if(fa&&t==='coi'&&fa.nextSibling)fa.nextSibling.textContent=' Fatta';
+  ['#c-cat','#m-det'].forEach(q=>{const x=f.querySelector(q);if(x&&t==='coi')x.closest('label').classList.add('largo')});
+  const cp=f.querySelector('.campi .cp');if(cp)cp.closest('label').classList.add('largo');
+  mobCoppie(f)}
+function mobCoppie(f){f.querySelectorAll('.campi').forEach(cm=>{let col=0;[...cm.children].forEach((el,i,L)=>{if(el.hidden||getComputedStyle(el).display==='none')return;el.classList.remove('mb-tutta');
+    const lg=el.classList.contains('largo');if(lg){col=0;return}
+    const nx=L.slice(i+1).find(x=>!(x.hidden||getComputedStyle(x).display==='none'));if(col===0&&(!nx||nx.classList.contains('largo'))){el.classList.add('mb-tutta');return}col=col?0:1})})}
+for(const nome of ['disegnaFinestra','disegnaFinestraCoi','disegnaFattura']){const orig=window[nome];if(typeof orig!=='function')continue;
+  window[nome]=function(){if(window.MOB&&nome!=='disegnaFattura'&&bozza&&!bozza.id&&(bozza.tipo==='uscita'||bozza.tipo==='entrata')&&gTipo(bozza.cat)&&gTipo(bozza.cat)!==bozza.tipo)bozza.cat=bozza.tipo==='entrata'?'bonifici a mio favore':'spese variabili';
+    const r=orig.apply(this,arguments);if(window.MOB)try{mobFinestra()}catch(e){}return r}}
+// Paolo 26/11: nel calendario di Movimenti si cambia mese scorrendo col dito a destra o a sinistra
+let mbTx=null;document.addEventListener('touchstart',e=>{const c=window.MOB&&e.target.closest('.mb-cal');mbTx=c?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!mbTx)return;const t=e.changedTouches[0],dx=t.clientX-mbTx.x,dy=t.clientY-mbTx.y;mbTx=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.7)return;
+  const n=(MU.m||1)+(dx<0?1:-1);if(n<1||n>12)return;MU.m=n;MU.giorno='';salvaMU();render()},{passive:true});
+// Paolo 26/11: sul telefono il pannello della categoria si chiude toccando lo sfondo scuro
+document.addEventListener('click',e=>{if(!window.MOB)return;const cp=e.target.classList&&e.target.classList.contains('cp')&&e.target.classList.contains('aperto')?e.target:null;if(cp){cp.classList.remove('aperto');e.preventDefault();e.stopPropagation()}},true);
+addEventListener('resize',()=>{const n=telefono();if(n!==window.MOB){window.MOB=n;render()}});
+/* ---------- HOME e IL 2026 scelti da Paolo (26/11 14:56): Home = anello del budget + barre stipendio/budget + settimana; Anno = 3 bolle + ogni 100 € + tasse ---------- */
+const anello=(fr,col,dentro,sz)=>{const R=84,C=2*Math.PI*R,f=Math.max(0,Math.min(1,fr));return `<div class="mb-an" style="--sz:${sz||210}px"><svg viewBox="0 0 200 200"><circle r="${R}" cx="100" cy="100" fill="none" stroke="var(--grigino)" stroke-width="16"/>${f>0.005?`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 100 100)"/>`:''}</svg><div class="mb-an-c">${dentro}</div></div>`};
+const OCCHIO=(ap)=>`<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>${ap?'':'<path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'}</svg>`;
+function pOggi(){return pBenvenuto()} // Paolo 26/11: la Home è solo il saluto; i numeri del mese sono in cima alla pagina Anno
+try{ICONE.domanda='<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.4M12 17.2v.1"/>'}catch(e){}
+function bvDomande(){ // Paolo 26/11: due domande sul mese; la risposta compare solo quando tocchi (ritocchi e si nasconde)
+  const X=conBase('eff',()=>h3Dati()), R=MU.rivela||{}, q=(k,col,dom,fn)=>{const on=!!R[k];const r=on?fn():null;
+    return `<button class="mb-bv-t mb-bv-q ${on?'on '+(r.cl||''):''}" data-mb-rivela="${k}" style="--b:${col}">${on?`<small>${dom}</small><b class="mb-bv-v">${r.v}</b><small>${r.s}</small>`:`${icoC('domanda','rgba(255,255,255,.6)')}<b>${dom}</b><small>tocca per vedere</small>`}</button>`};
+  const bud=()=>{if(!(X.corr&&X.TV>0))return {v:'—',s:'fissa il budget sul computer'};const sp=X.VT.pag, rb=X.TV-sp, gg=X.gRest||1, fM=X.gOggi/X.giorniMese, fB=sp/X.TV;
+    if(rb<-0.5)return {v:'− '+e0(-rb).replace('€ ','€ '),s:'budget sforato: da qui a fine mese solo spese necessarie',cl:'no'};
+    return {v:e0(rb),s:fB>fM+0.08?'vai piano: stai spendendo più in fretta del mese':'sei in linea con il mese'}};
+  const carte=X.conti.filter(r=>r.carta).reduce((t,r)=>t+r.cifra,0), conCarte=fn=>()=>{const r=fn();if(X.conti.some(c=>c.carta))r.s+=`<br><b class="mb-bv-c">carte Unicredit ${e0(carte)}</b>`;return r}; // Paolo 26/11: saldo delle carte nella domanda del budget
+  const usoMese=()=>{const o=new Date();if(X.m!==o.getMonth()+1)return '';const ini=new Date(o.getFullYear(),X.m-1,1),fin=new Date(o.getFullYear(),X.m,1),tempo=Math.max(0,Math.min(1,(o-ini)/(fin-ini)));
+    return `<br><b class="mb-bv-c">usato ${Math.round((X.F.pag+X.V.pag)/X.lim*100)}%, mese ${alPerc(tempo)}</b>`}; // Paolo 26/11: come la striscia Restano del computer
+  const sti=()=>{if(!(X.D&&X.D.completo&&X.lim>0))return {v:'—',s:'manca lo stipendio del mese'};const r=X.resta, dp=X.F.prv+X.V.prv;
+    return {v:(r<-0.5?'− ':'')+e0(Math.abs(r)),cl:r<-0.5?'no':'',s:(r<-0.5?`sfori lo stipendio di ${MESI[X.m-1]}`:`di ${e0(X.lim)}`)+usoMese()}};
+  // Paolo 1/12: un numero solo, come il computer: quanto resta per le variabili e da dove arriva (stipendio − fisse + parte dai risparmi)
+  const bud2=()=>{const P=X.corr?budStip(X.a,X.m):null;if(!P||P.T==null||!P.completo)return bud();const f=v=>e0(v);
+    if(P.rim<-0.5)return {v:'− '+f(-P.rim),s:`hai superato il budget di ${f(P.T)}`,cl:'no'};
+    // Paolo 1/12 sera: prima lo stipendio, poi i risparmi
+    const rS=Math.max(0,P.base)-Math.min(P.sp,Math.max(0,P.base));
+    return {v:f(P.rim),s:rS>0.5?`<b class="mb-sti">${f(rS)} dallo stipendio</b>${P.ext>0.5?`, poi <b class="mb-ris">${f(P.ext)} dai risparmi</b>`:''}`:`stipendio finito · <b class="mb-ris">${f(P.rim)} dai risparmi</b>`,cl:rS>0.5?'':'ris'}};
+  return q('bud','var(--mb-bianco)','Quanto posso ancora spendere questo mese?',conCarte(bud2)).replace('class="mb-bv-t mb-bv-q','class="mb-bv-t mb-bv-q mb-bv-2')}
+function pBenvenuto(){ // schermata di saluto: niente cifre, solo le cose da fare al volo (anche davanti a un cliente)
+  const o=new Date(), hh=o.getHours(), nome=(S.impostazioni.nome??'').trim(), sal=hh>=5&&hh<13?'Buongiorno':hh<18?'Buon pomeriggio':'Buonasera';
+  const t=(att,ic,col,tt,ss)=>`<button class="mb-bv-t" ${att} style="--b:${col}">${icoC(ic,'rgba(255,255,255,.55)')}<b>${tt}</b><small>${ss}</small></button>`;
+  return `<div class="mb-bv"><div class="mb-bv-s"><small>${GL[o.getDay()].replace(/^./,c=>c.toUpperCase())} ${o.getDate()} ${MESI[o.getMonth()]} ${o.getFullYear()}</small><h2>${sal}${nome?',<br>'+esc(nome):''}</h2></div>
+    <div class="mb-bv-g">${bvDomande()}${t('data-mb-calc="fat"','fattura','var(--salvia)','Calcola una fattura','quanto chiedere e quanto ti resta')}${t('data-mb-nuovo="uscita"','variabili','var(--lavanda)','Segna una spesa','uscita da un conto o carta')}${t('data-mb-calc="pp"','salvadanaio','var(--cappuccino)','Posso permettermelo?','prima di una spesa grande')}${t('data-mb-nuovo="fat"','entrate','var(--azzurro)','Nuova fattura','da incassare o incassata')}</div></div>`}
+function pOggi0(){return conBase('eff',()=>{
+  const X=h3Dati(), o=new Date(), nome=(S.impostazioni.nome??'').trim();
+  let h=pil(MESI[X.m-1]+(X.corr?' · oggi '+o.getDate():''),'mese');
+  if(X.corr&&X.TV>0){const sp=X.VT.pag, rb=X.TV-sp, fM=X.gOggi/X.giorniMese, fB=sp/X.TV, gg=X.gRest||1, veloce=fB>fM+0.08;
+    h+=`<button class="mb-card mb-an-card" data-mb-tab="movimenti" data-mb-solo="variabili">${anello(fB,rb<-0.5?'var(--corallo)':'var(--salvia)',`<small>${rb>=-0.5?'puoi ancora spendere':'hai sforato di'}</small><b>${e0(Math.abs(rb))}</b><small>di ${e0(X.TV)} per le variabili</small>`,190)}
+      <p class="mb-an-g">${rb>0.5?`circa <b>${e0(rb/gg)} al giorno</b> fino al ${X.giorniMese} ${MESI[X.m-1]}`:'per questo mese il budget è finito'}</p>
+      <p class="mb-ritmo ${veloce?'no':''}">${veloce?'stai spendendo più in fretta del mese':'sei in linea con il mese'} · mese al ${Math.round(fM*100)}%, budget al ${Math.round(fB*100)}%</p></button>`}
+  // stipendio e budget del mese a barre
+  if(X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, r=X.resta, spV=X.VT.pag, rb=X.TV-spV;
+    const pr=(t,a,b,col,dx,nt)=>`<div class="mb-pr"><div><b>${t}</b><span>${dx}</span></div>${barra(b?a/b:0,a>b+0.5?'no':'',col)}<small>${e0(a)} di ${e0(b)}${nt||''}</small></div>`, dp=X.F.prv+X.V.prv;
+    h+=`<div class="mb-card">${pr('Stipendio di '+MESI[X.m-1],spT,X.lim,'var(--salvia)',r<-0.5?'sfori di '+e0(-r):'restano '+e0(r),dp>0.5?` · di cui ${e0(dp)} da pagare`:'')}${X.TV>0?pr('Budget variabili',spV,X.TV,'var(--lavanda)',rb<-0.5?'sforato di '+e0(-rb):'restano '+e0(rb)):''}</div>`}
+  // i conti come le carte dell'app della banca, su una riga che scorre (Paolo 26/11)
+  const ord={conto:0,carta:1,cointestato:2}, L=[...X.conti].sort((p,q)=>(ord[p.c.tipo]??3)-(ord[q.c.tipo]??3));
+  h+=`<div class="mb-cc"><div class="mb-c tot"><small>Soldi tuoi oggi</small><b class="${X.tuoi<-0.5?'neg':''}">${Ec(Math.round(X.tuoi))}</b><span>${L.filter(r=>!r.carta).length} conti · metà del cointestato</span></div>${L.map(r=>`<button class="mb-c" style="--b:${r.c.colore}" data-mb-tab="movimenti" data-mb-conto="${r.c.id}"><small>${esc(r.tit)}</small><b class="${r.cifra<-0.5?'neg':''}">${Ec(r.cifra)}</b><span>${r.carta?'spese del mese':esc(String(r.sub).replace(/<[^>]+>/g,''))}</span></button>`).join('')}<i class="mb-kfine"></i></div>`;
+  // i prossimi 7 giorni
+  const EV=calEventi(X.oggi,X.fra(6));let w='';
+  for(let i=0;i<7;i++){const iso=X.fra(i), d=new Date(iso+'T12:00'), L=EV.filter(x=>x.data===iso), usc=L.filter(x=>x.tipo==='spe'||x.tipo==='tas').reduce((s,x)=>s+x.eur,0), ent=L.filter(x=>x.tipo==='ent').reduce((s,x)=>s+x.eur,0);
+    w+=`<button class="mb-wk-d ${i?'':'oggi'} ${MU.giorno===iso?'on':''}" data-mb-giorno="${iso}"><small>${i?GL[d.getDay()].slice(0,3):'oggi'}</small><b>${d.getDate()}</b><span class="mb-cal-p">${L.slice(0,3).map(x=>`<i class="${x.ok?'f':'p'}" style="--pc:${x.col}"></i>`).join('')}</span><em class="${ent>0.5?'pos':''}">${ent>0.5?'+'+Math.round(ent):usc>0.5?Math.round(usc):''}</em></button>`}
+  h+=pil('I prossimi 7 giorni')+`<div class="mb-card mb-wk">${w}</div>`;
+  const g=MU.giorno&&MU.giorno>=X.oggi&&MU.giorno<=X.fra(6)?MU.giorno:'', Lg=g?EV.filter(x=>x.data===g):EV.slice(0,4);
+  h+=card(Lg.map(x=>evRiga(x,X)).join(''),g?'Niente in questo giorno.':'Niente in programma questa settimana.');
+  return h})}
+const ANNO_RIGHE=true; // Paolo 26/11 17:17: ok, senza I prossimi 7 giorni
+function pAnno(){try{if(!ANNO_RIGHE)throw 0;return pAnnoRighe()}catch(e){if(e)console.error(e);return pOggi0()+pil('Il '+S.anno,'anno')+pAnno0()}}
+/* Paolo 26/11 17:12: pagina Anno a righe che scorrono di lato, una per argomento, tutte con gli stessi riquadri */
+function pAnnoRighe(){
+  const riga_=(...k)=>`<div class="mb-kscr mb-kanno">${k.join('')}<i class="mb-kfine"></i></div>`, banda=(t,...k)=>`<div class="mb-kgr mb-kband"><small class="mb-kband-t">${t}</small>${k.join('')}</div>`;
+  const kb=(cls,ic,t,v,s,x,col,att)=>bol(cls,ic,t,v,(s||'')+(x!=null?barra(x,x>1?'no':'',col):''),att);
+  let h='';
+  // 1. il mese
+  h+=conBase('eff',()=>{const X=h3Dati(), o=new Date();let r=pil(MESI[X.m-1]+(X.corr?' · oggi '+o.getDate():''),'mese');const K=[];
+    const PB=X.corr?budStip(X.a,X.m):null, unico=PB&&PB.T!=null&&PB.completo; // Paolo 1/12: un numero solo (budget legato allo stipendio)
+    if(unico){const P=PB;K.push(kb(P.rim<-0.5?'spe':'var','variabili',P.rim<-0.5?'Oltre il budget':'Puoi spendere',(P.rim<-0.5?'− ':'')+e0(Math.abs(P.rim)),
+      (()=>{const rS=Math.max(0,P.base)-Math.min(P.sp,Math.max(0,P.base));return rS>0.5?`${e0(rS)} stipendio${P.ext>0.5?`, poi <i class="mb-ris" style="font-style:normal">${e0(P.ext)} risparmi</i>`:''}`:`stipendio finito, <i class="mb-ris" style="font-style:normal">ora dai risparmi</i>`})(),P.sp/P.T,'var(--inchiostro)',`data-tb-tet="${X.a}-${Math.ceil(X.m/3)}"`))}
+    if(!unico&&X.D&&X.D.completo&&X.lim>0){const spT=X.tF+X.tV, rr=X.resta, us=(X.F.pag+X.V.pag)/X.lim;
+      K.push(kb(rr<-0.5?'spe':'ent','netto','Stipendio',(rr<-0.5?'− ':'')+e0(Math.abs(rr)),`${rr<-0.5?'sfori':'restano'} di ${e0(X.lim)} · usato ${Math.round(us*100)}%`,spT/X.lim,'var(--inchiostro)','data-mb-tab="movimenti"'))}
+    if(!unico&&X.corr&&X.TV>0){const rb=X.TV-X.VT.pag;K.push(kb(rb<-0.5?'spe':'var','variabili','Budget variabili',(rb<-0.5?'− ':'')+e0(Math.abs(rb)),`${rb<-0.5?'sforato':'restano'} di ${e0(X.TV)}`,X.VT.pag/X.TV,'var(--inchiostro)','data-mb-tab="movimenti" data-mb-solo="variabili"'))}
+    const dp=X.F.prv+X.V.prv;K.push(bol('bia','calendario','Da pagare',e0(dp),dp>0.5?'segnate, non ancora pagate':'niente da pagare','data-mb-tab="movimenti" data-mb-solo="prev"'));
+    if(X.corr){const fM=X.gOggi/X.giorniMese;K.push(kb('acc','calendario','Il mese',Math.round(fM*100)+'%',`passato · mancano ${X.gRest} giorni`,fM,'var(--inchiostro)'))}
+    r+=riga_(...K);
+    // 2. i conti oggi
+    const ord={conto:0,carta:1,cointestato:2}, L=[...X.conti].sort((p,q)=>(ord[p.c.tipo]??3)-(ord[q.c.tipo]??3));
+    r+=pil('I tuoi conti oggi')+riga_(bol('nero'+(X.tuoi<-0.5?' neg':''),'salvadanaio','Soldi tuoi',Ec(Math.round(X.tuoi)),'metà del cointestato'),...L.map(c=>`<button class="mb-k" style="background:${c.c.colore||'var(--mb-bianco)'}" data-mb-tab="movimenti" data-mb-conto="${c.c.id}"><small>${esc(c.c.nome||c.tit)}</small><b class="${c.cifra<-0.5?'mb-neg':''}">${e0(c.cifra)}</b><span>${c.carta?'spese del mese':{conto:'sul conto',salvadanaio:'Revolut',cointestato:'la tua metà'}[c.c.tipo]||'oggi'}</span></button>`));
+    return r});
+  // 3. l'anno: fatturato e dove vanno i soldi
+  const X=h3Dati(), a=X.a, Yp=conBase('prev',()=>h3Anno(X)), Ye=conBase('eff',()=>h3Anno(X)), B=sommeBolle(a,0), FISC=new Set(['inarcassa','tasse stato']);
+  const LA=S.movimenti.filter(x=>annoDi(x.data)===a&&!x.giro&&bollaMov(x)==='fiscali'&&!FISC.has(x.cat)), att=LA.reduce((s,x)=>s+x.eur,0), attP=LA.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0);
+  const V=[['acc','salvadanaio','Accantoni','var(--grigio-chiaro)',Yp.acc,Ye.spo,'messi da parte'],['fis','fisse','Fisse','var(--azzurro)',B.fisse.pag+B.fisse.prv,B.fisse.pag,'già spese'],['var','variabili','Variabili','var(--lavanda)',B.variabili.pag+B.variabili.prv,B.variabili.pag,'già spese'],['att','fiscali','Attività','var(--cappuccino)',att,attP,'già spese']];
+  const usato=V.reduce((s,v)=>s+v[4],0), resto=Yp.vol-usato, base=Math.max(Yp.vol,usato)||1, pc=x=>Yp.vol>0.5?Math.round(x/Yp.vol*100)+'%':'';
+  h+=pil('Il '+a,'anno')+riga_(bol('vol','fattura','Fatturato',e0(Yp.vol),'previsto · incassati '+e0(Ye.vol)),bol(resto<-0.5?'spe':'net','salvadanaio',resto<-0.5?'Mancano':'Ti restano',e0(Math.abs(resto)),resto<-0.5?'le spese superano il fatturato':'a fine anno · '+pc(resto)),
+    banda('dove vanno i soldi',...V.map(v=>kb(v[0],v[1],v[2]+(pc(v[4])?' '+pc(v[4]):''),e0(v[4]),`${v[6]} ${e0(v[5])}`,v[4]?v[5]/v[4]:0,'var(--inchiostro)'))));
+  // 4. tasse e Inarcassa
+  try{h+=mobFiscoRighe(riga_,banda,kb)}catch(e){console.error(e)}
+  return h}
+
+function pAnno0(){const X=h3Dati(), a=X.a;
+  const Yp=conBase('prev',()=>h3Anno(X)), B=sommeBolle(a,0), FISC=new Set(['inarcassa','tasse stato']);
+  const LA=S.movimenti.filter(x=>annoDi(x.data)===a&&!x.giro&&bollaMov(x)==='fiscali'&&!FISC.has(x.cat)), att=LA.reduce((s,x)=>s+x.eur,0), attP=LA.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), Ye=conBase('eff',()=>h3Anno(X));
+  const V=[['Accantoni per tasse e Inarcassa','var(--grigio-chiaro)',Yp.acc,Ye.spo,'già messi da parte'],['Spese fisse','var(--azzurro)',B.fisse.pag+B.fisse.prv,B.fisse.pag],['Spese variabili','var(--lavanda)',B.variabili.pag+B.variabili.prv,B.variabili.pag],['Spese per attività','var(--cappuccino)',att,attP]];
+  const usato=V.reduce((s,v)=>s+v[2],0), resto=Yp.vol-usato, base=Math.max(Yp.vol,usato)||1;
+  // le tre bolle (Paolo 26/11): stessi numeri della barra sotto, con il previsto
+  let h=`<div class="mb-k3">${bol('vol','fattura','Fatturato',e0(Yp.vol),'previsto')}${bol('spe','variabili','Spese',e0(usato),'con gli accantoni')}${bol(resto<-0.5?'spe':'ent','salvadanaio',resto<-0.5?'Mancano':'Restano',e0(Math.abs(resto)),'a fine anno')}</div>`;
+  if(resto>0.5)V.push(['Ti resta','var(--salvia)',resto]);
+  h+=pil('Ogni 100 € che fatturi','anno')+`<div class="mb-card"><div class="mb-stack">${V.map(v=>`<i style="width:${v[2]/base*100}%;background:${v[1]}"></i>`).join('')}</div>
+    ${V.map(v=>riga({col:v[1],t:v[0],s:v[3]!=null?`${v[4]||'già spesi'} ${e0(v[3])}`:'con il previsto',v:e0(v[2]),vs:Yp.vol>0.5?Math.round(v[2]/Yp.vol*100)+'%':''})).join('')}${resto<-0.5?riga({col:'var(--corallo)',t:'Mancano',s:'le spese superano il fatturato',v:e0(-resto),vc:'neg',vs:Yp.vol>0.5?Math.round(-resto/(Yp.vol||1)*100)+'%':''}):''}</div>`;
+  try{h+=mobFisco()}catch(e){console.error(e)}
+  return h}
+
+if(window.MOB)render();
+})();
+document.addEventListener('change',e=>{if(window.MOB&&e.target.matches&&e.target.matches('#mob [data-mb-perc-in]'))render()});</script>
+</body>
+</html>
