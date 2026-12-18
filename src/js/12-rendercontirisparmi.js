@@ -40,7 +40,7 @@ function renderContiRisparmi(){
     const arr=o.fatto?['ok','fatto']:o.target<0.5?['','—']:o.pronto==null?['no','mai']:[o.inTempo?'ok':'no',obMeseTxt(o.pronto)];
     const st=o.fatto||o.target<0.5||o.pronto==null?'':o.fine==null?'senza scadenza':o.inTempo?'in tempo':(o.pronto-o.fine)+(o.pronto-o.fine===1?' mese':' mesi')+' in ritardo';
     const pr=o.pronto==null?O.nOra+span:o.pronto+1;
-    const barra=o.target>0.5?`<span class="cr4-tl"><span class="cr4-tl-b">${tacche.map(n=>`<u style="left:${PX(n)}%"></u>`).join('')}<i class="${o.inTempo||o.fatto?'':'tardi'}" style="width:${Math.max(2,PX(pr))}%;background:${o.col}"></i>${o.fine!=null&&!o.fatto?`<s style="left:${PX(o.fine+1)}%" title="scadenza"></s>`:''}</span></span>`:'<span></span>';
+    const barra=o.target>0.5?`<span class="cr4-tl"><span class="cr4-tl-b">${tacche.map(n=>`<u style="left:${PX(n)}%"></u>`).join('')}<i class="${o.inTempo||o.fatto?'':'tardi'}" style="width:${Math.max(2,PX(pr))}%;background:${o.col}"></i>${o.fine!=null&&!o.fatto&&!o.inTempo&&pr>o.fine+1?`<b class="rit" style="left:${PX(o.fine+1)}%;width:${Math.max(0,PX(pr)-PX(o.fine+1))}%" title="dopo la scadenza"></b>`:''}</span></span>`:'<span></span>';
     return `<div class="r"><span class="cr4-ob"><i class="cr4-dot" style="background:${o.col}"></i><span><input class="cr4-in cr4-nm" data-ob="${o.i}" data-ob-k="nome" value="${esc(o.nome)}"><small>da parte ${em(o.hai)} · ${Math.round(pc)}%</small></span></span>
       <span class="n"><input class="cr4-in cr4-eur" data-ob="${o.i}" data-ob-k="target" inputmode="decimal" value="${o.target?n0(o.target):''}" placeholder="quanto"></span>
       <span class="n cr4-manc"><span><b>${o.target>0.5?em(manca):'–'}</b><i class="cr4-pb"><i style="width:${pc}%;background:${o.col}"></i></i></span></span>
@@ -50,7 +50,7 @@ function renderContiRisparmi(){
       <span class="cr4-az"><button data-ob-su="${o.i}" title="Più importante" ${j?'':'disabled'}>▲</button><button data-ob-giu="${o.i}" title="Meno importante" ${j<L.length-1?'':'disabled'}>▼</button><button data-ob-via="${o.i}" title="Togli">✕</button></span>
       ${barra}</div>`};
   const agg=`<select class="cr4-in cr4-agg" data-ob-agg><option value="">+ aggiungi un obiettivo</option>${OB_TIPI.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select>`;
-  const obS=`<section class="tq-p cr4-p cr4-obs"><h3>${ico('calendario')} Quando ci arrivo <span class="cr4-sub">ti avanzano in media <b class="${O.A<-0.5?'no':'ok'}">${em(O.A)} al mese</b> · <i class="cr4-lg"></i>scadenza</span>${agg}</h3>
+  const obS=`<section class="tq-p cr4-p cr4-obs"><h3>${ico('calendario')} Quando ci arrivo <span class="cr4-sub">ti avanzano in media <b class="${O.A<-0.5?'no':'ok'}">${em(O.A)} al mese</b> · <i class="cr4-lg"></i>a righe: oltre la scadenza</span>${agg}</h3>
     ${L.length?`<div class="tq-tab cr4-t cr4-obt"><div class="r h"><span>obiettivo</span><span class="n">costa</span><span class="n">mancano</span><span>entro</span><span class="n">ci arrivi</span><span class="n">al mese</span><span></span><span class="cr4-ax">${tacche.map(n=>`<em style="left:${PX(n)}%">${n===O.nOra?'oggi':obMeseTxt(n).replace(/ (\d\d)(\d\d)$/,' $2')}</em>`).join('')}</span></div>
     ${L.map(obRiga).join('')}</div>`:`<p class="cr4-vuoto">Nessun obiettivo: aggiungine uno per sapere quando ci arrivi con quello che ti avanza dallo stipendio.</p>`}</section>`;
   // --- conti: colonnine mese per mese + punto più basso
