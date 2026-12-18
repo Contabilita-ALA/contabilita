@@ -102,6 +102,7 @@ function pickCat(v){ // scelta categoria a colori: il campo prende il colore del
 function disegnaFinestra(){
   const b=bozza, giro=b.tipo==='giro';
   if(b.tipo==='coi') return disegnaFinestraCoi();
+  if(!finMob()) return disegnaFinestraD(); // 18/12: sul computer la finestra nuova (29-finestre.js)
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Modifica movimento':'Nuovo movimento'}</h3>
     <div class="tipi">${[['uscita','Uscita'],['entrata','Entrata'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}"${k==='entrata'?' title="Entrate che non sono fatture: le fatture si segnano con + Fattura"':''}>${n}</button>`).join('')}</div>
@@ -207,6 +208,7 @@ function apriFattura(f){
   disegnaFattura();
 }
 function disegnaFattura(){
+  if(!finMob()) return disegnaFatturaD();
   const b=bozzaF;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Fattura n. '+b.n:'Nuova fattura'}</h3>
@@ -233,6 +235,7 @@ function disegnaFattura(){
   setTimeout(()=>$('#f-prest')&&$('#f-prest').focus(),20);
 }
 function calcoliFattura(){
+  if($('#f-calc')&&$('#f-calc').classList.contains('fin2-calc')) return calcoliFatturaD();
   const p=parseNum($('#f-prest').value), data=parseData($('#f-dinc').value)||oggiISO();
   if(!(p>0)){$('#f-calc').innerHTML='<span>Scrivi l\'importo della prestazione per vedere i calcoli.</span><b></b>';return}
   const c=calcFattura({prest:p,data}), ni=parseNum($('#f-nonimp').value)||0;

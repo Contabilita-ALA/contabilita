@@ -4036,6 +4036,72 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 .sd footer button{border:0;border-radius:999px;padding:4px 12px;background:var(--menta);color:var(--inchiostro);font:inherit;font-weight:600;cursor:pointer}
 .sd footer small{font-size:11px;color:var(--grigio)}
 
+/* ====== Finestre Movimento e Fattura per computer (variante C, Paolo 18/12) ======
+   griglia: modulo a sinistra (2 colonne uguali, gap 12/14) · riepilogo a destra (260 px) */
+.finestra.fin2{display:grid;grid-template-columns:minmax(0,1fr) 264px;max-width:760px;padding:0;border:0;border-radius:20px;overflow:visible;
+  box-shadow:0 24px 64px rgba(34,64,59,.28),0 0 0 1px rgba(34,64,59,.08)}
+.fin2-sx{padding:22px 24px 22px;min-width:0}
+.fin2-dx{position:relative;background:var(--panna);border-radius:0 20px 20px 0;padding:22px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.fin2 h3{margin:0;font:700 18px/1.2 var(--font-titoli);letter-spacing:-.01em;text-transform:none}
+.fin2-n{color:var(--grigio);font-weight:600}
+.fin2 .fin-x{position:absolute;top:14px;right:14px}
+/* schede: testo con filetto sotto */
+.fin2-tab{display:flex;gap:22px;margin-top:14px;border-bottom:1px solid var(--grigino)}
+.fin2-tab button{border:0;background:none;padding:0 0 9px;font:600 var(--f-testo) var(--font);color:var(--grigio);cursor:pointer}
+.fin2-tab button:hover{color:var(--inchiostro)}
+.fin2-tab button.on{color:var(--inchiostro);box-shadow:inset 0 -2px 0 var(--inchiostro)}
+/* importo */
+.fin2-imp{display:flex;align-items:center;gap:10px;height:58px;margin:16px 0;padding:0 16px;border:1.5px solid var(--inchiostro);border-radius:14px;background:#fff}
+.fin2-imp>span{font:700 20px var(--font-titoli);color:var(--grigio)}
+.fin2-imp input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;height:auto!important;font:700 28px var(--font-titoli)!important;font-variant-numeric:tabular-nums;color:var(--inchiostro)}
+.fin2-imp small{color:var(--grigio);font-size:var(--f-piccolo);white-space:nowrap}
+/* campi */
+.fin2-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}
+.fin2-g .l2{grid-column:1/-1}
+.fin2 label{display:flex;flex-direction:column;gap:5px;min-width:0;font:600 11px var(--font);letter-spacing:.02em;color:var(--grigio)}
+.fin2 label>input:not([type=checkbox]),.fin2 label>select,.fin2 .cp-btn{height:38px;width:100%;min-width:0;margin:0;border:1px solid var(--grigio-chiaro);border-radius:10px;background:#fff;padding:0 12px;
+  font:500 var(--f-testo) var(--font);color:var(--inchiostro);box-shadow:none}
+.fin2 label>input:focus,.fin2 label>select:focus,.fin2 .cp-btn:focus{outline:0;border-color:var(--inchiostro)}
+.fin2 .cp-btn{display:flex;align-items:center;gap:8px;text-align:left;background:#fff}
+.fin2 .cp-btn::after{content:'';margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--grigio);border-bottom:1.5px solid var(--grigio);transform:rotate(45deg) translateY(-2px)}
+.fin2 .cp-btn::before{content:'';flex:none;width:9px;height:9px;border-radius:2px;background:var(--g)}
+.fin2-ninp{width:3.2ch;border:0;border-bottom:1px dashed var(--grigio-chiaro);background:none;padding:0;font:inherit;color:inherit;font-variant-numeric:tabular-nums}.fin2-ninp:focus{outline:0;border-bottom-color:var(--inchiostro)}
+/* interruttori */
+.fin2-op{display:flex;gap:24px;margin-top:18px}
+.fin2 label.fin2-sw{flex-direction:row;align-items:center;gap:9px;font:500 var(--f-testo) var(--font);letter-spacing:0;color:var(--inchiostro);cursor:pointer}
+.fin2-sw input{position:absolute;opacity:0;pointer-events:none}
+.fin2-sw i{position:relative;width:32px;height:18px;border-radius:9px;background:var(--grigio-chiaro);transition:background .15s;flex:none}
+.fin2-sw i::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.fin2-sw input:checked+i{background:var(--verde)}.fin2-sw input:checked+i::after{left:16px}
+.fin2-sw input:focus-visible+i{outline:2px solid var(--inchiostro);outline-offset:2px}
+/* anticipata / rimborso: si apre solo se serve */
+.fin2-alt{margin-top:16px;border-top:1px solid var(--grigino);padding-top:12px}
+.fin2-alt summary{cursor:pointer;font:600 var(--f-piccolo) var(--font);color:var(--grigio);list-style:none}
+.fin2-alt summary::after{content:' ▾'}.fin2-alt[open] summary::after{content:' ▴'}
+.fin2-alt summary:hover{color:var(--inchiostro)}
+.fin2-alt label{margin-top:10px}
+.fin2-nota{display:block;margin-top:8px;color:var(--grigio);font-size:var(--f-piccolo)}
+/* riepilogo */
+.fin2-cap{font:700 11px var(--font-titoli);letter-spacing:.07em;text-transform:uppercase;color:var(--inchiostro);padding-right:30px}
+.fin2-rc{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:9px;column-gap:12px;margin:14px 0 0;font-variant-numeric:tabular-nums}
+.fin2-rc dt{color:var(--grigio)}.fin2-rc dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.fin2-rc .t{border-top:1px solid color-mix(in srgb,var(--inchiostro) 16%,transparent);padding-top:9px;color:var(--inchiostro);font-weight:700}
+.fin2-rc dd.t{font-weight:800}
+.fin2-rc .net{color:var(--verde)}
+.fin2-rc .neg{color:var(--rosso)}.fin2-rc .pos{color:var(--verde)}
+.fin2-rc.vuoto dd{color:var(--grigio-chiaro)}
+.fin2-pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:16px;background:#fff;border-radius:12px;padding:10px 12px}
+.fin2-pr b{font-weight:600;min-width:0;overflow-wrap:anywhere}.fin2-pr b+b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}.fin2-pr b.pos{color:var(--verde)}
+.fin2-pr small{grid-column:1/-1;color:var(--grigio);font-size:var(--f-piccolo)}
+.fin2-dx>.fin2-nota{margin-top:10px}
+#fin2-riep .fin2-nota{margin-top:10px}
+/* azioni */
+.fin2-az{margin-top:auto;padding-top:20px;display:flex;flex-direction:column;gap:8px}
+.fin2-az .btn{width:100%;justify-content:center;height:40px;padding:0 14px}
+.fin2-el{border:0;background:none;font:600 var(--f-testo) var(--font);color:var(--rosso);cursor:pointer;padding:6px}
+.fin2-el.an{color:var(--grigio)}.fin2-el:hover{text-decoration:underline}
+@media (max-width:820px){.finestra.fin2{grid-template-columns:minmax(0,1fr);max-width:520px}.fin2-dx{border-radius:0 0 20px 20px}}
+
 </style>
 </head>
 <body>
@@ -7205,6 +7271,7 @@ function pickCat(v){ // scelta categoria a colori: il campo prende il colore del
 function disegnaFinestra(){
   const b=bozza, giro=b.tipo==='giro';
   if(b.tipo==='coi') return disegnaFinestraCoi();
+  if(!finMob()) return disegnaFinestraD(); // 18/12: sul computer la finestra nuova (29-finestre.js)
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Modifica movimento':'Nuovo movimento'}</h3>
     <div class="tipi">${[['uscita','Uscita'],['entrata','Entrata'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}"${k==='entrata'?' title="Entrate che non sono fatture: le fatture si segnano con + Fattura"':''}>${n}</button>`).join('')}</div>
@@ -7310,6 +7377,7 @@ function apriFattura(f){
   disegnaFattura();
 }
 function disegnaFattura(){
+  if(!finMob()) return disegnaFatturaD();
   const b=bozzaF;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${b.id?'Fattura n. '+b.n:'Nuova fattura'}</h3>
@@ -7336,6 +7404,7 @@ function disegnaFattura(){
   setTimeout(()=>$('#f-prest')&&$('#f-prest').focus(),20);
 }
 function calcoliFattura(){
+  if($('#f-calc')&&$('#f-calc').classList.contains('fin2-calc')) return calcoliFatturaD();
   const p=parseNum($('#f-prest').value), data=parseData($('#f-dinc').value)||oggiISO();
   if(!(p>0)){$('#f-calc').innerHTML='<span>Scrivi l\'importo della prestazione per vedere i calcoli.</span><b></b>';return}
   const c=calcFattura({prest:p,data}), ni=parseNum($('#f-nonimp').value)||0;
@@ -8482,6 +8551,126 @@ function adattaGruppi(pag){
     UI[chiave]=Object.assign({},UI[chiave],{[g.id]:true});ridisegna();
   }
 }
+
+/* ====== Finestre Movimento e Fattura, versione per computer (Paolo 18/12, variante C "Modulo e riepilogo") ======
+   A sinistra i campi, a destra il riepilogo che si aggiorna mentre scrivi: per il movimento quanto resta del budget del mese,
+   per la fattura il calcolo fino al netto. Gli id dei campi sono gli stessi di prima: lettura e salvataggio non cambiano.
+   Sul telefono (body.mob) restano le finestre di prima. */
+function finMob(){return document.body.classList.contains('mob')}
+const FIN_TAB=(L,on,attr)=>`<div class="fin2-tab">${L.map(([k,n,t])=>`<button type="button" ${attr}="${esc(k)}" class="${on===k?'on':''}"${t?` title="${esc(t)}"`:''}>${esc(n)}</button>`).join('')}</div>`;
+const FIN_SW=(id,on,txt,tit)=>`<label class="fin2-sw"${tit?` title="${esc(tit)}"`:''}><input type="checkbox" id="${id}" ${on?'checked':''}><i></i>${txt}</label>`;
+
+function disegnaFinestraD(){
+  const b=bozza, giro=b.tipo==='giro';
+  const conti=(id,L)=>L.map(c=>`<option value="${c.id}" ${c.id===id?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const altri=b.tipo==='uscita'?`<details class="fin2-alt" ${b.altri?'open':''}><summary>Anticipata per altri</summary>
+      <label title="Se l'hai pagata per qualcun altro scrivi il nome: esce lo stesso dal conto, ma non conta nel budget né nelle spese. Quando ti restituisce i soldi segna un'entrata come rimborso.">Per chi<input id="m-altri" list="m-altri-l" value="${esc(b.altri||'')}" placeholder="nome, vuoto se è tua"><datalist id="m-altri-l">${nomiAltri().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>${finStatoAltri(b)}</details>`
+    :b.tipo==='entrata'?finCampoRimb(b):'';
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra fin2" role="dialog" aria-modal="true">
+   <div class="fin2-sx">
+    <h3>${b.id?'Modifica movimento':'Nuovo movimento'}</h3>
+    ${FIN_TAB([['uscita','Uscita'],['entrata','Entrata','Entrate che non sono fatture: le fatture si segnano con + Fattura'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])],b.tipo,'data-tipo')}
+    <div class="fin2-imp"><span>€</span><input id="m-imp" inputmode="decimal" placeholder="0,00" autocomplete="off" title="Puoi scrivere anche una somma, es. 3,50+4,99: Invio per il totale" value="${b.imp===''||isNaN(b.imp)?'':numIt(b.imp)}"><small id="m-imp-som"></small></div>
+    <div class="fin2-g">
+      <label class="l2">Dettaglio<input id="m-det" value="${esc(b.det)}" placeholder="es. LIDL, BOLLETTA GAS" autocomplete="off"></label>
+      ${giro?`<label>Dal conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label><label>Al conto<select id="m-verso">${conti(b.verso,contiMov().filter(c=>c.tipo!=='carta'))}</select></label>`
+        :`<label>Categoria${pickCat(b.cat)}</label><label>Conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label>`}
+      ${giro&&isAcc(b)?`<label class="l2" title="In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso">Accantonamento per<select id="m-per">${opzioniPer(b)}</select></label>`:''}
+      <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
+      <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
+    </div>
+    <div class="fin2-op">${FIN_SW('m-ok',b.ok,b.tipo==='entrata'?'Incassata':'Pagata','Spenta = prevista')}${FIN_SW('m-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+    ${altri}
+   </div>
+   <div class="fin2-dx">
+    <button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <div id="fin2-riep"></div>
+    <div class="fin2-az">
+      <button class="btn" data-act="m-salva">Salva</button>
+      ${b.id?'':'<button class="btn chiaro" data-act="m-salva-nuova">Salva e nuova</button>'}
+      ${b.id?'<button class="fin2-el" data-act="m-elimina">Elimina</button>':'<button class="fin2-el an" data-act="chiudi">Annulla</button>'}
+    </div>
+   </div></div></div>`;
+  finRiepMov();
+  setTimeout(()=>$('#m-imp')&&$('#m-imp').focus(),20);
+}
+function finStatoAltri(b){
+  if(!b.id||!b.altri)return '';const r=rimborsatoDi(b.id), imp=+b.imp||0;
+  return `<small class="fin2-nota">${r>0.005?`Rimborsati ${euro(r)} su ${euro(imp)}${r<imp-0.005?' · mancano '+euro(imp-r):''}`:'Nessun rimborso ancora segnato'}</small>`;
+}
+function finCampoRimb(b){ // entrata: rimborso di una spesa anticipata (stesso elenco di prima, senza la spiegazione lunga)
+  const orig=b.id?S.movimenti.find(y=>y.id===b.id):null, L=S.movimenti.filter(x=>x.altri&&x.eur>0&&x.id!==b.id).map(x=>({x,rest:x.eur-rimborsatoDi(x.id)+(orig&&orig.rimb===x.id?-orig.eur:0)}))
+    .filter(o=>o.rest>0.005||o.x.id===b.rimb).sort((p,q)=>p.x.data<q.x.data?1:-1);
+  const op=[['','No'],...L.map(o=>[o.x.id,`${dataIt(o.x.data)} · ${o.x.altri} · ${o.x.det||nomeCat(o.x.cat)} · ${euro(o.x.eur)}${o.rest<o.x.eur-0.005?' (mancano '+euro(Math.max(0,o.rest))+')':''}`]),['-','Sì, ma la spesa non è segnata']];
+  return `<details class="fin2-alt" ${b.rimb?'open':''}><summary>Rimborso di una spesa anticipata</summary>
+    <label title="Soldi restituiti da chi ti doveva: entrano nel saldo del conto ma non contano come entrata">Quale spesa<select id="m-rimb">${op.map(([v,n])=>`<option value="${esc(v)}" ${String(v)===String(b.rimb||'')?'selected':''}>${esc(n)}</option>`).join('')}</select></label></details>`;
+}
+/* riepilogo a destra: si calcola con le stesse funzioni delle pagine, mettendo per un attimo il movimento nell'archivio */
+function finRiepMov(){
+  const box=$('#fin2-riep');if(!box||!bozza)return;
+  const b=bozza, imp=parseSomma(($('#m-imp')||{}).value||''), data=parseData(($('#m-data')||{}).value||'')||b.data||oggiISO();
+  const det=(($('#m-det')||{}).value||'').trim(), cat=($('#m-cat')||{}).value||b.cat, conto=($('#m-conto')||{}).value||b.conto;
+  const a=annoDi(data), m=meseDi(data), v=isNaN(imp)?0:imp, giro=b.tipo==='giro';
+  const x={id:-1,data,det,cat:giro?'':cat,conto,eur:r2(b.tipo==='entrata'?-v:v),ok:true,nota:($('#m-nota')||{}).value||'',altri:(($('#m-altri')||{}).value||'').trim()};
+  if(giro){x.giro=true;x.verso=($('#m-verso')||{}).value||b.verso}
+  let prima=null,dopo=null;
+  try{
+    const resta=()=>{const P=budStip(a,m);return P.T!=null&&P.completo?P.rim:P.restaStip};
+    const i=b.id?S.movimenti.findIndex(y=>y.id===b.id):-1, orig=i>=0?S.movimenti[i]:null;
+    if(orig)S.movimenti.splice(i,1);
+    try{prima=resta();S.movimenti.push(x);dopo=resta()}finally{S.movimenti.pop();if(orig)S.movimenti.splice(i,0,orig)}
+  }catch(e){prima=dopo=null}
+  const nm=MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1), d=prima!=null&&dopo!=null?dopo-prima:0;
+  const conto0=S.conti.find(c=>c.id===conto), verso0=giro?S.conti.find(c=>c.id===x.verso):null;
+  const riga=`<div class="fin2-pr"><b>${esc(det||(giro?'GIROCONTO':'—'))}</b><b class="${b.tipo==='entrata'?'pos':''}">${b.tipo==='entrata'?'+ ':''}${numIt(v)}</b>
+    <small>${+data.slice(8,10)} ${MESI3[m-1]} · ${giro?esc((conto0||{}).nome||'')+' → '+esc((verso0||{}).nome||''):esc(nomeCat(cat)||'')+' · '+esc((conto0||{}).nome||'')}</small></div>`;
+  box.innerHTML=`<span class="fin2-cap">${nm} ${a}</span>
+    ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese.</p>`
+      :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'− ':'+ '}${euro(Math.abs(d))}</dd>
+        <dt class="t">Dopo</dt><dd class="t ${dopo<-0.005?'neg':''}">${euro(dopo)}</dd></dl>`}
+    ${riga}`;
+}
+function disegnaFatturaD(){
+  const b=bozzaF, T=tipiFat();
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra fin2" role="dialog" aria-modal="true">
+   <div class="fin2-sx">
+    <h3>${b.id?'Fattura':'Nuova fattura'} <span class="fin2-n">n. <input id="f-n" class="fin2-ninp" inputmode="numeric" value="${b.n}" title="Numero della fattura: si cambia scrivendo qui" size="3"></span></h3>
+    ${FIN_TAB(T.map(([k,n])=>[k,n]),b.tipo,'data-ftab')}<select id="f-tipo" hidden>${T.map(([k,n])=>`<option value="${esc(k)}" ${b.tipo===k?'selected':''}>${esc(n)}</option>`).join('')}</select>
+    <div class="fin2-imp"><span>€</span><input id="f-prest" inputmode="decimal" placeholder="0,00" autocomplete="off" value="${b.prest===''?'':numIt(b.prest)}"><small>prestazione</small></div>
+    <div class="fin2-g">
+      <label title="Una sola data per fattura e incasso: quando arrivano i soldi basta accendere Incassata">Data<input id="f-dinc" value="${b.dataInc?dataIt(b.dataInc):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
+      <label>Cliente<input id="f-rif" value="${esc(b.rif)}" autocomplete="off"></label>
+      <label>Incasso sul conto<select id="f-conto">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+      <label title="Spese anticipate per il cliente: diritti, visure, Sister…">Spese non imponibili<input id="f-nonimp" inputmode="decimal" placeholder="0,00" value="${b.nonImp?numIt(b.nonImp):''}"></label>
+    </div>
+    <div class="fin2-op">${FIN_SW('f-inc',b.incassata,'Incassata','Spenta = prevista: in Movimenti resta grigia')}${FIN_SW('f-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+   </div>
+   <div class="fin2-dx">
+    <button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <span class="fin2-cap">La fattura</span>
+    <div id="f-calc" class="fin2-calc"></div>
+    <div class="fin2-az">
+      <button class="btn" data-act="f-salva">Salva</button>
+      ${b.id?'<button class="fin2-el" data-act="f-elimina">Elimina fattura</button>':'<button class="fin2-el an" data-act="chiudi">Annulla</button>'}
+    </div>
+   </div></div></div>`;
+  calcoliFattura();
+  setTimeout(()=>$('#f-prest')&&$('#f-prest').focus(),20);
+}
+function calcoliFatturaD(){
+  const box=$('#f-calc');const p=parseNum($('#f-prest').value), data=parseData($('#f-dinc').value)||oggiISO(), ni=parseNum($('#f-nonimp').value)||0;
+  const r=(t,v,c='')=>`<dt class="${c}">${t}</dt><dd class="${c}">${v}</dd>`;
+  if(!(p>0)){box.innerHTML=`<dl class="fin2-rc vuoto">${r('Prestazione','—')}${r('+ bollo','—')}${r('+ integrativo 4%','—')}${r('Lorda','—','t')}${r('− accantonamento','—')}${r('Netto per te','—','t net')}</dl>`;return}
+  const c=calcFattura({prest:p,data});
+  box.innerHTML=`<dl class="fin2-rc">${r('Prestazione',numIt(p))}${r('+ bollo',numIt(c.bollo))}${r('+ integrativo 4%',numIt(c.integr))}
+    ${r('Lorda',euro(c.lordo),'t')}${r(`− accant. ${Math.round(c.perc*100)}%`,numIt(c.accant))}${r('Netto per te',euro(c.netto),'t net')}
+    ${ni>0?r('+ spese non imponibili',numIt(ni))+r('Da incassare',euro(c.lordo+ni),'t'):''}</dl>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-ftab]');if(!t||!bozzaF)return;
+  $('#f-tipo').value=t.dataset.ftab;bozzaF.tipo=t.dataset.ftab;t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
+});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.fin2')&&$('#fin2-riep'))finRiepMov()}));
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
