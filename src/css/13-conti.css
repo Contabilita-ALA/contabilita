@@ -48,7 +48,7 @@
 /* titoli di riquadro come gli altri (maiuscoletto): Quanto metti da parte nella pagina Conti */
 .cr5-rh>b{font-variant-caps:small-caps;letter-spacing:.03em}
 /* ---- Conto cointestato, impianto fisso (Paolo 18/12) ---- */
-.co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - 40px);min-height:600px}
+.co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 40px);min-height:600px}
 .co5>.tq-kpi{flex:none}
 .co5-mm{flex:none;display:flex;flex-direction:column}
 .co5-tw{overflow:hidden}
