@@ -9,7 +9,7 @@ function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
   box.querySelectorAll('[data-fs0]').forEach(e=>{e.style.fontSize=e.dataset.fs0==='-'?'':e.dataset.fs0;delete e.dataset.fs0});
   const taglia=e=>e.scrollWidth>e.clientWidth;
-  const cand=[...box.querySelectorAll('*')].filter(e=>{if(e.closest('tbody')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName))return false;
+  const cand=[...box.querySelectorAll('*')].filter(e=>{if(e.closest('tbody,[data-no-adatta]')||/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName))return false;
     if(!e.textContent.trim())return false;const s=getComputedStyle(e);if(s.display==='none'||s.display==='contents')return false;
     return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)});
   const foglie=cand.filter(e=>!cand.some(x=>x!==e&&e.contains(x)));

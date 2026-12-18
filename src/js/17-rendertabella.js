@@ -96,7 +96,6 @@ const BOLLE=[
   {id:'fisse',ico:'fisse',nome:'Spese fisse',colore:'var(--azzurro)',filtro:m=>!m.giro&&bollaMov(m)==='fisse',spiega:'spese generiche, bollette e abbonamenti'},
   {id:'fiscali',ico:'fiscali',nome:'Spese per attività',colore:'var(--cappuccino)',filtro:m=>!m.giro&&bollaMov(m)==='fiscali',spiega:'Inarcassa, tasse e spese per l\'attività (escono dal Revolut)'}];
 let HM=null;
-function movMese(a,m){return S.movimenti.filter(x=>annoDi(x.data)===a&&meseDi(x.data)===m)}
 // tetto mensile delle spese variabili: S.impostazioni.tetto[anno]={base, m:{mese:importo}}
 // Paolo 16/12: i soldi girati su Unicredit dagli altri conti si aggiungono anche al budget delle variabili del mese
 function tettoMese(a,k){const v=tettoMese0(a,k);return v==null?null:v+aggiuntiUni(a,[k])}

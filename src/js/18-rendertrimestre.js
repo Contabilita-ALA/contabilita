@@ -1,15 +1,4 @@
 /* Toglie le ultime righe delle liste che non stanno nel riquadro e le somma in "altre" */
-function adattaListe(){
-  document.querySelectorAll('[data-fit-lista]').forEach(L=>{
-    const box=L.closest('.tq-p'), altro=L.querySelector('[data-fit-altro]'); if(!box||!altro) return;
-    let n=+altro.dataset.n||0, v=+altro.dataset.v||0;
-    const scrivi=()=>{if(n>0){const lab=altro.querySelector('.tq-cr-n,.tq-ar-n');if(lab)lab.textContent=`altre ${n} voci`;altro.lastElementChild.textContent=euro(v);altro.style.display=''}else altro.style.display='none'};
-    scrivi();
-    let righe=[...L.querySelectorAll('[data-fit-v]')];box.scrollTop=0;
-    const trabocca=()=>box.scrollHeight>box.clientHeight+1||L.scrollHeight>L.clientHeight+1;
-    while(trabocca()&&righe.length>0){const r=righe.pop();v+=+r.dataset.fitV;n++;r.remove();scrivi()}
-  });
-}
 const euroK=v=>v>=1000?'€ '+(v/1000).toFixed(1).replace('.',',')+'k':'€ '+Math.round(v);
 /* ---- Infografica del mese (o dell'anno) in cima a Movimenti ---- */
 function mesiSel(v){ // '' → tutto l'anno, 'q3' → trimestre, '5' → mese
@@ -92,20 +81,6 @@ function speseUni(a,mesi,id){const r={pag:0,prv:0};for(const x of S.movimenti){i
 function coppiaMedia(a){ // variabili di coppia al mese, media dei mesi chiusi (per le stime dei mesi futuri: tetto + coppia)
   const o=new Date(), oa=o.getFullYear(), fino=a<oa?12:a===oa?o.getMonth():0, aa=fino?a:a-1, n=fino||12;
   let s=0;for(let k=1;k<=n;k++)s+=speseUni(aa,[k],'coppia').pag;return Math.max(0,s/n)}
-function stipendioHome(a,m,giornoOggi,giorniMese){ // riquadro Home: stipendio del mese, speso, rimane
-  const D=dispPeriodo(a,m); if(!D.completo) return null;
-  const F=speseUni(a,[m],'fisse'), V=speseUni(a,[m],'variabili'), bF=BOLLE.find(b=>b.id==='fisse'), bV=BOLLE.find(b=>b.id==='variabili');
-  const tF=F.pag+F.prv, tV=V.pag+V.prv, tt=tF+tV, lim=D.bud, d=lim-tt, puoi=Math.max(0,lim-tF), scala=Math.max(lim,tt,1), w=v=>Math.max(0,v)/scala*100;
-  const pag=F.pag+V.pag, prv=F.prv+V.prv;
-  const over=tt>lim+0.5?`<b class="over" style="left:${lim/scala*100}%;width:${100-lim/scala*100}%"></b><em style="left:${lim/scala*100}%"></em>`:'';
-  const alGiorno=giornoOggi&&d>0?d/(giorniMese-giornoOggi+1):null;
-  const html=`<div class="h-stip" data-act="stip-mov" title="Stipendio = netto del trimestre precedente ÷ 3 (solo Unicredit). Spese = fisse e variabili uscite da Unicredit. Clicca per vedere i movimenti del mese.">
-    <div class="hs-r1"><small>Stipendio del mese</small><span class="im-st ${d>=-0.5?'ok':'no'}">${d>=-0.5?'restano '+euro(Math.max(0,d)):'sfori '+euro(-d)}</span></div>
-    <div class="hs-r2"><b>${euro(lim)}</b><span title="Pagate ${euro(pag)}${prv>0.5?' + previste '+euro(prv):''}">spese <b>${euro(tt)}</b></span></div>
-    <div class="im-g-bar lim im-u-bar"><i class="p" style="--b:${bF.colore};width:${w(F.pag)}%"></i><i class="v" style="--b:${bF.colore};width:${w(F.prv)}%"></i><i class="p" style="--b:${bV.colore};width:${w(V.pag)}%"></i><i class="v" style="--b:${bV.colore};width:${w(V.prv)}%"></i>${over}<em class="im-m-tacca" style="left:${Math.min(tF,scala)/scala*100}%"></em></div>
-    <div class="hs-r4"><span><i style="--b:${bF.colore}"></i>fisse ${euro(tF)}</span><span><i style="--b:${bV.colore}"></i>variabili ${euro(tV)} di ${euro(puoi)}</span></div></div>`;
-  return {html,d,alGiorno};
-}
 // Paolo 26/11: "al 85%" → "all'85%" (anche 8%, 11%, 80-89%)
 function alPerc(f){const n=Math.round(f*100);return (n===8||n===11||(n>=80&&n<=89)?"all'":'al ')+n+'%'}
 function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23/11): mese di oggi, sopra la colonna del mese
@@ -344,23 +319,4 @@ function spark(vals,mc,tipo){
     v.forEach((x,i)=>{if(x<-0.005)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${z}" y2="${Y(x)}" class="l-neg"/>`});
   }
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
-}
-function contiCompatti(selez){
-  const {mc,reali,prev}=infoOggi(), R=reali[mc], P=prev[12];
-  return contiVisibili().map(c=>{
-    let tit=c.nome, cifra=R[c.id], riga='', allarme='';
-    if(c.tipo==='carta'){tit+=` · ${MESI3[mc-1]}`;riga=`esce dal conto a ${MESI[mc%12]}`}
-    else if(c.tipo==='cointestato'){const q=c.quota??1;tit=(c.id==='COINTESTATO'?'Cointestato':c.nome)+' · tua quota';cifra=R[c.id]*q;riga=`saldo conto ${euro(R[c.id])}`}
-    else{
-      if(c.id==='REVOLUT')tit='Revolut · accantonati';
-      const carta=c.tipo==='conto'?S.conti.find(x=>x.tipo==='carta'&&x.addebito===c.id):null;
-      if(carta){tit=(c.id==='CONTO'?'Unicredit':c.nome)+' · disponibile';cifra=R[c.id]-R[carta.id];riga=`sul conto ${euro(R[c.id])}<br>carte da addebitare ${euro(R[carta.id])}`}
-      else riga=`previsto al 31/12: ${euroH(P[c.id])}`;
-      const neg=prev.slice(1).find(r=>r[c.id]<-0.005);
-      if(neg) allarme=`<div class="cc-allarme" title="A ${MESI[neg.mese-1]} andrebbe a ${euro(neg[c.id])}${c.tipo==='salvadanaio'?': hai accantonato meno di quanto devi pagare':''}">⚠ a ${MESI[neg.mese-1]} va a ${euro(neg[c.id])}</div>`;
-      if(c.tipo==='deposito'&&!(S.impostazioni.saldiIniziali[S.anno]||{})[c.id]&&!S.movimenti.some(m=>annoDi(m.data)===S.anno&&(m.conto===c.id||m.verso===c.id))) riga='saldo iniziale da inserire';
-    }
-    return `<div class="cc ${selez&&selez===c.id?'sel':''}" style="--tape:${c.colore}" data-conto="${c.id}" title="${c.tipo==='cointestato'?'Movimenti nella pagina Conto cointestato':'Clicca per vedere i movimenti di questo conto'}">
-      <div class="cc-nome">${ico(c.tipo)}${esc(tit)}</div><div class="cc-cifra">${euroH(cifra)}</div><div class="cc-riga">${riga}</div>${allarme}</div>`;
-  }).join('');
 }

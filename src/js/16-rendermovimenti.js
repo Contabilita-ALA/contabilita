@@ -38,6 +38,7 @@ function adattaLarghezza(){
     if(document.documentElement.scrollWidth<=lim()+1)break;
     const L=lim();let fatto=false;
     for(const c of main.children){
+      if(c.hasAttribute('data-no-adatta'))continue;
       const fuori=[...c.querySelectorAll('*'),c].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>L+1});
       if(!fuori.length)continue;
       const left=c.getBoundingClientRect().left,dx=Math.max(...fuori.map(e=>e.getBoundingClientRect().right))-left;
@@ -49,6 +50,7 @@ function adattaLarghezza(){
   const taglia=e=>e.scrollWidth>e.clientWidth;
   const tagliati=c=>{adattaTesti(c);return [...c.querySelectorAll('*')].filter(e=>{if(/^(INPUT|SELECT|OPTION|TEXTAREA|svg|path)$/i.test(e.tagName)||!e.textContent.trim()||!e.offsetParent)return false;const s=getComputedStyle(e);return (s.textOverflow==='ellipsis'||s.overflowX==='hidden')&&s.whiteSpace!=='normal'&&taglia(e)}).length};
   for(const c of main.children){
+    if(c.hasAttribute('data-no-adatta'))continue;
     let n=tagliati(c);if(!n)continue;
     let z=+c.dataset.zoom||1,best=[n,z];
     while(n&&z>0.7){z=Math.round((z-0.03)*1000)/1000;c.style.zoom=z;c.style.setProperty('--mz',z);n=tagliati(c);if(n<best[0])best=[n,z]}
