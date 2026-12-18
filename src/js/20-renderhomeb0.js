@@ -106,7 +106,7 @@ function disegnaFinestra(){
     <div class="tipi">${[['uscita','Uscita'],['entrata','Entrata (non da fattura)'],['giro','Giroconto'],...(b.id?[]:[['coi','Cointestato']])].map(([k,n])=>`<button data-tipo="${k}" class="${b.tipo===k?'on':''}">${n}</button>`).join('')}</div>
     <div class="importo"><span>€</span><input id="m-imp" inputmode="decimal" placeholder="0,00" title="Puoi scrivere anche una somma, es. 3,50+4,99+6,79: premi Invio per il totale" value="${b.imp===''||isNaN(b.imp)?'':numIt(b.imp)}"><small id="m-imp-som"></small></div>
     <div class="campi">
-      <label>Data<input type="date" id="m-data" value="${b.data}"></label>
+      <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label class="spunta" style="align-self:end"><input type="checkbox" id="m-ok" ${b.ok?'checked':''}> ${b.tipo==='entrata'?'Incassata':'Pagata'}</label>
       <label class="largo">Dettaglio<input id="m-det" value="${esc(b.det)}" placeholder="es. LIDL, BOLLETTA GAS…"></label>
       ${giro?'':`<label>Categoria${pickCat(b.cat)}</label>`}
@@ -147,7 +147,7 @@ function disegnaFinestraCoi(){
     <div class="co-tipo">${[['add','Esce dal cointestato'],['acc','Entra nel cointestato']].map(([k,n])=>`<button data-coi-v="${k}" class="${b.coiV===k?'on '+k:''}">${n}</button>`).join('')}</div>
     <div class="importo"><span>€</span><input id="m-imp" inputmode="decimal" placeholder="0,00" title="Puoi scrivere anche una somma, es. 3,50+4,99+6,79: premi Invio per il totale" value="${b.imp===''||isNaN(b.imp)?'':numIt(b.imp)}"><small id="m-imp-som"></small></div>
     <div class="campi">
-      <label>Data<input type="date" id="m-data" value="${b.data}"></label>
+      <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label class="spunta" style="align-self:end"><input type="checkbox" id="m-ok" ${b.ok?'checked':''}> Fatta (non solo prevista)</label>
       <label>Categoria<input id="c-cat" list="c-cats" value="${esc(b.cat||'')}" placeholder="es. Rata mutuo, Bonifico Paolo"><datalist id="c-cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
       <label>Dettaglio<input id="m-det" value="${esc(b.det||'')}" placeholder="se diverso dalla categoria"></label>
@@ -163,8 +163,8 @@ function disegnaFinestraCoi(){
 }
 function leggiFinestra(){
   const b=bozza;
-  if(b.tipo==='coi'){b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=$('#m-data').value;b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();b.cat=$('#c-cat').value.trim();return}
-  b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=$('#m-data').value;b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();
+  if(b.tipo==='coi'){b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=parseData($('#m-data').value)||'';b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();b.cat=$('#c-cat').value.trim();return}
+  b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=parseData($('#m-data').value)||'';b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();
   b.conto=$('#m-conto').value;b.nota=$('#m-nota').value;b.rip=$('#m-rip').checked;
   if($('#m-altri'))b.altri=$('#m-altri').value.trim();if($('#m-rimb')){const v=$('#m-rimb').value;b.rimb=v===''||v==='-'?v:+v}
   if($('#m-cat'))b.cat=$('#m-cat').value;if($('#m-verso'))b.verso=$('#m-verso').value;
@@ -213,7 +213,7 @@ function disegnaFattura(){
     <div class="importo"><span>€</span><input id="f-prest" inputmode="decimal" placeholder="prestazione" value="${b.prest===''?'':numIt(b.prest)}"></div>
     <div class="campi f-3">
       <label>N.<input id="f-n" inputmode="numeric" value="${b.n}"></label>
-      <label>Data<input type="date" id="f-dinc" value="${b.dataInc}" title="Una sola data per fattura e incasso (anche prevista): quando arrivano i soldi basta la spunta Incassata"></label>
+      <label>Data<input id="f-dinc" value="${b.dataInc?dataIt(b.dataInc):''}" placeholder="gg/mm/aaaa" autocomplete="off" title="Una sola data per fattura e incasso (anche prevista): quando arrivano i soldi basta la spunta Incassata"></label>
       <label>Cliente / riferimento<input id="f-rif" value="${esc(b.rif)}"></label>
     </div>
     <div class="campi f-3b">
@@ -235,7 +235,7 @@ function disegnaFattura(){
   setTimeout(()=>$('#f-prest')&&$('#f-prest').focus(),20);
 }
 function calcoliFattura(){
-  const p=parseNum($('#f-prest').value), data=$('#f-dinc').value||oggiISO();
+  const p=parseNum($('#f-prest').value), data=parseData($('#f-dinc').value)||oggiISO();
   if(!(p>0)){$('#f-calc').innerHTML='<span>Scrivi l\'importo della prestazione per vedere i calcoli.</span><b></b>';return}
   const c=calcFattura({prest:p,data}), ni=parseNum($('#f-nonimp').value)||0;
   $('#f-calc').innerHTML=`<span>Bollo (oltre € 77,47)</span><b>${euro(c.bollo)}</b>
@@ -250,7 +250,7 @@ function salvaFattura(){
   const b=bozzaF;
   b.tipo=$('#f-tipo')?$('#f-tipo').value:b.tipo;b.prest=parseNum($('#f-prest').value);b.n=parseInt($('#f-n').value)||b.n;const d0=b.data,i0=b.dataInc;b.rif=$('#f-rif').value.trim();
   b.nonImp=parseNum($('#f-nonimp').value)||0;if(b.nonImp<0){toast('Le spese non imponibili devono essere positive');return}
-  b.incassata=$('#f-inc').checked;b.dataInc=$('#f-dinc').value;b.data=b.dataInc; // Paolo 18/12: una sola data per fattura e incasso
+  b.incassata=$('#f-inc').checked;b.dataInc=parseData($('#f-dinc').value)||'';b.data=b.dataInc; // Paolo 18/12: una sola data per fattura e incasso
   const fc=[...document.querySelectorAll('#f-conto')].find(x=>x.closest('label')); // il filtro dei Movimenti ha lo stesso id: prendo quello della finestra
   if(fc)b.conto=fc.value||b.conto;if($('#f-rip'))b.rip=$('#f-rip').checked;
   if(!(b.prest>0)){toast('Scrivi l\'importo della prestazione');return}

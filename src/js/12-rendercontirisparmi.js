@@ -125,7 +125,7 @@ function mesiDeposito(c){ // il 1° di ogni mese (dal primo mese con soldi sul d
 function apriAggDeposito(id){
   const c=S.conti.find(x=>x.id===id); if(!c) return;
   const oggi=oggiISO(), t=tassoAl(c,oggi), M=mesiDeposito(c);
-  const riga=(d,mov,altra)=>`<div class="r" data-dp-r="${altra?'':d}">${altra?`<span><input type="date" class="dp-d" value="" title="Un altro giorno"></span>`:`<span>${d.slice(8)==='01'?'1°':+d.slice(8)} ${MESI[+d.slice(5,7)-1]}</span>`}<span class="n dp-app"></span><span class="dp-eur">€<input class="dp-v" inputmode="decimal" value="${mov?numIt(saldoContoAl(c.id,d)):''}" placeholder="${altra?'saldo':'saldo al 1°'}"></span><span class="n dp-int"></span></div>`;
+  const riga=(d,mov,altra)=>`<div class="r" data-dp-r="${altra?'':d}">${altra?`<span><input class="dp-d" value="" placeholder="gg/mm/aaaa" data-sd-fmt="gma" autocomplete="off" title="Un altro giorno"></span>`:`<span>${d.slice(8)==='01'?'1°':+d.slice(8)} ${MESI[+d.slice(5,7)-1]}</span>`}<span class="n dp-app"></span><span class="dp-eur">€<input class="dp-v" inputmode="decimal" value="${mov?numIt(saldoContoAl(c.id,d)):''}" placeholder="${altra?'saldo':'saldo al 1°'}"></span><span class="n dp-int"></span></div>`;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra dp-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>Aggiorna il saldo di ${esc(c.nome)}</h3>
     <p class="aiuto">Il 1° di ogni mese scrivi il saldo che vedi sul conto. La differenza con il saldo che conosce l'app viene registrata come <b>interessi</b> del mese prima: un movimento sul deposito, fuori da spese ed entrate. Le righe già scritte si possono correggere.</p>
@@ -137,7 +137,7 @@ function apriAggDeposito(id){
   </div></div>`;
   aggiornaDpConto(c.id);const v=[...document.querySelectorAll('.dp-tab .dp-v')].find(x=>!x.value);if(v)v.focus();
 }
-function righeDp(){return [...document.querySelectorAll('.dp-tab .r[data-dp-r]')].map(r=>{const d=r.dataset.dpR||(r.querySelector('.dp-d')||{}).value||'', tx=r.querySelector('.dp-v').value.trim();return {r,d,tx,v:tx?parseNum(tx):NaN}})}
+function righeDp(){return [...document.querySelectorAll('.dp-tab .r[data-dp-r]')].map(r=>{const d=r.dataset.dpR||parseData((r.querySelector('.dp-d')||{}).value||'')||'', tx=r.querySelector('.dp-v').value.trim();return {r,d,tx,v:tx?parseNum(tx):NaN}})}
 function calcolaDp(id){ // simula le righe in ordine: ogni riga sostituisce l'eventuale aggiornamento già fatto in quella data
   const L=righeDp().filter(x=>x.d).sort((x,y)=>x.d<y.d?-1:1), base=S.movimenti.filter(x=>!(x.conto===id&&x.aggSaldo&&L.some(l=>l.d===x.data&&l.tx)));
   const salvo=S.movimenti;S.movimenti=base.slice();const out=[];

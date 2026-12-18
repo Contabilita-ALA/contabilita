@@ -2,7 +2,7 @@
 // Un solo componente per tutti i campi: si apre quando il campo prende il fuoco, scrivere a mano continua a funzionare.
 // Il giorno scelto viene scritto nel campo nello stesso formato che il campo già usa (gg/mm/aaaa, gg/mm/aa, gg/mm o, per i
 // campi di tipo date, aaaa-mm-gg) e il campo riceve un evento change: i salvataggi esistenti non cambiano.
-var SD_CAMPI='input[type="date"],input[data-f="data"],input[data-cf="data"],#ma-data,input[data-lo][data-k="data"],input[data-rad-al],input[data-rad-dal]';
+var SD_CAMPI='input[type="date"],#m-data,#f-dinc,.dp-d,input[data-f="data"],input[data-cf="data"],#ma-data,input[data-lo][data-k="data"],input[data-rad-al],input[data-rad-dal]';
 var SD={el:null,mese:null,box:null};
 
 function sdFormato(el){
