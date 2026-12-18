@@ -1,0 +1,17 @@
+/* ===== Selettore a calendario dei campi data (27-selettore-data.js) */
+input[type="date"]::-webkit-calendar-picker-indicator{display:none}
+.sd{position:fixed;z-index:400;width:252px;padding:12px 12px 10px;background:var(--carta);border-radius:16px;box-shadow:0 0 0 1px var(--grigino),0 12px 32px rgba(34,64,59,.16);font-size:var(--f-piccolo,13px);color:var(--inchiostro);user-select:none}
+.sd header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sd header b{font-weight:700;font-size:var(--f-testo,14px)}
+.sd header button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font-size:18px;line-height:1;cursor:pointer}
+.sd header button:hover{background:var(--panna)}
+.sd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.sd-g small{font-size:11px;color:var(--grigio);padding:2px 0 4px}
+.sd-g button{height:30px;border:0;border-radius:50%;background:none;color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.sd-g button:hover{background:var(--panna)}
+.sd-g button.fe{color:var(--grigio)}
+.sd-g button.oggi{box-shadow:inset 0 0 0 1.5px var(--inchiostro)}
+.sd-g button.sel{background:var(--inchiostro);color:#fff;font-weight:700}
+.sd footer{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--grigino)}
+.sd footer button{border:0;border-radius:999px;padding:4px 12px;background:var(--menta);color:var(--inchiostro);font:inherit;font-weight:600;cursor:pointer}
+.sd footer small{font-size:11px;color:var(--grigio)}
