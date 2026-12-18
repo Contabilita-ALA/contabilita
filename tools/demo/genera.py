@@ -51,7 +51,7 @@ for m in range(1,13):
   if m%3==0:F.append(("RADAMES","",R.randint(50,60)*100,d(m,28)))
   # cointestato
   C.append({"data":d(m,5),"cat":"RATA MUTUO","ogg":"RATA MUTUO","add":620,"acc":0})
-  C.append({"data":d(m,3),"cat":"VERSAMENTO","ogg":"VERSAMENTO MIO","add":0,"acc":400})
+  C.append({"data":d(m,3),"cat":"BONIFICO PAOLO","ogg":"BONIFICO PAOLO","add":0,"acc":400})
   C.append({"data":d(m,3),"cat":"VERSAMENTO","ogg":"VERSAMENTO PARTNER","add":0,"acc":400})
   C.append({"data":d(m,R.randint(8,25)),"cat":"SPESA CASA","ogg":"SPESA CASA","add":R.randint(60,180),"acc":0})
 for m,g in((6,30),(11,30)):
