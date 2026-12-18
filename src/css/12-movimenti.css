@@ -1,0 +1,57 @@
+/* ---- Movimenti: righe in lettura (estratto conto), riga in modifica, inserimento rapido ---- */
+.mov tr.mv-r td{height:34px;padding-top:0;padding-bottom:0;border-bottom:1px solid var(--linea);white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
+.mov tr.mv-r [data-ed]{cursor:text}
+.mov tr.mv-r:hover td{background:var(--grigino)}
+.mov tr.mv-r td[data-ed]:hover{box-shadow:inset 0 -1.5px 0 var(--grigio-chiaro)}
+.mov .mv-d{color:var(--grigio);font-variant-numeric:tabular-nums;text-align:left;padding-left:10px}
+.mov .mv-t{display:table-cell}
+.mov .mv-det{font-weight:500;letter-spacing:.1px;overflow:hidden;text-overflow:ellipsis}
+.mov .mv-t .chip-alt{margin-left:8px;vertical-align:1px}
+.mov .mv-e{text-align:right;padding-right:12px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.mov .mv-e.calc{display:table-cell;background:none;border-radius:0;font-weight:700}
+.mov .mv-e.calc::after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--calcolato-forte,var(--salvia));margin-left:6px;vertical-align:2px}
+.mov .mv-c{padding-left:10px;overflow:hidden;text-overflow:ellipsis}
+.mov .sw{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);margin-right:8px;vertical-align:0}
+.mov .mv-giro{font-size:var(--f-piccolo);font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--grigio)}
+.mov .mv-per{margin-left:8px;font-size:var(--f-piccolo);color:var(--inchiostro)}
+.mov .mv-k{padding-left:6px;font-size:var(--f-piccolo);letter-spacing:.1px;color:var(--testo-2,var(--grigio))}
+.mov .mv-fr{color:var(--grigio)}
+.mov .mv-n{padding-left:10px}
+.mov .mv-nota{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:5px;background:var(--c,var(--grigino));color:var(--inchiostro);vertical-align:middle;line-height:1.4}
+.mov .mv-vuoto{color:var(--grigio);font-style:italic;font-weight:400}
+.mov tr.mv-r.prev td{color:var(--grigio)}
+.mov tr.mv-r.prev .mv-det{font-weight:400}
+.mov tr.mv-r .c-act button{opacity:0;transition:opacity .12s}
+.mov tr.mv-r:hover .c-act button,.mov tr.mv-r .c-act button:focus-visible{opacity:1}
+.mov tr.mv-r .tg-rip:not(.on){opacity:0}
+.mov tr.mv-r:hover .tg-rip{opacity:1}
+.mov tr.mv-ed td{background:var(--carta);box-shadow:inset 0 1px 0 var(--inchiostro),inset 0 -1px 0 var(--inchiostro)}
+.mov tr.mv-ed td:first-child{box-shadow:inset 3px 0 0 var(--inchiostro),inset 0 1px 0 var(--inchiostro),inset 0 -1px 0 var(--inchiostro)}
+@keyframes mvNuovo{from{background:var(--giallo)}to{background:transparent}}
+.mov tr.nuovo td{animation:mvNuovo 1.6s ease-out}
+
+/* inserimento rapido */
+.mv-add{display:grid;grid-template-columns:auto 104px minmax(180px,1fr) 112px minmax(150px,.8fr) 130px auto auto;gap:8px;align-items:center;margin-top:8px;padding:6px 8px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
+.mv-add.riempito{background:var(--giallo-ch)}
+.mv-add-t{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.8px;color:var(--grigio);padding:0 4px}
+.mv-add input,.mv-add select{height:30px;border:1px solid var(--cella-bordo,var(--linea));background:var(--panna);border-radius:7px;padding:0 8px;font:inherit;font-size:var(--f-testo);min-width:0;width:100%}
+.mv-add input:focus,.mv-add select:focus{outline:2px solid var(--inchiostro);outline-offset:-1px;background:#fff}
+.mv-add .ma-det{text-transform:uppercase}
+.mv-add .ma-det::placeholder{text-transform:none}
+.mv-add .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.mv-add .btn{height:30px;padding:0 14px}
+.mv-add-h{font-size:var(--f-mini);color:var(--grigio);white-space:nowrap}
+.mv-add-h kbd{font:inherit;border:1px solid var(--grigio-chiaro);border-radius:4px;padding:0 4px;background:var(--carta)}
+@media (max-width:1500px){.mv-add-h{display:none}.mv-add{grid-template-columns:auto 96px minmax(160px,1fr) 100px minmax(130px,.8fr) 110px auto}}
+/* intestazioni allineate al contenuto: testo a sinistra, importi a destra */
+.mov thead th:nth-child(2),.mov thead th:nth-child(3),.mov thead th:nth-child(6),.mov thead th:nth-child(7),.mov thead th:nth-child(8){text-align:left;padding-left:10px}
+.mov thead th:nth-child(5){text-align:right;padding-right:12px}
+/* Paolo 18/12: i titoli dei gruppi in testa (Conti, mese) non più stretti nella curva del riquadro:
+   diventano una didascalia sopra il riquadro, allineata al testo delle celle */
+.tgx-g{background:transparent;border-radius:0;overflow:visible;box-shadow:none}
+.tgx-g .tgx-gh,.tgx-g.gc .tgx-gh,.tgx-g.gm .tgx-gh{background:none;border:0;padding:0 12px 6px;font-size:var(--f-mini)}
+.tgx-g .tgx-r{background:#fff;border-radius:var(--r-card,16px);overflow:hidden;box-shadow:var(--ombra-card,none)}
+.tgx-g .tgx-r>.tgx-c:first-child{border-left:0}
+/* 18/12: il dettaglio non si taglia mai: se è lungo va a capo e la riga si alza (l'elenco scorre comunque) */
+.mov tr.mv-r td.mv-t{white-space:normal;line-height:1.3;padding-top:6px;padding-bottom:6px}
+.mov tr.mv-r td.mv-t .mv-det{overflow:visible;text-overflow:clip}

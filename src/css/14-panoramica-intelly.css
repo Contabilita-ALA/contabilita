@@ -1,0 +1,110 @@
+/* ===== Panoramica (18/12, rifatta su una griglia unica)
+   Griglia: 4 colonne uguali + colonna del calendario; un solo passo (16px) per spazi e margini, un solo raggio (16px).
+   Riga 1 titolo · riga 2 i quattro riquadri · riga 3 due pannelli che occupano due colonne ciascuno, allineati ai riquadri.
+   Ogni riquadro ha la stessa anatomia (etichetta, cifra, dettaglio, grafico, asse); ogni elenco la stessa riga. */
+main:has(>.pn){padding:0}
+.pn{--g:16px;--r:16px;--sub:color-mix(in srgb,var(--inchiostro) 62%,transparent);
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:auto repeat(2,minmax(0,clamp(112px,14vh,136px))) minmax(0,1fr);gap:var(--g);
+  height:calc(100vh - var(--top-h,56px) - var(--avviso-h,0px));min-height:620px;padding:20px 24px 24px;box-sizing:border-box;color:var(--inchiostro)}
+.pn [hidden]{display:none!important}
+.pn-testa{grid-column:1/-1;display:flex;align-items:baseline;gap:18px;min-width:0}
+.pn-testa h1{margin:0;white-space:nowrap}
+.pn-testa p{margin:0;font-size:var(--f-testo);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-testa p b{color:var(--inchiostro);font-weight:700}
+/* etichette: stesso maiuscoletto per riquadri e pannelli */
+.pn h2,.pn h3{margin:0;font:700 11px/1.2 var(--font-titoli);font-variant-caps:normal;letter-spacing:.07em;text-transform:uppercase;color:var(--inchiostro);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-link{border:0;background:none;padding:0;font:600 12px var(--font);color:var(--inchiostro);cursor:pointer;white-space:nowrap}
+.pn-link:hover{text-decoration:underline;text-underline-offset:3px}
+/* --- riquadri */
+.pn-k{border-radius:var(--r);padding:16px 18px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;cursor:pointer;overflow:hidden;transition:box-shadow .15s}
+.pn-k:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inchiostro) 22%,transparent)}
+.pn-k1{grid-column:1;grid-row:2/4;background:var(--giallo-ch)}
+.pn-ks .pn-big{margin-top:12px}
+.pn-kE{grid-column:2;grid-row:2;background:var(--salvia-ch)}.pn-kS{grid-column:3;grid-row:2;background:var(--corallo-ch)}
+.pn-kF{grid-column:2;grid-row:3;background:var(--azzurro-ch)}.pn-kT{grid-column:3;grid-row:3;background:var(--cappuccino-ch)}
+.pn-sub b{color:var(--inchiostro);font-weight:700;font-size:13px}
+/* il conto del budget: una piccola sottrazione in fondo al riquadro grande */
+.pn-conto{margin:auto 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.pn-conto div{display:flex;justify-content:space-between;gap:16px;padding:clamp(4px,1vh,9px) 0;border-top:1px solid color-mix(in srgb,var(--inchiostro) 12%,transparent)}
+.pn-conto div:first-child{border-top:0}
+.pn-conto dt,.pn-conto dd{white-space:nowrap}.pn-conto dt{color:var(--sub)}.pn-conto dd{margin:0;font-weight:600}
+.pn-conto div.t{border-top:1.5px solid var(--inchiostro);padding-top:10px}.pn-conto div.t dt{color:var(--inchiostro);font-weight:700}.pn-conto div.t dd{font-weight:800}
+.pn-conto dd.neg{color:var(--rosso)}
+.pn-big.pn-hero{font-size:40px;margin-top:12px}
+/* i conti: una tabella le cui righe si dividono l'altezza; il grafico di ogni conto nella sua riga */
+.pn-conti{grid-column:1/3;grid-row:4;cursor:default}
+.pn-ct{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
+.pn-ct-h,.pn-ct-r{display:grid;grid-template-columns:minmax(0,1.7fr) 108px 108px minmax(0,1.2fr);column-gap:24px;align-items:center}
+.pn-ct-h{padding-bottom:6px;font-size:11px;color:var(--sub)}.pn-ct-h span:nth-child(2),.pn-ct-h span:nth-child(3){text-align:right}
+.pn-ct-r{flex:1 1 0;min-height:40px;border-top:1px solid var(--grigino);font-variant-numeric:tabular-nums}
+.pn-ct-r>b,.pn-ct-r>span:nth-child(3){text-align:right;white-space:nowrap}
+.pn-ct-r>b{font:700 16px var(--font-titoli)}.pn-ct-r>span:nth-child(3){font-size:14px;color:var(--sub)}
+.pn-ct-r .neg{color:var(--rosso)}
+.pn-ct-n{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:10px;align-items:baseline;min-width:0}
+.pn-ct-n i{width:8px;height:8px;border-radius:2px;background:var(--c);align-self:center}
+.pn-ct-n b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-ct-n small{grid-column:2;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-ct-t{border-top:1.5px solid var(--inchiostro)}.pn-ct-t>span:nth-child(3){color:var(--inchiostro);font-weight:600}
+.pn-ct-g{align-self:stretch;margin:8px 0}
+.pn-ct-g rect{fill:color-mix(in srgb,var(--inchiostro) 38%,transparent)}.pn-ct-g rect.p{fill:color-mix(in srgb,var(--inchiostro) 12%,transparent)}.pn-ct-g rect.o{fill:var(--inchiostro)}
+.pn-ct-g rect.neg{fill:color-mix(in srgb,var(--rosso) 60%,transparent)}.pn-ct-g rect.hit{fill:transparent}.pn-ct-g line.b{stroke:color-mix(in srgb,var(--inchiostro) 18%,transparent)}
+.pn-big{display:block;margin-top:10px;font:700 26px/1.1 var(--font-titoli);font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.pn-big.neg{color:var(--rosso)}
+.pn-sub{margin:4px 0 0;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pn-gr{flex:1;min-height:24px;margin-top:14px}
+.pn-gr svg{display:block;overflow:visible}
+.pn-gr rect{fill:color-mix(in srgb,var(--inchiostro) 45%,transparent)}
+.pn-gr rect.p{fill:color-mix(in srgb,var(--inchiostro) 14%,transparent)}
+.pn-gr rect.o{fill:var(--inchiostro)}
+.pn-gr rect.neg{fill:color-mix(in srgb,var(--rosso) 60%,transparent)}.pn-gr rect.neg.o{fill:var(--rosso)}
+.pn-gr rect.hit{fill:transparent}
+.pn-gr line.b{stroke:color-mix(in srgb,var(--inchiostro) 18%,transparent);stroke-width:1}
+.pn-ax{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+/* --- pannelli */
+.pn-p{background:var(--carta);border-radius:var(--r);padding:14px 18px 6px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pn-p>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:6px}
+.pn-l{grid-row:3}
+.pn-ul{grid-column:3;grid-row:4}
+
+.pn-lista{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.pn-vuoto,.pn-nota{margin:0;padding:10px 0;font-size:12px;color:var(--sub)}
+.pn-nota{padding:0 0 4px}
+/* una riga di elenco, uguale nelle due colonne: data · descrizione · importo, alta 38px, separata da un filo */
+.pn-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;flex:0 0 58px;border-top:1px solid var(--grigino);font-size:13px;cursor:pointer}
+.pn-r:first-child{border-top:0}
+.pn-r:hover .pn-rn{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grigio-chiaro)}
+.pn-d{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn-rt{min-width:0;display:grid;gap:1px}.pn-rn{min-width:0;font-weight:500;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} /* 18/12: il dettaglio va a capo (fino a 2 righe) invece di tagliarsi; righe tutte alte uguali */.pn-rt>small{padding-left:16px;font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pn-rt i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:8px;vertical-align:0}
+.pn-rt small{font-size:12px;font-weight:400;color:var(--sub)}
+.pn-r>b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pn-r>b.pos{color:var(--verde)}
+/* --- colonna del calendario: allineata ai riquadri in alto e ai pannelli in basso */
+.pn-dx{display:contents}
+.pn-cal{grid-column:4;grid-row:2/4}.pn-day{grid-column:4;grid-row:4}
+.pn-cal{padding-bottom:10px}
+.pn-cal>header h3{text-align:center;flex:1}
+.pn-cal>header button{width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font-size:17px;line-height:1;cursor:pointer}
+.pn-cal>header button:hover{background:var(--panna)}
+.pn-cg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(0,1fr);text-align:center;align-items:center}
+.pn-cg>small{align-self:end}
+.pn-cg small{font-size:11px;color:var(--sub);padding:2px 0 4px}
+.pn-cg button{position:relative;height:100%;max-height:32px;border:0;border-radius:50%;background:none;color:inherit;font:500 12.5px var(--font);font-variant-numeric:tabular-nums;cursor:pointer;aspect-ratio:1;justify-self:center;padding:0 0 4px}
+.pn-cg button:hover{background:var(--panna)}
+.pn-cg button.fe{color:var(--sub)}
+.pn-cg button.oggi{box-shadow:inset 0 0 0 1.5px var(--inchiostro)}
+.pn-cg button.sel{background:var(--inchiostro);color:#fff}
+.pn-cg button i{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:2px}
+.pn-cg button u{width:4px;height:4px;border-radius:50%;background:var(--c)}
+.pn-cg button u.pr{opacity:.45}
+.pn-cg button.sel u{background:#fff}
+/* schermi più bassi o più stretti */
+@media (max-width:1300px){.pn{padding:16px 18px 18px}.pn-big{font-size:22px}.pn-big.pn-hero{font-size:32px}.pn-ct-h,.pn-ct-r{grid-template-columns:minmax(0,1.6fr) 92px 92px minmax(0,1fr);column-gap:16px}}
+@media (max-height:760px){.pn{grid-template-rows:auto repeat(2,minmax(0,100px)) minmax(0,1fr)}.pn-big{font-size:22px}}
+body.mob .pn{display:flex;flex-direction:column;height:auto}
+.pn-rt i.pr{opacity:.4}
+.pn h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--sub);font-size:12px}
+.pn-ct-t .pn-ct-n i{visibility:hidden}
+.pn-k>*{flex-shrink:0}
+.pn-rn{position:relative;padding-left:16px}.pn-rn>i{position:absolute;left:0;top:.42em;margin:0!important}

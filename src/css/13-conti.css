@@ -1,0 +1,94 @@
+/* ---- Conti e risparmi a colonne, come Trimestri (Paolo 18/12) ---- */
+.cr5 .t4-g{grid-template-columns:150px repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(5,minmax(0,1fr))}
+.cr5 .t4-h b{display:flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis}
+.cr5 .t4-h small{overflow:hidden;text-overflow:ellipsis}
+.cr5 .t4-h.cl{cursor:pointer}
+.cr5-dot{width:10px;height:10px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.cr5 .t4-c .v.neg{color:var(--rosso)}
+.cr5 .t4-c .s .dp-btn{font:700 inherit/inherit var(--font);font-size:inherit;border:0;background:none;padding:0;color:var(--inchiostro);cursor:pointer}.cr5 .t4-c .s .dp-btn.da{color:var(--ambra)}.cr5 .t4-c .s .dp-btn:hover{text-decoration:underline}
+.cr5 .cr5-mm{padding-top:8px;padding-bottom:8px}
+.cr5 .cr5-mm .cr4-colc{display:block;height:100%;min-height:34px}
+.cr5 .cr5-mm .cr4-cols{height:100%}
+/* quanto metti da parte: una striscia di 12 mesi + anno */
+.cr5-risp{flex:none;background:var(--carta);border-radius:18px;padding:10px 14px 12px}
+.cr5-rh{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.cr5-rh>b{font:700 15px var(--font-titoli);white-space:nowrap}
+.cr5-rh>span:not(.cr4-pil){font-size:12px;color:var(--grigio);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr5-rh>span b{color:var(--inchiostro)}
+.cr5-mesi{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,1.4fr);gap:0}
+.cr5-mesi>div{display:flex;flex-direction:column;gap:2px;padding:4px 8px;border-left:1px solid var(--div);min-width:0;font-variant-numeric:tabular-nums}
+.cr5-mesi>div:first-child{border-left:0;padding-left:0}
+.cr5-mesi small{font-size:11.5px;color:var(--grigio);text-transform:capitalize}
+.cr5-mesi b{font:700 15px var(--font-titoli);white-space:nowrap}
+.cr5-mesi .fut b{color:#6f7a73;font-style:italic}
+.cr5-mesi .ora small{color:var(--inchiostro);font-weight:700}
+.cr5-mesi .pos{color:var(--verde)}.cr5-mesi .neg{color:var(--rosso)}
+.cr5-b{display:block;height:5px;border-radius:3px;background:var(--grigino);overflow:hidden}
+.cr5-b i{display:block;height:100%;border-radius:3px;background:var(--salvia)}.cr5-b i.neg{background:var(--corallo)}
+.cr5-mesi .fut .cr5-b i{opacity:.5}
+.cr5-mesi .tot{background:var(--panna);border-radius:10px;border-left:0;margin-left:8px}
+.cr5-n{font-style:normal;font-size:11.5px;color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr5 .cr4-obs{flex:none}
+.cr5 .t4-h b{font-size:16px;align-items:flex-start;line-height:1.2}.cr5 .t4-h b .cr5-dot{margin-top:4px}.cr5 .t4-h b span{min-width:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 18/12: cifre di una riga tutte sulla stessa linea, anche quando la nota sotto va a capo */
+.cr5 .t4-c{justify-content:flex-start;padding-top:12px}.cr5 .t4-c.cr5-mm{justify-content:center}
+.cr5-mesi{grid-template-columns:repeat(12,minmax(0,1fr)) minmax(0,2fr)}
+/* Quando ci arrivo: stessa testata della striscia sopra */
+.cr5 .cr4-obs{border-radius:18px;padding:10px 14px 12px}
+.cr5 .cr4-obs h3{font:700 15px var(--font-titoli);margin:0 0 6px}
+.cr5 .cr4-obs h3 svg{display:none}
+.cr5 .cr4-obs .cr4-vuoto{margin:0;font-size:12px;color:var(--grigio)}
+/* ---- Conto cointestato (Paolo 18/12: spazio meglio usato): due colonne indipendenti.
+   sinistra: mese per mese + Olga e Leonilde sotto; destra: movimenti del mese (alti quanto servono) + risparmi nei prossimi anni (tutto il resto) */
+.tq.co .co-due{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.tq.co .lo-sx,.tq.co .co-dx{display:flex;flex-direction:column;gap:10px;min-height:0}
+.tq.co .co-mm,.tq.co .co-lista,.tq.co .lo-due,.tq.co .co-dove{grid-column:auto;grid-row:auto}
+.tq.co .co-lista{flex:0 1 auto;max-height:42%}
+.tq.co .co-dove{flex:1 1 0;display:flex;flex-direction:column}
+.tq.co .co-dove .co-graf{flex:1;min-height:0}
+.tq.co .lo-due{flex:1 1 0;min-height:0}
+/* titoli di riquadro come gli altri (maiuscoletto): Quanto metti da parte nella pagina Conti */
+/* ---- Conto cointestato, impianto fisso (Paolo 18/12) ---- */
+.co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 40px);min-height:600px}
+.co5>.tq-kpi{flex:none}
+.co5-mm{flex:none;display:flex;flex-direction:column}
+.co5-tw{overflow:hidden}
+.co-mat{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:var(--f-piccolo)}
+.co-mat th{text-align:left;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:170px;padding:3px 8px 3px 0}
+.co-mat td{padding:3px 6px;white-space:nowrap;border-left:1px solid var(--div)}
+.co-mat td.n{text-align:right}
+.co-mat tr{border-bottom:1px solid var(--div)}
+.co-mat tr.h td{color:var(--grigio);font-size:var(--f-mini);text-transform:uppercase;letter-spacing:.4px;cursor:pointer}
+.co-mat tr.h td:nth-child(2){cursor:default}
+.co-mat tr.h td.ora{color:var(--inchiostro);font-weight:700}
+.co-mat td.ora{background:color-mix(in srgb,var(--giallo) 30%,transparent)}
+.co-mat td.fut{color:var(--grigio);font-style:italic}
+.co-mat td[data-coi-cel]:hover{background:var(--grigino);cursor:pointer}
+.co-mat td.pos{color:var(--verde)}.co-mat td.neg{color:var(--rosso)}.co-mat td.fut.pos,.co-mat td.fut.neg{opacity:.75}
+.co-mat td.tot{background:var(--panna);font-weight:700;font-style:normal;color:var(--inchiostro)}
+.co-mat tr.g th{padding-top:8px;font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.6px;color:var(--grigio)}
+.co-mat tr.g th span{margin-left:10px;text-transform:none;letter-spacing:0;font-weight:500}
+.co-mat tr.g{border-bottom:0}
+.co-mat tr.s th{font-weight:700}
+.co-mat tr.s td{font-weight:700}
+.co-mat tr.s.q{border-bottom:0}.co-mat tr.s.q td{color:var(--testo-2,var(--grigio))}
+.co-mat tr.s.primo{border-top:1.5px solid var(--grigio-chiaro)}
+.co-pv{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ambra);margin-left:4px;vertical-align:2px}
+.co5-sotto{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.co5-sotto .lo-due{display:contents}
+.co5-sotto>section,.co5-sotto .lo-due>section{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.co5-sotto .co-dove .co-graf{flex:1;min-height:0}
+.co5-fin{max-width:520px;width:520px}
+.co5-fin .co-mvs{max-height:50vh;overflow:auto}
+.co5-t{margin:-4px 0 10px;color:var(--grigio)}.co5-t .pos{color:var(--verde)}.co5-t .neg{color:var(--rosso)}
+.co-mat th,.co-mat tr.h td{background:none;color:var(--inchiostro);text-transform:none;letter-spacing:0;position:static;border:0}
+.co-mat tr.h td{color:var(--grigio);text-transform:uppercase;letter-spacing:.4px;border-left:1px solid var(--div);border-bottom:1.5px solid var(--grigio-chiaro)}
+.co-mat tr.g th{color:var(--grigio);text-transform:uppercase;letter-spacing:.6px}
+.co-mat tr:not(.h):not(.g):hover th,.co-mat tr:not(.h):not(.g):hover td:not(.tot){background:var(--grigino)}
+.cr5 .t4-h{justify-content:space-between;gap:2px}
+/* 18/12 Trimestri e Conti: in ogni riga cifre ed etichetta partono dalla stessa linea, anche se le note sotto hanno lunghezze diverse */
+.t4-c,.t4-l{justify-content:flex-start;padding-top:clamp(10px,2.6vh,28px)}
+.t4-c.cr5-mm{justify-content:center;padding-top:8px}
+.cr5 .t4-c,.cr5 .t4-l{padding-top:12px}
+.t4-l b{line-height:28px}
+@media (max-width:1300px){.cr5 .t4-h b{font-size:14px}}
