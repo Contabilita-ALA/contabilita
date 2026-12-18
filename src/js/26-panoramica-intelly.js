@@ -25,20 +25,23 @@ function renderPanoramica(){
       fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
     :`Stai guardando il ${a}.`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
-  // --- colonna 1, alta due righe: quanto puoi ancora spendere questo mese e come lo stai spendendo giorno per giorno
+  // --- colonna 1, alta due righe: quanto puoi ancora spendere e il conto che lo spiega
+  const conto=conT?[['Budget delle variabili',P.T,''],['Variabili spese e previste',-P.sp,''],['Puoi ancora spendere',resta,'t']]
+    :[['Stipendio del mese',P.stip,''],['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Puoi ancora spendere',resta,'t']];
   const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <h2>${nm[0].toUpperCase()+nm.slice(1)} · puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
       <p class="pn-sub">${resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`circa ${e0(resta/X.gRest)} al giorno per ${X.gRest} giorni`:'fino a fine mese'}</p>
-      <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>variabili al giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></section>`;
-  // --- colonne 2 e 3: quattro riquadri piccoli con la stessa anatomia (etichetta, cifra, una riga)
+      <dl class="pn-conto">${conto.map(([l,v,c])=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'− ':''}€ ${n0(v)}</dd></div>`).join('')}</dl></section>`;
+  // --- colonne 2 e 3: il mese in quattro riquadri con la stessa anatomia (etichetta, cifra, una riga)
   const ks=(cls,att,et,cifra,neg,sub)=>`<section class="pn-k pn-ks ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></section>`;
-  const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0);
-  const kE=ks('pn-kE',`data-sez="movimenti" title="Entrate di ${nm}"`,`Entrate di ${nm}`,e0(eM),false,!prev&&MM.eV>0.5?`+ ${e0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui ${e0(MM.eV)} attese`:'tutte incassate');
-  const OM=(()=>{try{return obMesi(a,D0||datiConti(a))}catch(e){return []}})(), fatto=OM.filter(x=>!x.fut&&x.r!=null).reduce((s,x)=>s+x.r,0), tutto=OM.reduce((s,x)=>s+(x.r||0),0);
-  const kR=ks('pn-kR','data-sez="conti" title="Avanzo di ogni mese: stipendio (netto del trimestre prima ÷ 3) − spese fisse e variabili da Unicredit. Come in Trimestri e in Conti e risparmi"',`Il ${a} · messo da parte`,(fatto>=0.5?'+ ':'')+e0(fatto),fatto<-0.5,OM.some(x=>x.fut)?`a fine anno circa ${tutto>=0.5?'+ ':''}${e0(tutto)}`:'stipendio meno spese');
-  const kB=ks('pn-kB',`data-tb-tet="${a}-${Math.ceil(m/3)}" title="Clicca per cambiare il budget"`,conT?'Budget delle variabili':'Stipendio del mese',conT?e0(P.T):e0(P.stip),false,conT?`spese ${e0(P.sp)} · restano ${e0(resta)}`:`fisse ${e0(P.fisse)} · variabili ${e0(P.sp)}`);
-  const inc=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.conBollo,0), daInc=LF.filter(x=>!x.inc).reduce((s,x)=>s+x.c.conBollo,0);
-  const kF=ks('pn-kF','data-pag="fatture" title="Apri Fatture"',`Fatture ${a} · incassato`,e0(inc),false,daInc>0.5?`+ ${e0(daInc)} da incassare`:'tutte incassate');
+  const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), sM=MM.sP+MM.sV;
+  const carta=X.corr?X.conti.find(r=>r.carta):null;
+  const kE=ks('pn-kE',`data-bolla-mov="entrate" title="Entrate di ${nm}"`,`Entrate di ${nm}`,e0(eM),false,!prev&&MM.eV>0.5?`+ ${e0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui ${e0(MM.eV)} attese`:'tutte incassate');
+  const kS=ks('pn-kS',`data-sez="movimenti" title="Spese fisse e variabili di ${nm}, fatte e previste"`,`Spese di ${nm}`,e0(sM),false,carta?`<b>di cui ${e0(carta.cifra)} di Carte Unicredit</b>`:'fisse e variabili');
+  const FM=LF.filter(x=>meseDi(x.dataInc||x.f.data)===m&&(x.inc||prev)), fM=FM.reduce((s,x)=>s+x.c.conBollo,0), nM=FM.reduce((s,x)=>s+x.c.netto,0), fAtt=prev?0:LF.filter(x=>!x.inc&&meseDi(x.dataInc||x.f.data)===m).reduce((s,x)=>s+x.c.conBollo,0);
+  const kF=ks('pn-kF','data-pag="fatture" title="Fatture del mese, per data d\'incasso"',`Fatturato di ${nm}`,e0(fM),false,`<b>netto ${e0(nM)}</b>${fAtt>0.5?` · + ${e0(fAtt)} attese`:''}`);
+  const q=Math.ceil(m/3), qp=q===1?`IV trim ${a-1}`:`${ROMANI[q-2]} trim`;
+  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip),false,P.agg>0.5?`netto del ${qp} ÷ 3 · <b>+ ${e0(P.agg)} da altri conti</b>`:`netto del ${qp} ÷ 3`);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
   const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
@@ -57,7 +60,7 @@ function renderPanoramica(){
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${kE}${kR}${kB}${kF}${k3}${pros}
+    ${k1}${kE}${kS}${kF}${kT}${k3}${pros}
     <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
@@ -97,9 +100,6 @@ document.addEventListener('click',e=>{
 function pnGrafici(a,m,X){
   if(document.body.classList.contains('mob'))return;
   const cur=X.corr?m-1:-1, prev=pvBase()==='prev';
-  {const n=X.giorniMese, v=Array(n).fill(0), pv=Array(n).fill(0);
-   S.movimenti.forEach(x=>{if(x.giro||annoDi(x.data)!==a||meseDi(x.data)!==m||bollaMov(x)!=='variabili'||x.eur<=0)return;const k=+x.data.slice(8,10)-1;(x.ok?v:pv)[k]+=x.eur});
-   pnColonne($('#pn-g1'),v.map((x,i)=>({v:x+pv[i],fut:x<0.005&&pv[i]>0.005})),X.corr?X.gOggi-1:-1,(i,x)=>`${i+1} ${MESI3[m-1]}: ${x.v?euro(x.v)+(x.fut?' previsti':''):'niente'}`)}
   try{const D=datiConti(a);document.querySelectorAll('.pn-ct-g').forEach(el=>{const k=el.dataset.k;if(!k)return;
     pnColonne(el,D.serie.slice(1).map(s=>({v:k==='tot'?D.tot(s):s[k],fut:!!s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)})}catch(e){}
 }

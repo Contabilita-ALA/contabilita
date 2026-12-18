@@ -21,8 +21,16 @@ main:has(>.pn){padding:0}
 .pn-k:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inchiostro) 22%,transparent)}
 .pn-k1{grid-column:1;grid-row:2/4;background:var(--giallo-ch)}
 .pn-ks .pn-big{margin-top:12px}
-.pn-kE{grid-column:2;grid-row:2;background:var(--salvia-ch)}.pn-kR{grid-column:3;grid-row:2;background:var(--corallo-ch)}
-.pn-kB{grid-column:2;grid-row:3;background:var(--cappuccino-ch)}.pn-kF{grid-column:3;grid-row:3;background:var(--azzurro-ch)}
+.pn-kE{grid-column:2;grid-row:2;background:var(--salvia-ch)}.pn-kS{grid-column:3;grid-row:2;background:var(--corallo-ch)}
+.pn-kF{grid-column:2;grid-row:3;background:var(--azzurro-ch)}.pn-kT{grid-column:3;grid-row:3;background:var(--cappuccino-ch)}
+.pn-sub b{color:var(--inchiostro);font-weight:700;font-size:13px}
+/* il conto del budget: una piccola sottrazione in fondo al riquadro grande */
+.pn-conto{margin:auto 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.pn-conto div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--inchiostro) 12%,transparent)}
+.pn-conto div:first-child{border-top:0}
+.pn-conto dt{color:var(--sub)}.pn-conto dd{margin:0;font-weight:600}
+.pn-conto div.t{border-top:1.5px solid var(--inchiostro);padding-top:10px}.pn-conto div.t dt{color:var(--inchiostro);font-weight:700}.pn-conto div.t dd{font-weight:800}
+.pn-conto dd.neg{color:var(--rosso)}
 .pn-big.pn-hero{font-size:40px;margin-top:12px}
 /* i conti: una tabella le cui righe si dividono l'altezza; il grafico di ogni conto nella sua riga */
 .pn-conti{grid-column:1/3;grid-row:4;cursor:default}
