@@ -120,7 +120,7 @@ function renderPrevisioneTab(D,vista){
   // categorie di spesa con la loro previsione; Inarcassa e tasse dai pagamenti calcolati
   const perCat={};D.L.forEach(c=>perCat[c.id]={v:c.mesi,come:c.come,ov:c.ov});
   Object.values(D.fisCat).forEach(c=>{if(sT(c.mesi)>0.5)perCat[c.id]={v:c.mesi,come:'fis',ov:c.ov}});
-  const totSp=Array(13).fill(0);let h=`<tr class="an-sez"><th colspan="15">Le spese categoria per categoria <span>clicca un numero per vedere da dove viene, cambiarlo o aggiungere una spesa · clicca il nome per cambiare tutti i mesi insieme</span></th></tr>`;
+  const totSp=Array(13).fill(0);let h=`<tr class="an-sez"><th colspan="15">Le spese categoria per categoria <span>clicca un numero per vedere da dove viene, cambiarlo o aggiungere una spesa · clicca il nome per cambiare tutti i mesi insieme · spese per attività, Inarcassa e tasse escono dal Revolut</span></th></tr>`;
   const gruppo=(g,src,c)=>{const cats=S.categorie.filter(k=>k.gruppo===g.id&&src[k.id]&&(c==='pos'||sT(src[k.id].v||src[k.id].mesi)>0.5||(src[k.id].ov||[]).some(Boolean)));if(!cats.length)return '';
     const vv=k=>src[k.id].v||src[k.id].mesi, T=Array(13).fill(0);cats.forEach(k=>M.forEach(m=>T[m]+=vv(k)[m]));if(c!=='pos')M.forEach(m=>totSp[m]+=T[m]);
     const ch=!!chiusi[g.id], gc=`color-mix(in srgb,${g.colore||'#e2dccd'} 55%,#fff)`;
@@ -128,26 +128,23 @@ function renderPrevisioneTab(D,vista){
     if(!ch)cats.forEach(k=>s+=riga(esc(k.nome),vv(k),{r:'an-c',dot:k.colore||g.colore,come:src[k.id].come||'ent',c,cat:k.id,ov:src[k.id].ov}));return s};
   for(const g of S.gruppi.filter(g=>g.tipo!=='entrata'))h+=gruppo(g,perCat);
   h+=riga('Totale spese',totSp,{r:'tot an-totsp',c:'neg'});
+  // Paolo 18/12: niente doppioni. Le entrate (con accantonamento e netto) stanno una volta sola, qui; i conti in alto mostrano solo i saldi.
   const perEnt={};D.ent.forEach(c=>perEnt[c.id]={mesi:c.mesi,come:'ent',ov:c.ov});
-  for(const g of S.gruppi.filter(g=>g.tipo==='entrata'))h+=gruppo(g,perEnt,'pos');
   const totE=Array(13).fill(0);D.ent.forEach(c=>M.forEach(m=>totE[m]+=c.mesi[m]));
   // Paolo 11/11: l'accantonamento si sposta sul Revolut a trimestre: I→aprile, II→luglio, III→ottobre, IV→dicembre
   const accQ=Array(13).fill(0);M.forEach(m=>{const q=Math.ceil(m/3);accQ[[0,4,7,10,12][q]]+=totE[m]*D.perc});
   const acc=accQ, net=M.reduce((o,m)=>(o[m]=totE[m]-acc[m],o),Array(13).fill(0));
-  h+=`<tr class="an-sez"><th colspan="15">In sintesi <span>le entrate sono le tue ipotesi: clicca un mese di una voce per aggiungerle</span></th></tr>`;
-  h+=riga('Entrate',totE,{c:'pos'})+riga(`− accantonamento ${Math.round(D.perc*100)}%`,acc.map(v=>-v),{c:'neg',tit:`Il ${Math.round(D.perc*100)}% delle entrate di ogni trimestre si sposta sul Revolut ad aprile, luglio, ottobre e dicembre`})+riga('= netto',net,{r:'tot',c:'pos',tit:'Quello che resta delle entrate dopo l\'accantonamento'});
+  const R0=D.R0, e2=v=>euro(Math.abs(v)), pc=Math.round(D.perc*100);
+  let hE=`<tr class="an-sez"><th colspan="15">Le entrate <span>sono le tue ipotesi: clicca un mese di una voce per scriverle · l'accantonamento va sul Revolut a fine trimestre, il netto resta sul conto</span></th></tr>`;
+  for(const g of S.gruppi.filter(g=>g.tipo==='entrata'))hE+=gruppo(g,perEnt,'pos');
+  hE+=riga(`− accantonamento ${pc}%`,acc.map(v=>-v),{c:'neg',tit:`Il ${pc}% delle entrate di ogni trimestre si sposta sul Revolut ad aprile, luglio, ottobre e dicembre`});
+  if(R0.reale&&R0.daSp>0.5){const v=Array(13).fill(0);v[1]=-R0.daSp;hE+=riga(`− da spostare del ${a}`,v,{c:'neg',tit:`Accantonamento sul fatturato ${a} ${pvBase()==='prev'?'previsto':'incassato'} ${euro(R0.acc26)}${R0.spost>0.5?` − ${euro(R0.spost)} già spostati`:''}${R0.cop>0.5?` − ${euro(R0.cop)} coperti in altro modo`:''}: si sposta sul Revolut a gennaio`});}
+  hE+=riga('= netto',net,{r:'tot',c:'pos',tit:'Quello che resta delle entrate dopo l\'accantonamento: arriva sul conto corrente'});
   const rev=Array(13).fill(0);let sr=D.acc26;M.forEach(m=>{sr+=acc[m]-D.fis[m]-D.att[m];rev[m]=sr}); // Paolo 19/11: anche le spese per attività escono dal Revolut
-  const R0=D.R0, e2=v=>euro(Math.abs(v));
-  // Paolo 20/11: come nella pagina Anno, prima riga = saldo del Revolut a inizio mese (gennaio = saldo previsto al 31/12), "fine anno" = saldo al 31/12
-  const nota=R0.reale?`saldo a inizio mese come nella pagina Anno: gennaio è il saldo previsto al 31/12/${a} (oggi ${euro(R0.oggi)}${R0.usc>0.5?`, − ${e2(R0.usc)} di uscite previste entro dicembre`:R0.usc<-0.5?`, + ${e2(R0.usc)} di entrate previste entro dicembre`:''}${Math.abs(R0.vers)>0.5?`, ${R0.vers>0?'+':'−'} ${e2(R0.vers)} di giroconti previsti`:''})`
+  const notaRev=R0.reale?`Gennaio = saldo previsto al 31/12/${a} (oggi ${euro(R0.oggi)}${R0.usc>0.5?`, − ${e2(R0.usc)} di uscite previste entro dicembre`:R0.usc<-0.5?`, + ${e2(R0.usc)} di entrate previste entro dicembre`:''}${Math.abs(R0.vers)>0.5?`, ${R0.vers>0?'+':'−'} ${e2(R0.vers)} di giroconti previsti`:''})`
     :revPartenzaTesto(R0,a)+` ${pvBase()==='prev'?'previsto':'incassato'} (${euro(D.va26)})`;
-  h+=`<tr class="an-sez"><th colspan="15">Il Revolut nel ${N} <span>${nota}</span></th></tr>`;
-  const ini0=R0.reale?R0.fine:D.acc26, ini=M.map(m=>m===1?ini0:rev[m-1]);ini.unshift(0);
-  h+=`<tr class="pv-rp-oggi"><th title="Saldo del Revolut il 1° di ogni mese; in fondo il saldo al 31/12/${N}">${esc(R0.nome||'Revolut')}</th>${M.map(m=>`<td class="${ini[m]<-0.5?'neg':''}">${n0(ini[m])}</td>`).join('')}<td class="tot ${rev[12]<-0.5?'neg':''}" title="Saldo al 31/12/${N}">${n0(rev[12])}</td><td class="med"></td></tr>`;
-  if(R0.reale&&R0.daSp>0.5){const v=Array(13).fill(0);v[1]=R0.daSp;h+=riga(`+ accantonamento ${a}`,v,{c:'pos',tit:`Accantonamento sul fatturato ${a} ${pvBase()==='prev'?'previsto':'incassato'} ${euro(R0.acc26)}${R0.spost>0.5?` − ${euro(R0.spost)} già spostati`:''}${R0.cop>0.5?` − ${euro(R0.cop)} coperti in altro modo`:''}: da spostare sul Revolut`});}
-  h+=riga(`+ accantonamento ${N}`,acc,{c:'pos',tit:'Spostato dal conto al Revolut a fine trimestre: aprile, luglio, ottobre, dicembre'})+riga('− Inarcassa e tasse',D.fis.map(v=>-v),{c:'neg'})+riga('− spese per attività',D.att.map(v=>-v),{c:'neg',tit:'Termolog, Ordine, assicurazione, abbonamenti di lavoro: dalla voce Spese per attività qui sopra'});
-  h+=`<tr class="tot"><th class="${rev[12]<0?'neg':'pos'}" title="Saldo stimato del Revolut a fine mese">= Revolut a fine mese</th>${M.map(m=>`<td class="${rev[m]<-0.5?'neg':'pos'}">${n0(rev[m])}</td>`).join('')}<td class="tot ${rev[12]<0?'neg':'pos'}">${n0(rev[12])}</td><td class="med"></td></tr>`;
-  h=pvConti(D,acc,rev,totE,n0)+h; // Paolo 20/11: in alto i conti a inizio mese, come nella pagina Anno
+  h=hE+h;
+  h=pvConti(D,acc,rev,totE,n0,notaRev)+h; // Paolo 20/11: in alto i conti a inizio mese, come nella pagina Anno
   const testa=`<tr><th class="an-v">${N}</th>${M.map(m=>`<th>${MESI[m-1].slice(0,3)}</th>`).join('')}<th class="tot">fine anno<small>/ totale</small></th><th class="med">media<small>al mese</small></th></tr>`;
   $('#main').innerHTML=`<div class="tq an pv2">
     <div class="tq-testa"><h1 title="Si aggiorna da sola con i movimenti del ${a}">Previsione ${N}</h1>${pillPerc('prev',S.impostazioni.accantonamento[N]??S.impostazioni.accantonamento[a]??0.25,true)}
@@ -160,7 +157,7 @@ function renderPrevisioneTab(D,vista){
 // − spese di casa pagate dal conto − carte del mese prima (ogni categoria si divide tra conto e carte come nell'anno in corso).
 // Revolut: la stessa riga della sezione "Il Revolut" (accantonamenti, − Inarcassa e tasse, − spese per attività).
 // Deposito fermo; cointestato (tua metà) cresce della media mensile dell'anno in corso.
-function pvConti(D,acc,rev,totE,n0){
+function pvConti(D,acc,rev,totE,n0,notaRev){
   const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
   const conto=id=>S.conti.find(c=>c.id===id)||{}, tipo=id=>conto(id).tipo;
   const uniId=(S.conti.find(c=>c.tipo==='conto')||{}).id||'CONTO', revC=S.conti.find(c=>c.tipo==='salvadanaio');
@@ -191,14 +188,9 @@ function pvConti(D,acc,rev,totE,n0){
   const cella=(v,o={},m)=>{const z=Math.abs(v)<0.5;return `<td class="${o.c||''} ${o.segno&&v<-0.5?'neg':''} ${z?'zero':''}">${z?'–':n0(v)}</td>`};
   const riga=(nome,v,o={})=>`<tr class="${o.r||''}"><th class="${o.c||''}"${o.tit?` title="${esc(o.tit)}"`:''}>${nome}</th>${M.map(m=>cella(v[m],o,m)).join('')}<td class="tot ${o.c||''} ${o.segno&&o.tot<-0.5?'neg':''}"${o.titTot?` title="${esc(o.titTot)}"`:''}>${o.tot==null?'':n0(o.tot)}</td><td class="med ${o.c||''}">${o.med==null?'':n0(o.med)}</td></tr>`;
   const sT=v=>M.reduce((s,m)=>s+(v[m]||0),0);
-  let h=`<tr class="an-sez"><th colspan="15">I conti a inizio mese <span>stima: gennaio parte dai saldi previsti al 31/12/${a} della pagina Anno · poi entrate e spese di questa tabella · "fine anno" è il saldo al 31/12/${N}</span></th></tr>`;
-  const spU=dir;
-  h+=riga(esc(conto(uniId).nome||'Unicredit conto'),uI,{segno:1,tot:uni[12],tit:`Saldo del conto il 1° del mese. Il mese dopo = questo + entrate − spese da Unicredit − accantonamento sul Revolut. Gennaio = saldo previsto al 31/12/${a}${carDic>0.5?` meno le carte di dicembre (${euro(carDic)})`:''}`,titTot:`Saldo al 31/12/${N}`});
-  h+=riga('+ entrate',totE,{c:'pos',tot:sT(totE),med:sT(totE)/12,tit:'Le entrate del mese, dalla sezione Entrate qui sotto: arrivano sul conto'});
-  h+=riga('− spese da Unicredit',spU.map(v=>-v),{c:'neg',tot:-sT(spU),med:-sT(spU)/12,tit:'Tutte le spese del mese tranne le spese per attività (che con Inarcassa e tasse escono dal Revolut): è il Totale spese qui sotto meno le spese per attività'});
-  h+=riga('− accantonamento sul Revolut',accM.map(v=>-v),{c:'neg',tot:-sT(accM),med:sT(accM)/12*-1,tit:`Giroconti dal conto al Revolut: aprile, luglio, ottobre, dicembre${daSp>0.5?` · gennaio: accantonamento ${a} ancora da spostare`:''}`});
-  h+=riga(esc(revC?revC.nome:'Revolut'),rI,{r:'an-div',segno:1,tot:rev[12],tit:`Saldo del Revolut il 1° del mese: è la stessa riga della sezione "Il Revolut nel ${N}" qui sotto`,titTot:`Saldo al 31/12/${N}`});
-  if(sT(accM)>0.5)h+=riga('+ accantonati nel mese',accM,{r:'an-acc',c:'acc',tot:sT(accM),med:sT(accM)/12,tit:`Giroconti di accantonamento dal conto al Revolut: aprile, luglio, ottobre, dicembre${daSp>0.5?` (gennaio: accantonamento ${a} ancora da spostare)`:''}`});
+  let h=`<tr class="an-sez"><th colspan="15">I conti a inizio mese <span>gennaio parte dai saldi previsti al 31/12/${a} della pagina Anno, poi seguono le entrate e le spese qui sotto · "fine anno" è il saldo al 31/12/${N} · passa sul nome per il calcolo</span></th></tr>`;
+  h+=riga(esc(conto(uniId).nome||'Unicredit conto'),uI,{segno:1,tot:uni[12],tit:`Saldo del conto il 1° del mese. Il mese dopo = questo + netto (dalle Entrate) − spese da Unicredit (tutte le Spese tranne attività, Inarcassa e tasse). Gennaio = saldo previsto al 31/12/${a}${carDic>0.5?` meno le carte di dicembre (${euro(carDic)})`:''}`,titTot:`Saldo al 31/12/${N}`});
+  h+=riga(esc(revC?revC.nome:'Revolut'),rI,{r:'an-div',segno:1,tot:rev[12],tit:`Saldo del Revolut il 1° del mese. Il mese dopo = questo + accantonamento (dalle Entrate) − spese per attività − Inarcassa e tasse (dalle Spese). ${notaRev||''}`,titTot:`Saldo al 31/12/${N}`});
   if(dep)h+=riga(esc(dep.nome)+(dT?` <small>${String(dT).replace('.',',')}%</small>`:''),dI,{segno:1,tot:dF[12],tit:dT?`Saldo il 1° del mese: cresce con gli interessi al ${String(dT).replace('.',',')}% annuo (${euro(dF[12]-d0)} nel ${N}), ${dTs!=null?'tasso da "Aggiorna saldo" in Conti e risparmi':`tasso ricavato dagli interessi registrati nel ${a} (${dMesi} mesi): scrivilo in "Aggiorna saldo" per usare quello esatto`}. Nessun versamento previsto`:'Il deposito resta fermo: scrivi il tasso in Conti e risparmi (Aggiorna saldo) per vedere gli interessi',titTot:`Saldo al 31/12/${N}, interessi compresi`});
   if(coi)h+=riga(`${esc(coi.nome)} <small>tua metà</small>`,cI,{r:'an-div',segno:1,tot:cF[12],tit:`La tua metà del cointestato: cresce di ${euro(cMed)} al mese, la media del ${a}${Math.abs(cDifT)>0.5?`, ${cDifT>0?'più':'meno'} ${euro(Math.abs(cDifT))} nell'anno perché hai cambiato la voce mutuo+risparmi`:''}`});
   h+=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:totFin,tit:'Unicredit + Revolut + deposito + tua quota del cointestato (le carte sono già tolte dall\'Unicredit nella riga spese)'});
