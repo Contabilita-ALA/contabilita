@@ -3927,13 +3927,13 @@ main:has(>.pn){padding:0}
 .pn-p{background:var(--carta);border-radius:var(--r);padding:14px 18px 6px;display:flex;flex-direction:column;min-width:0;min-height:0}
 .pn-p>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:6px}
 .pn-l{grid-row:3}
-.pn-ul{grid-column:1/3}.pn-df{grid-column:3/5}
-.pn-n{font:600 12px var(--font);color:var(--sub)}
+.pn-ul{grid-column:1/5}
+
 .pn-lista{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .pn-vuoto,.pn-nota{margin:0;padding:10px 0;font-size:12px;color:var(--sub)}
 .pn-nota{padding:0 0 4px}
 /* una riga di elenco: data · descrizione · categoria · importo, alta 38px, separata da un filo */
-.pn-r{display:grid;grid-template-columns:44px minmax(0,1.5fr) minmax(0,1fr) 72px;align-items:center;gap:12px;flex:0 0 38px;border-top:1px solid var(--grigino);font-size:13px;cursor:pointer}
+.pn-r{display:grid;grid-template-columns:52px minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 88px;align-items:center;gap:12px;flex:0 0 38px;border-top:1px solid var(--grigino);font-size:13px;cursor:pointer}
 .pn-r:first-child{border-top:0}
 .pn-r:hover .pn-rt{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grigio-chiaro)}
 .pn-d{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -3943,14 +3943,6 @@ main:has(>.pn){padding:0}
 .pn-c i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c);margin-right:7px;vertical-align:0}
 .pn-r>b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pn-r>b.pos{color:var(--verde)}
-/* da fare: stessa misura delle righe, su due righe di testo */
-.pn-f{display:grid;grid-template-columns:6px minmax(0,1fr) auto;align-items:center;gap:12px;flex:0 0 50px;border-top:1px solid var(--grigino)}
-.pn-f:first-child{border-top:0}
-.pn-f>i{width:6px;height:6px;border-radius:50%;background:var(--grigio-chiaro)}
-.pn-f.no>i{background:var(--rosso)}.pn-f.seg>i{background:var(--ambra)}
-.pn-f .pn-rt{display:flex;flex-direction:column;gap:2px}
-.pn-f .pn-rt b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.pn-f .pn-rt small{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
 /* --- colonna del calendario: allineata ai riquadri in alto e ai pannelli in basso */
 .pn-dx{grid-column:5;grid-row:2/4;display:flex;flex-direction:column;gap:var(--g);min-height:0}
 .pn-dx .pn-l{flex:1}
@@ -3972,9 +3964,12 @@ main:has(>.pn){padding:0}
 .pn-day .pn-r{grid-template-columns:44px minmax(0,1fr) auto}
 .pn-day .senza-d .pn-r{grid-template-columns:minmax(0,1fr) auto}
 /* schermi più bassi o più stretti */
-@media (max-width:1300px){.pn{grid-template-columns:repeat(4,minmax(0,1fr)) 260px;padding:16px 18px 18px}.pn-big{font-size:22px}.pn-r{grid-template-columns:40px minmax(0,1fr) 76px}.pn-c{display:none}}
+@media (max-width:1300px){.pn{grid-template-columns:repeat(4,minmax(0,1fr)) 260px;padding:16px 18px 18px}.pn-big{font-size:22px}.pn-r{grid-template-columns:48px minmax(0,2fr) minmax(0,1fr) 80px}.pn-co{display:none}}
 @media (max-height:760px){.pn{grid-template-rows:auto minmax(0,168px) minmax(0,1fr)}.pn-big{font-size:22px}}
 body.mob .pn{display:flex;flex-direction:column;height:auto}
+/* ultimi movimenti a tutta larghezza: categoria e conto partono sul filo del testo del terzo e del quarto riquadro */
+.pn-ul .pn-r{column-gap:0;grid-template-columns:52px calc(50% + 26px - 52px) calc(25% + 13px) minmax(0,1fr) 88px}
+.pn-ul .pn-r>span{padding-right:12px}
 
 /* ===== Selettore a calendario dei campi data (27-selettore-data.js) */
 input[type="date"]::-webkit-calendar-picker-indicator{display:none}
@@ -8273,15 +8268,14 @@ function renderPanoramica(){
   const k4=kk('pn-k4','data-pag="fatture" title="Apri Fatture"',`Fatture ${a}`,e0(inc),false,daInc>0.5?`incassato · attesi ${e0(daInc)}`:'incassato','pn-g4',mA);
   // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
   const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
-  const riga=(x,data)=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}><span class="pn-d">${data}</span><span class="pn-rt">${esc(x.det)}</span><span class="pn-c"><i style="--c:${x.col||'var(--grigio-chiaro)'}"></i>${esc((x.sub||'').split(' · ')[0])}${x.ok?'':' · previsto'}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`;
+  const riga=(x,data)=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}><span class="pn-d">${data}</span><span class="pn-rt">${esc(x.det)}</span><span class="pn-c"><i style="--c:${x.col||'var(--grigio-chiaro)'}"></i>${esc((x.sub||'').split(' · ')[0])}${x.ok?'':' · previsto'}</span><span class="pn-c pn-co">${esc((x.sub||'').split(' · ')[1]||'')}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`;
   const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20);
   const pros=`<section class="pn-p pn-l pn-ul"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
     <div class="pn-lista">${ul.length?ul.map(x=>riga(x,dd(x.data))).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
-  const daf=`<section class="pn-p pn-l pn-df"><header><h3>Da fare</h3><span class="pn-n">${fare.length||''}</span></header>
-    <div class="pn-lista">${fare.length?fare.map(f=>`<div class="pn-f ${f.st||''}"><i></i><span class="pn-rt"><b>${f.tit}</b><small>${f.sub}</small></span>${f.att?`<button class="pn-link" ${f.att}>${f.az||'Apri'} →</button>`:''}</div>`).join(''):'<p class="pn-vuoto">Tutto in ordine.</p>'}</div></section>`;
+  // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3}${k4}${pros}${daf}
+    ${k1}${k2}${k3}${k4}${pros}
     <aside class="pn-dx" id="pn-dx">${pnCalendario(X)}</aside></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }

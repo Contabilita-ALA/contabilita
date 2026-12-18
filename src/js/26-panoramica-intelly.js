@@ -38,15 +38,14 @@ function renderPanoramica(){
   const k4=kk('pn-k4','data-pag="fatture" title="Apri Fatture"',`Fatture ${a}`,e0(inc),false,daInc>0.5?`incassato · attesi ${e0(daInc)}`:'incassato','pn-g4',mA);
   // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
   const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
-  const riga=(x,data)=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}><span class="pn-d">${data}</span><span class="pn-rt">${esc(x.det)}</span><span class="pn-c"><i style="--c:${x.col||'var(--grigio-chiaro)'}"></i>${esc((x.sub||'').split(' · ')[0])}${x.ok?'':' · previsto'}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`;
+  const riga=(x,data)=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}><span class="pn-d">${data}</span><span class="pn-rt">${esc(x.det)}</span><span class="pn-c"><i style="--c:${x.col||'var(--grigio-chiaro)'}"></i>${esc((x.sub||'').split(' · ')[0])}${x.ok?'':' · previsto'}</span><span class="pn-c pn-co">${esc((x.sub||'').split(' · ')[1]||'')}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`;
   const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20);
   const pros=`<section class="pn-p pn-l pn-ul"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
     <div class="pn-lista">${ul.length?ul.map(x=>riga(x,dd(x.data))).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
-  const daf=`<section class="pn-p pn-l pn-df"><header><h3>Da fare</h3><span class="pn-n">${fare.length||''}</span></header>
-    <div class="pn-lista">${fare.length?fare.map(f=>`<div class="pn-f ${f.st||''}"><i></i><span class="pn-rt"><b>${f.tit}</b><small>${f.sub}</small></span>${f.att?`<button class="pn-link" ${f.att}>${f.az||'Apri'} →</button>`:''}</div>`).join(''):'<p class="pn-vuoto">Tutto in ordine.</p>'}</div></section>`;
+  // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3}${k4}${pros}${daf}
+    ${k1}${k2}${k3}${k4}${pros}
     <aside class="pn-dx" id="pn-dx">${pnCalendario(X)}</aside></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
