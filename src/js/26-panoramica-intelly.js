@@ -24,26 +24,25 @@ function renderPanoramica(){
       resta<-0.5?`Questo mese sei oltre il budget di <b>${e0(-resta)}</b>.`:`Questo mese puoi ancora spendere <b>${e0(resta)}</b>${X.gRest>1?`, circa ${e0(resta/X.gRest)} al giorno`:''}.`,
       fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
     :`Stai guardando il ${a}.`;
-  // --- quattro riquadri con la stessa anatomia: etichetta, una cifra, una riga di dettaglio, un grafico a colonne, l'asse
-  const kk=(cls,att,et,cifra,neg,sub,id,ax)=>`<section class="pn-k ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p><div class="pn-gr" id="${id}"></div><div class="pn-ax"><span>${ax[0]}</span><span>${ax[1]}</span></div></section>`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
-  // --- in primo piano: quanto puoi ancora spendere questo mese, con il conto che lo spiega
-  const conto=conT?[['Budget delle variabili',P.T,''],['Variabili spese e previste',-P.sp,''],['Puoi ancora spendere',resta,'t']]
-    :[['Stipendio del mese',P.stip,''],['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Puoi ancora spendere',resta,'t']];
+  // --- colonna 1, alta due righe: quanto puoi ancora spendere questo mese e come lo stai spendendo giorno per giorno
   const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
-      <div class="pn-k1-sx"><h2>${nm[0].toUpperCase()+nm.slice(1)} · puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
-        <p class="pn-sub">${resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`circa ${e0(resta/X.gRest)} al giorno per ${X.gRest} giorni`:'fino a fine mese'}</p>
-        <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>spese variabili giorno per giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></div>
-      <dl class="pn-conto">${conto.map(([l,v,c])=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${c?e0(v):(v<-0.5?'− ':'')+'€ '+n0(v)}</dd></div>`).join('')}</dl></section>`;
-  // --- l'anno: quanto metti da parte, come in Trimestri e in Conti e risparmi (stipendio = netto del trimestre prima ÷ 3, meno fisse e variabili)
+      <h2>${nm[0].toUpperCase()+nm.slice(1)} · puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
+      <p class="pn-sub">${resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`circa ${e0(resta/X.gRest)} al giorno per ${X.gRest} giorni`:'fino a fine mese'}</p>
+      <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>variabili al giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></section>`;
+  // --- colonne 2 e 3: quattro riquadri piccoli con la stessa anatomia (etichetta, cifra, una riga)
+  const ks=(cls,att,et,cifra,neg,sub)=>`<section class="pn-k pn-ks ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></section>`;
+  const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0);
+  const kE=ks('pn-kE',`data-sez="movimenti" title="Entrate di ${nm}"`,`Entrate di ${nm}`,e0(eM),false,!prev&&MM.eV>0.5?`+ ${e0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui ${e0(MM.eV)} attese`:'tutte incassate');
   const OM=(()=>{try{return obMesi(a,D0||datiConti(a))}catch(e){return []}})(), fatto=OM.filter(x=>!x.fut&&x.r!=null).reduce((s,x)=>s+x.r,0), tutto=OM.reduce((s,x)=>s+(x.r||0),0);
-  const k2=`<section class="pn-k pn-k2" data-sez="conti" title="Avanzo di ogni mese: stipendio − spese fisse e variabili da Unicredit. Clicca per aprire Conti e risparmi">
-      <h2>Il ${a} · messo da parte</h2><b class="pn-big ${fatto<-0.5?'neg':''}">${fatto>=0.5?'+ ':''}${e0(fatto)}</b><p class="pn-sub">${OM.some(x=>x.fut)?`a fine anno circa ${tutto>=0.5?'+ ':''}${e0(tutto)}`:'stipendio meno spese, mese per mese'}</p>
-      <div class="pn-gr" id="pn-g2"></div><div class="pn-ax"><span>gen</span><span>dic</span></div></section>`;
+  const kR=ks('pn-kR','data-sez="conti" title="Avanzo di ogni mese: stipendio (netto del trimestre prima ÷ 3) − spese fisse e variabili da Unicredit. Come in Trimestri e in Conti e risparmi"',`Il ${a} · messo da parte`,(fatto>=0.5?'+ ':'')+e0(fatto),fatto<-0.5,OM.some(x=>x.fut)?`a fine anno circa ${tutto>=0.5?'+ ':''}${e0(tutto)}`:'stipendio meno spese');
+  const kB=ks('pn-kB',`data-tb-tet="${a}-${Math.ceil(m/3)}" title="Clicca per cambiare il budget"`,conT?'Budget delle variabili':'Stipendio del mese',conT?e0(P.T):e0(P.stip),false,conT?`spese ${e0(P.sp)} · restano ${e0(resta)}`:`fisse ${e0(P.fisse)} · variabili ${e0(P.sp)}`);
+  const inc=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.conBollo,0), daInc=LF.filter(x=>!x.inc).reduce((s,x)=>s+x.c.conBollo,0);
+  const kF=ks('pn-kF','data-pag="fatture" title="Apri Fatture"',`Fatture ${a} · incassato`,e0(inc),false,daInc>0.5?`+ ${e0(daInc)} da incassare`:'tutte incassate');
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
   const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
-  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','disponibile, dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
+  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
   const fineV=k=>D0&&k?D0.fine[k]:null;
   const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
       <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>fine mese, gen → dic</span></div>
@@ -58,7 +57,7 @@ function renderPanoramica(){
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3}${pros}
+    ${k1}${kE}${kR}${kB}${kF}${k3}${pros}
     <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
@@ -101,7 +100,6 @@ function pnGrafici(a,m,X){
   {const n=X.giorniMese, v=Array(n).fill(0), pv=Array(n).fill(0);
    S.movimenti.forEach(x=>{if(x.giro||annoDi(x.data)!==a||meseDi(x.data)!==m||bollaMov(x)!=='variabili'||x.eur<=0)return;const k=+x.data.slice(8,10)-1;(x.ok?v:pv)[k]+=x.eur});
    pnColonne($('#pn-g1'),v.map((x,i)=>({v:x+pv[i],fut:x<0.005&&pv[i]>0.005})),X.corr?X.gOggi-1:-1,(i,x)=>`${i+1} ${MESI3[m-1]}: ${x.v?euro(x.v)+(x.fut?' previsti':''):'niente'}`)}
-  try{const OM=obMesi(a,datiConti(a));pnColonne($('#pn-g2'),OM.map(x=>({v:x.r||0,fut:x.fut})),cur,(i,x)=>`${MESI[i]}: ${x.v<0?'− ':'+ '}${euro(Math.abs(x.v))}${x.fut?' (stima)':''}`)}catch(e){}
   try{const D=datiConti(a);document.querySelectorAll('.pn-ct-g').forEach(el=>{const k=el.dataset.k;if(!k)return;
     pnColonne(el,D.serie.slice(1).map(s=>({v:k==='tot'?D.tot(s):s[k],fut:!!s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)})}catch(e){}
 }

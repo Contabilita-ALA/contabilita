@@ -4,9 +4,8 @@
    Ogni riquadro ha la stessa anatomia (etichetta, cifra, dettaglio, grafico, asse); ogni elenco la stessa riga. */
 main:has(>.pn){padding:0}
 .pn{--g:16px;--r:16px;--sub:color-mix(in srgb,var(--inchiostro) 62%,transparent);
-  --x:clamp(264px,19vw,340px);
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) var(--x) var(--x);
-  grid-template-rows:auto minmax(0,clamp(236px,29vh,276px)) minmax(0,1fr);gap:var(--g);
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:auto repeat(2,minmax(0,clamp(112px,14vh,136px))) minmax(0,1fr);gap:var(--g);
   height:calc(100vh - var(--top-h,56px) - var(--avviso-h,0px));min-height:620px;padding:20px 24px 24px;box-sizing:border-box;color:var(--inchiostro)}
 .pn [hidden]{display:none!important}
 .pn-testa{grid-column:1/-1;display:flex;align-items:baseline;gap:18px;min-width:0}
@@ -18,21 +17,15 @@ main:has(>.pn){padding:0}
 .pn-link{border:0;background:none;padding:0;font:600 12px var(--font);color:var(--inchiostro);cursor:pointer;white-space:nowrap}
 .pn-link:hover{text-decoration:underline;text-underline-offset:3px}
 /* --- riquadri */
-.pn-k{grid-row:2;border-radius:var(--r);padding:16px 18px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;cursor:pointer;overflow:hidden;transition:box-shadow .15s}
+.pn-k{border-radius:var(--r);padding:16px 18px 12px;display:flex;flex-direction:column;min-width:0;min-height:0;cursor:pointer;overflow:hidden;transition:box-shadow .15s}
 .pn-k:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inchiostro) 22%,transparent)}
-.pn-k1{grid-column:1/4;background:var(--giallo-ch);display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,34%,320px);column-gap:40px}
-.pn-k2{grid-column:4;background:var(--corallo-ch)}
-.pn-k1-sx{display:flex;flex-direction:column;min-width:0;min-height:0}
+.pn-k1{grid-column:1;grid-row:2/4;background:var(--giallo-ch)}
+.pn-ks .pn-big{margin-top:12px}
+.pn-kE{grid-column:2;grid-row:2;background:var(--salvia-ch)}.pn-kR{grid-column:3;grid-row:2;background:var(--corallo-ch)}
+.pn-kB{grid-column:2;grid-row:3;background:var(--cappuccino-ch)}.pn-kF{grid-column:3;grid-row:3;background:var(--azzurro-ch)}
 .pn-big.pn-hero{font-size:40px;margin-top:12px}
-/* il conto del budget, come una piccola sottrazione: allineato in basso con l'asse del grafico */
-.pn-conto{margin:0;align-self:end;font-size:13px;font-variant-numeric:tabular-nums;padding-bottom:2px}
-.pn-conto div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--inchiostro) 12%,transparent)}
-.pn-conto div:first-child{border-top:0}
-.pn-conto dt{color:var(--sub)}.pn-conto dd{margin:0;font-weight:600}
-.pn-conto div.t{border-top:1.5px solid var(--inchiostro);padding-top:9px}.pn-conto div.t dt{color:var(--inchiostro);font-weight:700}.pn-conto div.t dd{font-weight:800}
-.pn-conto dd.neg{color:var(--rosso)}
 /* i conti: una tabella le cui righe si dividono l'altezza; il grafico di ogni conto nella sua riga */
-.pn-conti{grid-column:1/4;grid-row:3;cursor:default}
+.pn-conti{grid-column:1/3;grid-row:4;cursor:default}
 .pn-ct{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:10px}
 .pn-ct-h,.pn-ct-r{display:grid;grid-template-columns:minmax(0,1.5fr) 112px 112px minmax(0,1.4fr);column-gap:24px;align-items:center}
 .pn-ct-h{padding-bottom:6px;font-size:11px;color:var(--sub)}.pn-ct-h span:nth-child(2),.pn-ct-h span:nth-child(3){text-align:right}
@@ -64,7 +57,7 @@ main:has(>.pn){padding:0}
 .pn-p{background:var(--carta);border-radius:var(--r);padding:14px 18px 6px;display:flex;flex-direction:column;min-width:0;min-height:0}
 .pn-p>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:6px}
 .pn-l{grid-row:3}
-.pn-ul{grid-column:4;grid-row:3}
+.pn-ul{grid-column:3;grid-row:4}
 
 .pn-lista{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .pn-vuoto,.pn-nota{margin:0;padding:10px 0;font-size:12px;color:var(--sub)}
@@ -81,7 +74,7 @@ main:has(>.pn){padding:0}
 .pn-r>b.pos{color:var(--verde)}
 /* --- colonna del calendario: allineata ai riquadri in alto e ai pannelli in basso */
 .pn-dx{display:contents}
-.pn-cal{grid-column:5;grid-row:2}.pn-day{grid-column:5;grid-row:3}
+.pn-cal{grid-column:4;grid-row:2/4}.pn-day{grid-column:4;grid-row:4}
 .pn-cal{padding-bottom:10px}
 .pn-cal>header h3{text-align:center;flex:1}
 .pn-cal>header button{width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font-size:17px;line-height:1;cursor:pointer}
@@ -99,8 +92,8 @@ main:has(>.pn){padding:0}
 .pn-cg button u.pr{opacity:.45}
 .pn-cg button.sel u{background:#fff}
 /* schermi più bassi o più stretti */
-@media (max-width:1300px){.pn{--x:236px;padding:16px 18px 18px}.pn-big{font-size:22px}.pn-big.pn-hero{font-size:32px}.pn-ct-h,.pn-ct-r{grid-template-columns:minmax(0,1.2fr) 100px 100px minmax(0,1fr);column-gap:16px}}
-@media (max-height:760px){.pn{grid-template-rows:auto minmax(0,168px) minmax(0,1fr)}.pn-big{font-size:22px}}
+@media (max-width:1300px){.pn{padding:16px 18px 18px}.pn-big{font-size:22px}.pn-big.pn-hero{font-size:32px}.pn-ct-h,.pn-ct-r{grid-template-columns:minmax(0,1.2fr) 96px 96px minmax(0,1fr);column-gap:16px}}
+@media (max-height:760px){.pn{grid-template-rows:auto repeat(2,minmax(0,100px)) minmax(0,1fr)}.pn-big{font-size:22px}}
 body.mob .pn{display:flex;flex-direction:column;height:auto}
 .pn-rt i.pr{opacity:.4}
 .pn h3 small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--sub);font-size:12px}
