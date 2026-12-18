@@ -43,24 +43,33 @@ const SIDE_ICO={
  conti:'<path d="M4 7.5a2 2 0 0 1 2-2h11.5v3"/><rect x="4" y="8.5" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h2"/>',
  obiettivi:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
  impostazioni:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'};
-/* ===== Struttura (revisione 18/12/2026): 8 voci, schede dentro le voci, periodo unico in alto ===== */
+/* ===== Struttura (revisione 18/12/2026): una voce per pagina nella barra laterale, periodo unico in alto ===== */
+// Paolo 18/12: ogni pagina ha la sua voce nella barra laterale (niente schede in alto), i mesi sotto Movimenti
 const SEZIONI=[
  {id:'home',nome:'Panoramica',ico:'home',pag:['home']},
  {id:'movimenti',nome:'Movimenti',ico:'movimenti',pag:['movimenti']},
- {id:'fatture',nome:'Fatture',ico:'fatture',pag:['fatture','radames'],schede:()=>[['fatture','Elenco'],['radames','Radames']]},
  {id:'calendario',nome:'Calendario',ico:'calendario',pag:['calendario']},
- {id:'anno',gruppo:'Analisi',nome:'Anno e previsione',ico:'anno',pag:['anno','trimestre','previsione'],schede:()=>[['anno','Mese per mese'],['trimestre','Trimestri'],['previsione','Previsione '+(S.anno+1)]]},
- {id:'fisco',nome:'Fisco',ico:'fiscale',pag:['fiscale','annuario'],schede:()=>[['fiscale','Riepilogo fiscale'],['annuario','Annuario contributi']]},
- {id:'conti',gruppo:'Patrimonio',nome:'Conti e risparmi',ico:'conti',pag:['conti']},
- {id:'cointestato',nome:'Cointestato',ico:'cointestato',pag:['cointestato']}];
+ {id:'fatture',gruppo:'Registri',nome:'Fatture',ico:'fatture',pag:['fatture']},
+ {id:'radames',nome:'Radames',ico:'radames',pag:['radames']},
+ {id:'cointestato',nome:'Cointestato',ico:'cointestato',pag:['cointestato']},
+ {id:'anno',gruppo:'Analisi',nome:'Anno',ico:'anno',pag:['anno']},
+ {id:'trimestre',nome:'Trimestri',ico:'trimestre',pag:['trimestre']},
+ {id:'previsione',nome:'Previsione',ico:'previsione',pag:['previsione'],nomeF:()=>'Previsione '+(S.anno+1)},
+ {id:'fiscale',gruppo:'Fisco',nome:'Riepilogo fiscale',ico:'fiscale',pag:['fiscale']},
+ {id:'annuario',nome:'Annuario contributi',ico:'annuario',pag:['annuario']},
+ {id:'conti',gruppo:'Patrimonio',nome:'Conti e risparmi',ico:'conti',pag:['conti']}];
 SIDE_ICO.movimenti='<path d="M4 6.5h16M4 12h16M4 17.5h10"/>';
-const TASTI_SEZ={home:'P',movimenti:'M',fatture:'F',calendario:'C',anno:'A',fisco:'I',conti:'R',cointestato:'O'};
+const TASTI_SEZ={home:'P',movimenti:'M',calendario:'C',fatture:'F',radames:'D',cointestato:'O',anno:'A',trimestre:'T',previsione:'V',fiscale:'I',annuario:'U',conti:'R'};
 const sezioneDi=p=>SEZIONI.find(z=>z.pag.includes(p))||(p==='impostazioni'?{id:'impostazioni',nome:'Impostazioni',pag:['impostazioni']}:SEZIONI[0]);
 function vaiSezione(id){const z=SEZIONI.find(x=>x.id===id);if(!z)return;const ult=(UI.ultimaScheda||{})[id];UI.pagina=z.pag.includes(ult)?ult:z.pag[0];salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0)}
 const svgSide=id=>`<svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg>`;
+function mesiBarra(){ // i 12 mesi sotto Movimenti: un clic apre i movimenti del mese
+  const o=new Date(), mo=o.getFullYear()===S.anno?o.getMonth()+1:0, inMov=UI.pagina==='movimenti', fut=k=>S.anno>o.getFullYear()||(S.anno===o.getFullYear()&&k>mo);
+  return `<div class="bl-mesi">${MESI3.map((n,i)=>{const k=i+1;return `<button data-mese-side="${k}" class="${inMov&&+UI.mese===k?'on':''}${k===mo?' oggi':''}${fut(k)?' fut':''}" title="Movimenti di ${MESI[i].toLowerCase()} ${S.anno}">${n}</button>`}).join('')}<button data-mese-side="0" class="bl-anno ${inMov&&!UI.mese?'on':''}" title="Tutti i movimenti del ${S.anno}">tutto il ${S.anno}</button></div>`;
+}
 function renderSide(){
   const att=sezioneDi(UI.pagina).id;
-  const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${z.nome}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`;
+  const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${esc(z.nomeF?z.nomeF():z.nome)}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`+(z.id==='movimenti'?mesiBarra():'');
   $('#side').className='bl';
   $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
    <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>

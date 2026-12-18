@@ -46,3 +46,9 @@
 /* intestazioni allineate al contenuto: testo a sinistra, importi a destra */
 .mov thead th:nth-child(2),.mov thead th:nth-child(3),.mov thead th:nth-child(6),.mov thead th:nth-child(7),.mov thead th:nth-child(8){text-align:left;padding-left:10px}
 .mov thead th:nth-child(5){text-align:right;padding-right:12px}
+/* Paolo 18/12: i titoli dei gruppi in testa (Conti, mese) non più stretti nella curva del riquadro:
+   diventano una didascalia sopra il riquadro, allineata al testo delle celle */
+.tgx-g{background:transparent;border-radius:0;overflow:visible;box-shadow:none}
+.tgx-g .tgx-gh,.tgx-g.gc .tgx-gh,.tgx-g.gm .tgx-gh{background:none;border:0;padding:0 12px 6px;font-size:var(--f-mini)}
+.tgx-g .tgx-r{background:#fff;border-radius:var(--r-card,16px);overflow:hidden;box-shadow:var(--ombra-card,none)}
+.tgx-g .tgx-r>.tgx-c:first-child{border-left:0}
