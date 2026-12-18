@@ -31,24 +31,42 @@ function renderPanoramica(){
   // --- quattro riquadri con la stessa anatomia: etichetta, una cifra, una riga di dettaglio, un grafico a colonne, l'asse
   const kk=(cls,att,et,cifra,neg,sub,id,ax)=>`<section class="pn-k ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p><div class="pn-gr" id="${id}"></div><div class="pn-ax"><span>${ax[0]}</span><span>${ax[1]}</span></div></section>`;
   const mA=['gen','dic'], dif=ent-spe, D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
-  const k1=kk('pn-k1',`data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Stipendio − spese fisse − variabili. Clicca per fissare un budget'}"`,
-    nm[0].toUpperCase()+nm.slice(1),e0(resta),resta<-0.5,resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`da spendere · ${e0(resta/X.gRest)} al giorno`:'da spendere','pn-g1',[`1 ${MESI3[m-1]}`,`${X.giorniMese} ${MESI3[m-1]}`]);
-  const k2=kk('pn-k2',`data-sez="anno" title="Entrate ${prev?'previste':'incassate'} ${e0(ent)} · spese ${e0(spe)}. Clicca per aprire Anno"`,`Il ${a}`,(dif>=0?'+ ':'')+e0(dif),dif<-0.5,`entrate meno spese`,'pn-g2',mA);
-  const k3=kk('pn-k3','data-sez="conti" title="Apri Conti e risparmi"','Conti oggi',X.corr?e0(X.tuoi):'—',X.tuoi<-0.5,ini!=null&&X.corr?`${X.tuoi-ini>=0?'+ ':'− '}${e0(Math.abs(X.tuoi-ini))} dal 1° gennaio`:'saldo a fine mese','pn-g3',mA);
-  const k4=kk('pn-k4','data-pag="fatture" title="Apri Fatture"',`Fatture ${a}`,e0(inc),false,daInc>0.5?`incassato · attesi ${e0(daInc)}`:'incassato','pn-g4',mA);
+  // --- in primo piano: quanto puoi ancora spendere questo mese, con il conto che lo spiega
+  const conto=conT?[['Budget delle variabili',P.T,''],['Variabili spese e previste',-P.sp,''],['Puoi ancora spendere',resta,'t']]
+    :[['Stipendio del mese',P.stip,''],['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Puoi ancora spendere',resta,'t']];
+  const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
+      <div class="pn-k1-sx"><h2>${nm[0].toUpperCase()+nm.slice(1)} · puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
+        <p class="pn-sub">${resta<-0.5?'oltre il budget del mese':X.corr&&X.gRest>1?`circa ${e0(resta/X.gRest)} al giorno per ${X.gRest} giorni`:'fino a fine mese'}</p>
+        <div class="pn-gr" id="pn-g1"></div><div class="pn-ax"><span>1 ${MESI3[m-1]}</span><span>spese variabili giorno per giorno</span><span>${X.giorniMese} ${MESI3[m-1]}</span></div></div>
+      <dl class="pn-conto">${conto.map(([l,v,c])=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${c?e0(v):(v<-0.5?'− ':'')+'€ '+n0(v)}</dd></div>`).join('')}</dl></section>`;
+  const k2=`<section class="pn-k pn-k2" data-sez="anno" title="Entrate ${prev?'previste':'incassate'} ${e0(ent)} · spese ${e0(spe)}. Clicca per aprire Anno">
+      <h2>Il ${a} · entrate meno spese</h2><b class="pn-big ${dif<-0.5?'neg':''}">${dif>=0?'+ ':''}${e0(dif)}</b><p class="pn-sub">fatture incassate ${e0(inc)}${daInc>0.5?` · attese ${e0(daInc)}`:''}</p>
+      <div class="pn-gr" id="pn-g2"></div><div class="pn-ax"><span>gen</span><span>dic</span></div></section>`;
+  // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
+  const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
+  const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
+  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','disponibile, dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
+  const fineV=k=>D0&&k?D0.fine[k]:null;
+  const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
+      <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>fine mese, gen → dic</span></div>
+      ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra<-0.5?'neg':''}">${e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
+      <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+ ':'− '}${e0(Math.abs(X.tuoi-ini))} dal 1° gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
   // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
   const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
-  const riga=(x,data)=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}><span class="pn-d">${data}</span><span class="pn-rt">${esc(x.det)}</span><span class="pn-c"><i style="--c:${x.col||'var(--grigio-chiaro)'}"></i>${esc((x.sub||'').split(' · ')[0])}${x.ok?'':' · previsto'}</span><span class="pn-c pn-co">${esc((x.sub||'').split(' · ')[1]||'')}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`;
+  const riga=pnRiga;
   const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20);
   const pros=`<section class="pn-p pn-l pn-ul"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
     <div class="pn-lista">${ul.length?ul.map(x=>riga(x,dd(x.data))).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3}${k4}${pros}
-    <aside class="pn-dx" id="pn-dx">${pnCalendario(X)}</aside></div>`;
+    ${k1}${k2}${k3}${pros}
+    <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
+
+// una riga di elenco, uguale negli Ultimi movimenti e nella giornata del calendario
+function pnRiga(x,data){return `<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''} title="${esc(x.det)} · ${esc(x.sub||'')}"><span class="pn-d">${data}</span><span class="pn-rt"><i class="${x.ok?'':'pr'}" style="--c:${x.col||'var(--grigio-chiaro)'}" title="${x.ok?'fatto':'previsto'}"></i>${esc(x.det)}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`}
 
 /* calendario del mese a destra, con la giornata scelta sotto */
 function pnCalendario(X){
@@ -67,8 +85,8 @@ function pnCalendario(X){
   const tit=sel===o?'Oggi':GS[ds.getDay()][0].toUpperCase()+GS[ds.getDay()].slice(1)+' '+ds.getDate()+' '+MESI[ds.getMonth()];
   return `<section class="pn-p pn-cal"><header><button data-pn-mese="-1" aria-label="Mese precedente">‹</button><h3>${MESI[cm-1]} ${ca}</h3><button data-pn-mese="1" aria-label="Mese successivo">›</button></header>
     <div class="pn-cg">${['L','M','M','G','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celle}</div></section>
-    <section class="pn-p pn-l pn-day"><header><h3>${tit}</h3><button class="pn-link" data-pag="calendario">Calendario →</button></header>
-    ${dopo?'<p class="pn-nota">Niente in questo giorno. I prossimi:</p>':''}<div class="pn-lista ${dopo?'':'senza-d'}">${Ls.length?Ls.map(x=>`<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''}>${dopo?`<span class="pn-d">${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}</span>`:''}<span class="pn-rt">${esc(x.det)}${x.ok?'':'<small> · previsto</small>'}</span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`).join(''):'<p class="pn-vuoto">Niente in questo giorno.</p>'}</div></section>`;
+    <section class="pn-p pn-l pn-day"><header><h3 title="${dopo?tit+': niente. Le prossime voci':''}">${dopo?(sel===o?'Prossimi giorni':'Dopo il '+ds.getDate()+' '+MESI[ds.getMonth()]):tit}</h3><button class="pn-link" data-pag="calendario">Calendario →</button></header>
+    <div class="pn-lista">${Ls.length?Ls.map(x=>pnRiga(x,dopo?`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}`:'')).join(''):'<p class="pn-vuoto">Niente in questo giorno.</p>'}</div></section>`;
 }
 function festivo(iso){try{return festivi(+iso.slice(0,4)).has(iso)}catch(e){return false}}
 document.addEventListener('click',e=>{
@@ -86,9 +104,8 @@ function pnGrafici(a,m,X){
    S.movimenti.forEach(x=>{if(x.giro||annoDi(x.data)!==a||meseDi(x.data)!==m||bollaMov(x)!=='variabili'||x.eur<=0)return;const k=+x.data.slice(8,10)-1;(x.ok?v:pv)[k]+=x.eur});
    pnColonne($('#pn-g1'),v.map((x,i)=>({v:x+pv[i],fut:x<0.005&&pv[i]>0.005})),X.corr?X.gOggi-1:-1,(i,x)=>`${i+1} ${MESI3[m-1]}: ${x.v?euro(x.v)+(x.fut?' previsti':''):'niente'}`)}
   {const D=paMesi(a);pnColonne($('#pn-g2'),D.map((x,i)=>({v:x.eP+(prev?x.eV:0)-x.sP-x.sV,fut:cur>=0&&i>cur})),cur,(i,x)=>`${MESI[i]}: entrate meno spese ${x.v<0?'− ':'+ '}${euro(Math.abs(x.v))}${x.fut?' (previsto)':''}`)}
-  try{const D=datiConti(a);pnColonne($('#pn-g3'),D.serie.slice(1).map(s=>({v:D.tot(s),fut:!!s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)}catch(e){}
-  {const F=Array(12).fill(0), Fp=Array(12).fill(0);datiFatture(a).forEach(x=>{const k=meseDi(x.dataInc||x.f.data)-1;if(k<0||k>11)return;if(x.inc)F[k]+=x.c.conBollo;else if(prev)Fp[k]+=x.c.conBollo});
-   pnColonne($('#pn-g4'),F.map((v,i)=>({v:v+Fp[i],fut:Fp[i]>0.005&&v<0.005})),cur,(i,x)=>`${MESI[i]}: ${euro(x.v)}${x.fut?' (previste)':''}`)}
+  try{const D=datiConti(a);document.querySelectorAll('.pn-ct-g').forEach(el=>{const k=el.dataset.k;if(!k)return;
+    pnColonne(el,D.serie.slice(1).map(s=>({v:k==='tot'?D.tot(s):s[k],fut:!!s.stima})),cur,(i,x)=>`fine ${MESI[i]}${x.fut?' (previsto)':''}: ${euro(x.v)}`)})}catch(e){}
 }
 function pnColonne(el,v,cur,tit){ // colonne a passo fisso; con valori negativi la base sale e le colonne scendono sotto
   if(!el||el.clientWidth<60||el.clientHeight<20)return;
