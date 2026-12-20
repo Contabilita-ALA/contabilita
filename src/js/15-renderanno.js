@@ -14,7 +14,7 @@ function renderAnno(){
   const iniTot=m=>patrimonio(m===1?si:sm[m-1]);
   const fin=id=>sm[12][id]||0;
   const cella=(v,m,o={})=>{const z=Math.abs(v)<0.5, tt=typeof o.tit==='function'?o.tit(m):o.tit;
-    return `<td class="${cls(m)} ${o.c||''} ${o.segno&&v<-0.5?'neg':''} ${z?'zero':''} ${o.prv?'prv':''}"${o.vai?` data-an-vai="${o.vai}" data-m="${m}" data-c="${fC}"`:''}${o.pop&&!z?` data-an-pop="${o.pop}" data-m="${m}"`:''} title="${esc((tt?tt+' · ':'')+MESI[m-1]+': '+euro(v)+(o.prv?' (di cui previsto '+euro(o.prv)+')':''))}">${z?'–':n0(v)}</td>`};
+    return `<td class="${cls(m)} ${o.c||''} ${o.segno&&v<-0.5?'neg':''} ${z?'zero':''} ${o.prv?'prv':''} ${o.sc?'pv-rev-scop':''}"${o.vai?` data-an-vai="${o.vai}" data-m="${m}" data-c="${fC}"`:''}${o.pop&&!z?` data-an-pop="${o.pop}" data-m="${m}"`:''} title="${esc((tt?tt+' · ':'')+MESI[m-1]+': '+euro(v)+(o.prv?' (di cui previsto '+euro(o.prv)+')':'')+(o.sc?' · '+o.sc:''))}">${z?'–':n0(v)}</td>`};
   const riga=(nome,vals,o={})=>`<tr class="${o.r||''}"${o.g?` data-an-g="${o.g}"`:''}><th class="${o.c||''}"${o.tit?` title="${esc(o.tit)}"`:''}>${o.dot?`<i class="an-dot" style="background:${o.dot}"></i>`:''}${nome}</th>${M.map(m=>cella(vals[m],m,{c:o.c,segno:o.segno,vai:o.vai,pop:o.pop,prv:o.prv?o.prv[m]:0,tit:o.tt})).join('')}<td class="tot ${o.c||''} ${o.segno&&o.tot<-0.5?'neg':''}"${o.pop&&o.tot?` data-an-pop="${o.pop}" data-m="0"`:''} title="${esc(o.titTot||(o.pop?'Clicca per vedere i movimenti dell\'anno':''))}">${o.tot==null?'':n0(o.tot)}</td><td class="med ${o.c||''}">${o.med==null?'':n0(o.med)}</td></tr>`;
   const arr=f=>[null,...M.map(f)];
   // ---- conti ----
@@ -22,18 +22,20 @@ function renderAnno(){
   const rev=arr(m=>ini(m,'REVOLUT')), dep=arr(m=>ini(m,'DEPOSITO')), cq=arr(m=>coi?ini(m,coi.id)*q:0), tot=arr(m=>iniTot(m));
   const avg=v=>v.slice(1).reduce((s,x)=>s+x,0)/12;
   const finDisp=fin('CONTO')-(sm[12].carte||0), sT0=v=>v.slice(1).reduce((s,x)=>s+x,0), nz0=v=>v.slice(1).some(x=>Math.abs(x)>=0.5);
-  let h=`<tr class="an-sez"><th colspan="15">I conti a inizio mese <span>come il "saldo iniziale" del foglio · "fine anno" è il saldo al 31/12</span></th></tr>`;
+  // Paolo 20/12: Anno come la Previsione, un blocco per conto; le righe dei saldi sono scure (pv-saldo)
+  const RC={};
   // Paolo 18/12: niente righe di passaggio (carte, accantonati): una riga per conto, il calcolo nel suggerimento
   const accL=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&isAcc(x)), accM=arr(m=>accL.filter(x=>meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
-  h+=riga(`${esc(conto('CONTO').nome||'Unicredit conto')} <small>meno le carte</small>`,disp,{r:fC==='CONTO'||(cF&&cF.tipo==='carta')?'an-sel':'',segno:1,tot:finDisp,
+  RC.uni=riga(`${esc(conto('CONTO').nome||'Unicredit conto')} <small>meno le carte</small>`,disp,{r:'pv-saldo',segno:1,tot:finDisp,
     tit:'Saldo del conto il 1° del mese meno le spese con le carte del mese prima, che vengono addebitate in questo mese. Passa su una cifra per il dettaglio',
     tt:m=>`saldo ${euro(uni[m])} − carte del mese prima ${euro(add[m])}`,titTot:`Saldo a fine anno ${euro(fin('CONTO'))} − carte di dicembre ${euro(sm[12].carte||0)}`});
-  h+=riga(esc(conto('REVOLUT').nome||'Revolut'),rev,{r:'an-div'+(fC==='REVOLUT'?' an-sel':''),tot:fin('REVOLUT'),segno:1,pop:nz0(accM)?'acc':'',
+  RC.rev=riga(esc(conto('REVOLUT').nome||'Revolut'),rev,{r:'pv-saldo',tot:fin('REVOLUT'),segno:1,pop:nz0(accM)?'acc':'',
     tit:'Saldo il 1° del mese. Clicca una cifra per vedere gli accantonamenti del mese',
     tt:m=>Math.abs(accM[m])>=0.5?`saldo a inizio mese · accantonati nel mese ${euro(accM[m])}`:'saldo a inizio mese',titTot:'Saldo a fine anno'});
-  if(S.conti.some(c=>c.id==='DEPOSITO')) h+=riga(esc(conto('DEPOSITO').nome),dep,{r:fC==='DEPOSITO'?'an-sel':'',tot:fin('DEPOSITO'),segno:1,tt:'saldo a inizio mese',titTot:'Saldo a fine anno'});
-  if(coi) h+=riga(`${esc(coi.nome)} <small>tua metà</small>`,cq,{r:'an-div',tot:fin(coi.id)*q,tit:'La tua quota del conto cointestato',segno:1,tt:'tua quota a inizio mese',titTot:'Tua quota a fine anno'});
-  h+=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:patrimonio(sm[12]),tit:'Unicredit + Revolut + deposito + tua quota del cointestato, meno le carte da addebitare',titTot:'A fine anno'});
+  if(S.conti.some(c=>c.id==='DEPOSITO')) RC.dep=riga(esc(conto('DEPOSITO').nome),dep,{r:'pv-saldo',tot:fin('DEPOSITO'),segno:1,tt:'saldo a inizio mese',titTot:'Saldo a fine anno'});
+  if(coi) RC.coi=riga(`${esc(coi.nome)} <small>tua metà</small>`,cq,{r:'pv-saldo',tot:fin(coi.id)*q,tit:'La tua quota del conto cointestato',segno:1,tt:'tua quota a inizio mese',titTot:'Tua quota a fine anno'});
+  RC.tot=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:patrimonio(sm[12]),tit:'Unicredit + Revolut + deposito + tua quota del cointestato, meno le carte da addebitare',titTot:'A fine anno'});
+  let h='';
   // ---- sintesi ----
   const movF=movAll.filter(x=>!fC||x.conto===fC);
   const isEnt=x=>bollaMov(x)==='entrate', isSpesa=x=>{const b=bollaMov(x);return b&&b!=='entrate'};
@@ -79,23 +81,45 @@ function renderAnno(){
   const perCat=(id,seg)=>{const v=arr(()=>0),p=arr(()=>0);for(const x of mov)if(x.cat===id&&!fuoriBud(x)){const k=meseDi(x.data);v[k]+=seg*x.eur;if(!x.ok)p[k]+=seg*x.eur}return {v,p}};
   const somma=(L)=>{const v=arr(()=>0),p=arr(()=>0);L.forEach(o=>M.forEach(m=>{v[m]+=o.v[m];p[m]+=o.p[m]}));return {v,p}};
   const blocchi=[];
-  const gruppo=g=>{
+  const gruppo=(g,sc)=>{
     const seg=g.tipo==='entrata'?-1:1, cats=S.categorie.filter(c=>c.gruppo===g.id&&c.bolla);
     const L=cats.map(c=>({c,...perCat(c.id,seg)})), T=somma(L), chiuso=!!chiusi[g.id];
     blocchi.push({g,T}); if(!L.some(o=>o.v.some(x=>x&&Math.abs(x)>=0.005))) return '';
     const col=`color-mix(in srgb,${g.colore||'#e2dccd'} 55%,#fff)`, tA=sT(T.v), mesiPassati=Math.max(1,Math.min(12,mOra-1));
-    let s=`<tr class="an-gr ${chiuso?'chiuso':''}" data-an-g="${g.id}" style="--gc:${col}"><th title="Clicca per ${chiuso?'aprire':'chiudere'} il gruppo"><span class="an-fr">${chiuso?'▸':'▾'}</span>${esc(g.nome)}</th>${M.map(m=>cella(T.v[m],m,{c:g.tipo==='entrata'?'pos':'',vai:'g:'+g.id,prv:T.p[m],tit:g.nome})).join('')}<td class="tot ${g.tipo==='entrata'?'pos':''}">${n0(tA)}</td><td class="med">${n0(tA/12)}</td></tr>`;
+    let s=`<tr class="an-gr ${chiuso?'chiuso':''}" data-an-g="${g.id}" style="--gc:${col}"><th title="Clicca per ${chiuso?'aprire':'chiudere'} il gruppo"><span class="an-fr">${chiuso?'▸':'▾'}</span>${esc(g.nome)}</th>${M.map(m=>cella(T.v[m],m,{c:g.tipo==='entrata'?'pos':'',vai:'g:'+g.id,prv:T.p[m],tit:g.nome,sc:sc?sc(m,T.v[m]):''})).join('')}<td class="tot ${g.tipo==='entrata'?'pos':''}">${n0(tA)}</td><td class="med">${n0(tA/12)}</td></tr>`;
     if(!chiuso) for(const o of L){const ta=sT(o.v);if(!o.v.some(x=>x&&Math.abs(x)>=0.005))continue;
       s+=riga(esc(nomeCat(o.c.id)),o.v,{r:'an-c',dot:o.c.colore||g.colore,vai:o.c.id,prv:o.p,tt:nomeCat(o.c.id),tot:ta,med:ta/12});}
     return s;
   };
-  // Paolo 18/12: stesso ordine della Previsione: conti → entrate → spese
-  h+=`<tr class="an-sez"><th colspan="15">Le entrate <span>${fC?'solo '+esc(cF.nome)+' · ':''}pagato + previsto · in grigio i mesi con importi ancora previsti</span></th></tr>`;
-  for(const g of S.gruppi.filter(g=>g.tipo==='entrata')) h+=gruppo(g);
-  h+=`<tr class="an-sez"><th colspan="15">Le spese categoria per categoria <span>clicca un numero per vedere i movimenti · clicca il nome di un gruppo per aprirlo o chiuderlo</span></th></tr>`;
-  for(const g of S.gruppi.filter(g=>g.tipo!=='entrata')) h+=gruppo(g);
-  const spese=somma(blocchi.filter(b=>b.g.tipo!=='entrata').map(b=>b.T)), tS=sT(spese.v);
-  h+=`<tr class="tot an-totsp"><th>Totale spese</th>${M.map(m=>cella(spese.v[m],m,{c:'neg',prv:spese.p[m],tit:'totale spese'})).join('')}<td class="tot neg">${n0(tS)}</td><td class="med neg">${n0(tS/12)}</td></tr>`;
+  // Paolo 20/12: stessa struttura della Previsione, un blocco per conto secondo da dove escono i soldi
+  const stacco='<tr class="pv-stacco"><td colspan="15"></td></tr>', gRev=S.gruppi.filter(g=>g.tipo==='fiscale'), gUni=S.gruppi.filter(g=>g.tipo!=='entrata'&&g.tipo!=='fiscale');
+  const accA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso==='REVOLUT'&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
+  // Unicredit: entrate, − accantonamento spostato sul Revolut, = netto, spese di tutti i giorni
+  h+=RC.uni;
+  const entG=S.gruppi.filter(g=>g.tipo==='entrata');for(const g of entG) h+=gruppo(g);
+  const entT=somma(blocchi.filter(b=>b.g.tipo==='entrata').map(b=>b.T)).v;
+  if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese',tt:'accantonamento',tot:-sT(accA),med:-sT(accA)/12});
+  const netA=arr(m=>entT[m]-accA[m]);
+  h+=riga('= netto',netA,{r:'tot',c:'pos',segno:1,tit:'Entrate meno l\'accantonamento spostato sul Revolut',tot:sT(netA),med:sT(netA)/12});
+  const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
+  const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
+  h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;
+  // Revolut: + accantonamento, spese per attività, Inarcassa e tasse; in rosso i mesi in cui non basta
+  h+=stacco+RC.rev;
+  if(nz(accA)) h+=riga('+ accantonamento',accA,{c:'pos',pop:'acc',tit:'Arrivato dall\'Unicredit con i giroconti',tt:'accantonamento',tot:sT(accA),med:sT(accA)/12});
+  for(const g of gRev) h+=gruppo(g,(m,v)=>{const fin=rev[m]+accA[m]-v;return v>0.5&&fin<-0.5?`il Revolut non copre: mancano ${euro(-fin)}`:''});
+  // altri conti
+  if(RC.dep) h+=stacco+RC.dep;
+  if(RC.coi){h+=stacco+RC.coi;
+    const coiL=(S.cointestato||[]).filter(c=>annoDi(c.data)===a&&+c.add), V={};coiL.forEach(c=>{const k=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();(V[k]=V[k]||arr(()=>0))[meseDi(c.data)]+=(+c.add)*q});
+    const vers=perCat('rata mutuo',1).v;
+    if(nz(vers)) h+=riga(`+ versamento <small>voce ${esc(nomeCat('rata mutuo'))}</small>`,vers,{r:'pv-sub',c:'pos',vai:'rata mutuo',tt:'versamento',tot:sT(vers),med:sT(vers)/12});
+    const ks=Object.keys(V).sort((x,y)=>sT(V[y])-sT(V[x]));
+    if(ks.length){const T=arr(m=>ks.reduce((s,k)=>s+V[k][m],0)), ch=!!chiusi.__coi, gc=`color-mix(in srgb,${coi.colore||'#f3b2ab'} 45%,#fff)`;
+      h+=`<tr class="an-gr ${ch?'chiuso':''}" data-an-g="__coi" style="--gc:${gc}"><th title="Clicca per ${ch?'aprire':'chiudere'} le voci"><span class="an-fr">${ch?'▸':'▾'}</span>− spese <small>tua metà</small></th>${M.map(m=>cella(-T[m],m,{c:'neg',tit:'spese del cointestato, tua metà'})).join('')}<td class="tot neg">${n0(-sT(T))}</td><td class="med neg">${n0(-sT(T)/12)}</td></tr>`;
+      if(!ch)ks.forEach(k=>h+=riga(esc(k.charAt(0)+k.slice(1).toLowerCase()),V[k],{r:'an-c',dot:coi.colore||'#f3b2ab',tt:k.toLowerCase()+', tua metà',tot:sT(V[k]),med:sT(V[k])/12}))}
+  }
+  h+=stacco+RC.tot;
   const testa=`<tr><th class="an-v">${a}</th>${M.map(m=>`<th class="${cls(m)}">${MESI[m-1].slice(0,3)}${m===mOra?'<i>oggi</i>':''}</th>`).join('')}<th class="tot">fine anno<small>/ totale</small></th><th class="med">media<small>al mese</small></th></tr>`;
   $('#main').innerHTML=`<div class="tq an">
     <div class="tq-testa"><h1>Il ${a} mese per mese</h1><span class="spazio"></span>

@@ -43,7 +43,7 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('th[data-ord]');
   if(th){const c=th.dataset.ord,o=UI.ord||{c:'data',d:1};UI.ord=o.c===c?{c,d:-o.d}:{c,d:c==='eur'?-1:1};salvaUI();renderMovimenti();return}
   const ag=e.target.closest('tr.an-gr[data-an-g] th');if(ag){const id=ag.parentNode.dataset.anG;UI.annoChiusi=Object.assign({},UI.annoChiusi,{[id]:!(UI.annoChiusi||{})[id]});salvaUI();render();return}
-  const at=e.target.closest('[data-an-tutti]');if(at){const ch=at.dataset.anTutti==='chiudi';UI.annoChiusi={};if(ch)S.gruppi.forEach(g=>UI.annoChiusi[g.id]=true);salvaUI();render();return}
+  const at=e.target.closest('[data-an-tutti]');if(at){const ch=at.dataset.anTutti==='chiudi';UI.annoChiusi={};if(ch){S.gruppi.forEach(g=>UI.annoChiusi[g.id]=true);UI.annoChiusi.__coi=true}salvaUI();render();return}
   const ac=e.target.closest('[data-an-conto]');if(ac){UI.annoConto=ac.dataset.anConto;salvaUI();render();return}
   const cm=e.target.closest('[data-coi-mese]');if(cm){UI.coiMese=+cm.dataset.coiMese;salvaUI();render();return}
   if(e.target.closest('[data-coi-p-reset]')){UI.coiVers=null;UI.coiExtra=null;UI.coiOb=null;salvaUI();render();return}
