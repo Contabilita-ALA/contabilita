@@ -21,6 +21,6 @@ function adattaGruppi(pag){
 var PAG_PRIMA=null;
 function chiudiGruppiEntrando(){
   const p=UI.pagina;
-  if(p!==PAG_PRIMA&&(p==='anno'||p==='previsione')){const k=p==='anno'?'annoChiusi':'prevChiusi',ch={};S.gruppi.forEach(g=>ch[g.id]=true);UI[k]=ch;ADATTA_FATTO[p]=true}
+  if(p!==PAG_PRIMA&&(p==='anno'||p==='previsione')){const k=p==='anno'?'annoChiusi':'prevChiusi',ch={};S.gruppi.forEach(g=>ch[g.id]=true);if(p==='previsione')ch.__coi=true;UI[k]=ch;ADATTA_FATTO[p]=true}
   PAG_PRIMA=p;
 }

@@ -70,7 +70,7 @@ function pvRighe(a,D,c,cat,m){
 }
 function apriPopPrev(cat,m){
   const a=S.anno, N=a+1, vaX=pvVaX(N), D=datiPrevisione(a,vaX);
-  const c=cat==='__coiSpese'?pvCoiSp(D):D.L.find(x=>x.id===cat)||D.ent.find(x=>x.id===cat)||D.fisCat[cat]; if(!c) return;
+  const c=cat.startsWith('__coi:')?pvCoiVoce(D,cat):D.L.find(x=>x.id===cat)||D.ent.find(x=>x.id===cat)||D.fisCat[cat]; if(!c) return;
   const ent=D.ent.includes(c), fis=!!D.fisCat[cat], come=fis?'fis':ent?'ent':c.come, mm=MESI[m-1].toLowerCase();
   const seg=ent?-1:1, k=ent?D.scala:1, C=(((S.previsione||{})[N]||{})[cat])||{}, RV=C['r'+m]||{}, XS=C['x'+m]||[];
   const {L,fonte,tutte,spiega}=pvRighe(a,D,c,cat,m);
@@ -90,26 +90,29 @@ function apriPopPrev(cat,m){
   window._pvRigaX=rigaX;
   setTimeout(()=>{const i=$('.pv-ri');if(i){i.focus();i.select()}},20);
 }
-// Paolo 20/12: spese della tua metà del cointestato nella Previsione: stima fissa al mese (media del versamento stimato − crescita media dell'anno),
-// modificabili mese per mese (S.previsione[N].__coiSpese = {mese: importo}).
-function pvCoiSp(D){
-  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
-  const coi=S.conti.find(c=>c.tipo==='cointestato'), q=coi?(coi.quota??1):1, cMu=D.L.find(c=>c.id==='rata mutuo');
-  if(!coi||!cMu)return null;
-  const cMed=((sm[12][coi.id]||0)*q-(+si[coi.id]||0)*q)/12, cSt=cMu.stima||cMu.mesi, cSp=M.reduce((s,m)=>s+(cSt[m]||0),0)/12-cMed;
-  const O=((S.previsione||{})[N]||{}).__coiSpese||{}, stima=Array(13).fill(0), mesi=Array(13).fill(0), ov=Array(13).fill(false);
-  M.forEach(m=>{stima[m]=cSp;if(O[m]!=null){mesi[m]=+O[m];ov[m]=true}else mesi[m]=cSp});
-  return {id:'__coiSpese',nome:'Spese cointestato (tua metà)',stima,mesi,ov,cMed,cMu,tot:M.reduce((s,m)=>s+mesi[m],0)};
+// Paolo 20/12 sera: le spese del cointestato nella Previsione, voce per voce (come nella pagina Conto cointestato) e mese per mese
+// come il 2026, solo la tua metà; ogni voce si cambia come le spese generiche (S.previsione[N]['__coi:VOCE'] = {mese: importo}).
+function pvCoiVoci(D){
+  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], coi=S.conti.find(c=>c.tipo==='cointestato');
+  if(!coi)return [];
+  const q=coi.quota??1, P=(S.previsione||{})[N]||{}, V={};
+  (S.cointestato||[]).filter(c=>annoDi(c.data)===a&&+c.add).forEach(c=>{const k=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();(V[k]=V[k]||Array(13).fill(0))[meseDi(c.data)]+=(+c.add)*q});
+  Object.keys(P).filter(k=>k.startsWith('__coi:')).forEach(k=>{const n=k.slice(6);V[n]=V[n]||Array(13).fill(0)});
+  return Object.keys(V).sort((x,y)=>V[y].reduce((s,v)=>s+v,0)-V[x].reduce((s,v)=>s+v,0)).map(n=>{
+    const id='__coi:'+n, O=P[id]||{}, stima=V[n].slice(), mesi=stima.slice(), ov=Array(13).fill(false);
+    M.forEach(m=>{if(O[m]!=null){mesi[m]=+O[m];ov[m]=true}});
+    return {id,nome:n.charAt(0)+n.slice(1).toLowerCase(),coi:true,stima,mesi,ov,tot:M.reduce((s,m)=>s+mesi[m],0)}});
 }
+function pvCoiVoce(D,id){return pvCoiVoci(D).find(x=>x.id===id)}
 function apriPopMesi(cat){
   const a=S.anno, N=a+1, D=datiPrevisione(a,pvVaX(N));
-  const c=cat==='__coiSpese'?pvCoiSp(D):D.L.find(x=>x.id===cat)||D.ent.find(x=>x.id===cat)||D.fisCat[cat]; if(!c) return;
+  const c=cat.startsWith('__coi:')?pvCoiVoce(D,cat):D.L.find(x=>x.id===cat)||D.ent.find(x=>x.id===cat)||D.fisCat[cat]; if(!c) return;
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], r2=v=>Math.round(v*100)/100;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra ap-fin pm-fin pvf" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3><i class="pvf-dot" style="background:${coloreCat(cat)||'var(--grigio-chiaro)'}"></i>${esc(c.nome||nomeCat(cat))} <span class="ap-per">tutti i mesi del ${N}</span></h3>
     <div class="pm-ug"><label for="pm-ug">Uguale ogni mese</label><input id="pm-ug" class="pv-ri" placeholder="es. 250" inputmode="decimal"><button type="button" class="btn chiaro piccolo" data-pm-tutti>Metti in tutti i mesi</button></div>
     <div class="pm-g">${M.map(m=>`<label class="pm-m"><span>${MESI[m-1]}</span><input class="pv-ri pm-v ${c.ov[m]?'ov':''}" data-m="${m}" data-st="${r2(c.stima[m])}" data-or="${r2(c.mesi[m])}" value="${numIt(r2(c.mesi[m]))}" inputmode="decimal" title="Stima: ${euro(c.stima[m])}"></label>`).join('')}</div>
-    <p class="ap-nota pvf-nota pvf-nota2">${cat==='__coiSpese'?`La stima è la stessa ogni mese: versamento medio meno quanto è cresciuta in media la tua metà nel ${a} (${euro(c.cMed)} al mese).`:'Se cambi un mese, nella sua schedina trovi la differenza come "importo del mese" o nella media.'}</p>
+    <p class="ap-nota pvf-nota pvf-nota2">${c.coi?`Stima: le uscite del cointestato per questa voce nello stesso mese del ${a}, la tua metà.`:'Se cambi un mese, nella sua schedina trovi la differenza come "importo del mese" o nella media.'}</p>
     <div class="ap-tot"><span>Totale ${N}<small class="pv-st"> · stima ${euro(c.stima.slice(1).reduce((s,v)=>s+v,0))}</small></span><b id="pm-tot">${euro(c.tot)}</b></div>
     <div class="azioni">${c.ov.some(Boolean)?`<button class="btn chiaro" data-pm-stima="${esc(cat)}" style="margin-right:auto">↺ tutto alla stima</button>`:''}<button class="btn chiaro" data-act="chiudi">Chiudi</button><button class="btn" data-pm-salva="${esc(cat)}">Salva</button></div>
   </div></div>`;
@@ -202,8 +205,9 @@ function pvConti(D,accM,rev,totE,n0,notaRev){
   // Paolo 24/11: la voce "mutuo+risparmi" è il bonifico verso il cointestato: se la cambi la differenza va anche nella tua metà del cointestato.
   const cMu=D.L.find(c=>c.id==='rata mutuo'), cDif=Array(13).fill(0);if(cMu&&cMu.stima)M.forEach(m=>cDif[m]=(cMu.mesi[m]||0)-(cMu.stima[m]||0));
   // Paolo 20/12: le spese della tua metà sono una cifra fissa al mese (media del versamento stimato − crescita media), così cambiando i versamenti cambia solo il saldo
-  const CS=pvCoiSp(D);
-  {let c=c0;M.forEach(m=>{c+=CS?(cMu.mesi[m]||0)-CS.mesi[m]:cMed;cF[m]=c})}
+  // Paolo 20/12: tua metà = + il tuo versamento − la tua metà delle spese del cointestato, voce per voce come il 2026
+  const CV=pvCoiVoci(D), cSp=Array(13).fill(0);CV.forEach(v=>M.forEach(m=>cSp[m]+=v.mesi[m]));
+  {let c=c0;M.forEach(m=>{c+=cMu?(cMu.mesi[m]||0)-cSp[m]:cMed;cF[m]=c})}
   const cI=ini(cF,c0), tot=M.map(m=>uI[m]+rI[m]+dI[m]+cI[m]);tot.unshift(0);
   const totFin=uni[12]+rev[12]+dF[12]+cF[12], sT=v=>M.reduce((s,m)=>s+(v[m]||0),0);
   const cella=(v,o={})=>{const z=Math.abs(v)<0.5;return `<td class="${o.c||''} ${o.segno&&v<-0.5?'neg':''} ${z?'zero':''}">${z?'–':n0(v)}</td>`};
@@ -216,10 +220,13 @@ function pvConti(D,accM,rev,totE,n0,notaRev){
   if(coi){
     if(h)h+='<tr class="pv-stacco"><td colspan="15"></td></tr>';
     h+=riga(`${esc(coi.nome)} <small>tua metà</small>`,cI,{r:'pv-saldo',segno:1,tot:cF[12],tit:`La tua metà del cointestato il 1° del mese: + il tuo versamento − la tua metà delle spese`});
-    if(CS){const ve=cMu.mesi.slice(), sp=Array(13).fill(0);M.forEach(m=>sp[m]=-CS.mesi[m]);
+    if(cMu){const ve=cMu.mesi.slice();
       // il versamento si cambia qui come le altre voci (clic sul numero o sul nome per tutti i mesi): è la stessa voce delle spese Unicredit
       h+=`<tr class="pv-sub"><th title="Clicca per cambiare i 12 mesi insieme. È il bonifico verso il cointestato: la stessa voce delle spese Unicredit" data-pv-nome="${esc(cMu.id)}">+ versamento <small>voce ${esc(nomeCat(cMu.id))}</small></th>${M.map(m=>{const z=Math.abs(ve[m])<0.5;return `<td class="pos ${z?'zero':''} ${cMu.ov&&cMu.ov[m]?'pv-ov':''}" data-pv-cella="${esc(cMu.id)}" data-m="${m}" title="Clicca per cambiare il versamento di ${MESI[m-1]}">${z?'–':n0(ve[m])}</td>`}).join('')}<td class="tot pos">${n0(sT(ve))}</td><td class="med pos">${n0(sT(ve)/12)}</td></tr>`;
-      h+=`<tr class="pv-sub"><th title="Clicca per cambiare i 12 mesi insieme. Stima: ${esc(euro(CS.stima[1]))} al mese, il versamento medio meno quanto è cresciuta in media la tua metà nel ${a} (${esc(euro(cMed))} al mese)" data-pv-nome="__coiSpese">− spese <small>tua metà, stimate sul ${a}</small></th>${M.map(m=>{const z=Math.abs(sp[m])<0.5;return `<td class="neg ${z?'zero':''} ${CS.ov[m]?'pv-ov':''}" data-pv-nome="__coiSpese" title="Clicca per cambiare le spese del cointestato">${z?'–':n0(sp[m])}</td>`}).join('')}<td class="tot neg">${n0(sT(sp))}</td><td class="med neg">${n0(sT(sp)/12)}</td></tr>`;}
+      // spese: una tendina come i gruppi di spese, voce per voce
+      const ch=!!(UI.prevChiusi||{}).__coi, gc=`color-mix(in srgb,${coi.colore||'#f3b2ab'} 45%,#fff)`;
+      h+=`<tr class="an-gr${ch?' chiuso':''}" data-pv-g="__coi" style="--gc:${gc}"><th title="Clicca per ${ch?'aprire':'chiudere'} le voci"><span class="an-fr">${ch?'▸':'▾'}</span>− spese <small>tua metà, come il ${a}</small></th>${M.map(m=>{const z=cSp[m]<0.5;return `<td class="neg ${z?'zero':''}">${z?'–':n0(-cSp[m])}</td>`}).join('')}<td class="tot neg">${n0(-sT(cSp))}</td><td class="med neg">${n0(-sT(cSp)/12)}</td></tr>`;
+      if(!ch)CV.forEach(v=>{h+=`<tr class="an-c"><th data-pv-nome="${esc(v.id)}" title="Clicca per cambiare i 12 mesi insieme"><i class="an-dot" style="background:${coi.colore||'#f3b2ab'}"></i>${esc(v.nome)}</th>${M.map(m=>{const z=Math.abs(v.mesi[m])<0.5;return `<td class="${z?'zero':''} ${v.ov[m]?'pv-ov':''}" data-pv-nome="${esc(v.id)}" title="${v.ov[m]?'Importo cambiato a mano · ':''}Stima ${esc(euro(v.stima[m]))} (${MESI[m-1]} ${a}) · clicca per cambiarlo">${z?'–':n0(v.mesi[m])}</td>`}).join('')}<td class="tot">${n0(v.tot)}</td><td class="med">${n0(v.tot/12)}</td></tr>`});}
   }
   h+='<tr class="pv-stacco"><td colspan="15"></td></tr>';
   h+=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:totFin,tit:'Unicredit + Revolut + deposito + tua metà del cointestato, a inizio mese'});
