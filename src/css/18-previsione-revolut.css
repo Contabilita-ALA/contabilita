@@ -2,7 +2,7 @@
 .an-t tr.pv-saldo th,.an-t tr.pv-saldo td{font-weight:700}
 .an-t tr.pv-sub th{padding-left:24px;font-weight:500;color:var(--inchiostro)}
 .an-t tr.pv-sub th small{color:var(--grigio);margin-left:4px}
-.an-t td.pv-rev-scop{background:var(--corallo-ch)!important;color:var(--rosso);font-weight:700}
+.an-t td.pv-rev-scop,.an-t tr td.pv-rev-scop{color:var(--rosso)!important;font-weight:700;font-style:normal}
 /* Paolo 20/12: un solo colore per le righe dei conti (come la testata) e uno stacco tra un blocco e l'altro */
 .an-t tr.pv-saldo th,.an-t tr.pv-saldo td,.an-t tr.pv-saldo td.tot,.an-t tr.pv-saldo td.med,.an-t tr.pv-saldo td.fut{background:var(--inchiostro);color:#fff;font-weight:700}
 .an-t tr.pv-saldo td.neg{color:var(--corallo)}

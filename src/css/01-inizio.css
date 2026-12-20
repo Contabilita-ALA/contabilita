@@ -457,7 +457,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .pv-mod{display:flex;align-items:flex-end;gap:10px;margin-top:10px;flex-wrap:wrap}.pv-mod label{display:flex;flex-direction:column;gap:4px;font-size:var(--f-piccolo);font-weight:700}.pv-mod .importo{margin:0;padding:3px 10px;width:200px}.pv-mod .importo span{font-size:var(--f-cifra)}.pv-mod .importo input{font-size:var(--f-cifra)}
 .pv-mk{font-size:var(--f-mini);color:var(--grigio);font-weight:700;margin-left:3px}
 .pv2 .an-t tr.an-gr th{cursor:pointer}
-.pv2 .an-t thead th.an-v{width:215px}
+.an-t thead th.an-v{width:215px}
 .pv-sott{font-size:var(--f-piccolo);color:var(--grigio)}
 .pv-link{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .tq-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
