@@ -1,0 +1,6 @@
+/* Previsione: sotto il Revolut quanto entra e quanto esce ogni mese (Paolo 20/12) */
+.pv2 .an-t tr.pv-rev th{cursor:pointer}
+.an-t tr.pv-rev-r th{padding-left:24px;font-weight:500;color:var(--inchiostro)}
+.an-t tr.pv-rev-r th small{color:var(--grigio);font-size:var(--f-mini);margin-left:4px}
+.an-t tr.pv-rev-r td{font-size:var(--f-piccolo)}
+.an-t td.pv-rev-scop{background:var(--corallo-ch);font-weight:700}
