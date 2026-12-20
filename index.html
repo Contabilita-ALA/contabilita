@@ -6558,6 +6558,11 @@ function renderAnno(){
   const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
   const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
   h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;
+  // Paolo 20/12: sotto le spese dell'Unicredit, quante sono passate dalle carte (spese fatte nel mese con le carte Unicredit)
+  const carteU=S.conti.filter(c=>c.tipo==='carta'), isCarta=x=>carteU.some(c=>c.id===x.conto)&&isSpesa(x)&&!isFisc(x);
+  const spC=arr(m=>movF.filter(x=>meseDi(x.data)===m&&isCarta(x)).reduce((s,x)=>s+x.eur,0)), prC=arr(m=>movF.filter(x=>meseDi(x.data)===m&&isCarta(x)&&!x.ok).reduce((s,x)=>s+x.eur,0));
+  AN_POP.carte={nome:'Spese con '+(carteU.map(c=>c.nome).join(', ')||'le carte'),seg:1,L:m=>movF.filter(x=>inM(x,m)&&isCarta(x))};
+  if(nz(spC)) h+=riga(`di cui con ${esc(carteU.length===1?carteU[0].nome:'le carte')}`,spC,{r:'pv-sub',c:'neg',pop:'carte',prv:prC,tit:'Spese fatte nel mese con le carte (si addebitano sul conto il mese dopo). Clicca una cifra per vedere i movimenti',tt:'con le carte',tot:sT(spC),med:sT(spC)/12});
   // Revolut: + accantonamento, spese per attività, Inarcassa e tasse; in rosso i mesi in cui non basta
   h+=stacco+RC.rev;
   if(nz(accA)) h+=riga('+ accantonamento',accA,{c:'pos',pop:'acc',tit:'Arrivato dall\'Unicredit con i giroconti',tt:'accantonamento',tot:sT(accA),med:sT(accA)/12});
