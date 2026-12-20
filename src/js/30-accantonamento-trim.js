@@ -7,6 +7,8 @@ function accScelto(a,q){const v=(S.accScelti||{})[a+'-'+q];return v&&isFinite(+v
 function accSceltiDiff(a){let s=0;for(const q of [1,2,3,4]){const sc=accScelto(a,q);if(sc)s+=sc.eur-sommeBolle(a,[q*3-2,q*3-1,q*3]).accant}return s}
 const ICO_LISTA='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4h8M5 8h8M5 12h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="2.3" cy="4" r="1.1" fill="currentColor"/><circle cx="2.3" cy="8" r="1.1" fill="currentColor"/><circle cx="2.3" cy="12" r="1.1" fill="currentColor"/></svg>';
 function accBottoni(a,q,d){const sc=d&&d.scelto;return `<button type="button" class="t4-ib${sc?' on':''}" data-acc="${a}-${q}" title="${sc?`Scelto da te (calcolato ${euro(d.accCalc)}): clicca per vedere le fatture o cambiarlo`:'Le fatture che fanno questo numero e quanto accantoni davvero'}">${ICO_LISTA}</button>`}
+// saldo di Unicredit oggi, lo stesso della barra dei Movimenti (saldi dei movimenti fatti, carte addebitate a fine mese)
+function saldoUniOggi(c){const o=oggiISO();return c&&c.id?r2(+(saldiMensili(annoDi(o),true)[meseDi(o)]||{})[c.id]||0):0}
 function accRighe(a,q){ // movimenti del trimestre che generano accantonamento, con il tasto incassato/previsto
   const mesi=[q*3-2,q*3-1,q*3];
   return S.movimenti.filter(x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data))&&!x.giro).map(x=>({x,acc:accDiMov(x)})).filter(r=>Math.abs(r.acc)>0.005)
@@ -16,7 +18,7 @@ const accTitolo=(a,q)=>`Accantonamento ${ROMANI[q-1]} trimestre ${a}`;
 const accPc=v=>(Math.round(v*1000)/10).toLocaleString('it-IT')+'%';
 function apriAcc(a,q){conScen(()=>{
   const L=accRighe(a,q), d=datiTrim(a,q)||{accant:0,accCalc:0,spostato:0,concluso:false,accNetto:0}, calc=d.accCalc??d.accant, sc=d.scelto, totL=L.reduce((s,r)=>s+r.lordo,0), prev=L.some(r=>!r.ok);
-  const uni=S.conti.find(c=>c.id==='CONTO')||{nome:'Unicredit'}, saldo=saldoContoAl('CONTO',oggiISO()), modo=sc?sc.modo:'calc', pc=sc&&sc.modo==='uni'?sc.perc*100:30, ev=sc&&sc.modo==='eur'?sc.eur:Math.round(calc);
+  const uni=S.conti.find(c=>c.tipo==='conto')||{nome:'Unicredit'}, saldo=saldoUniOggi(uni), modo=sc?sc.modo:'calc', pc=sc&&sc.modo==='uni'?sc.perc*100:30, ev=sc&&sc.modo==='eur'?sc.eur:Math.round(calc);
   // netto del trimestre senza accantonamento: nei trimestri conclusi conta lo spostato, quindi la scelta non lo cambia
   const r=trimB(a,q), nettoSenza=r&&!d.concluso?r.netto+d.accNetto:null;
   const righe=L.map(r=>`<div class="af-r${r.ok?'':' prev'}"><span class="af-n">${r.n}</span><span>${dataIt(r.data).slice(0,5)}</span><span>${r.f?`<i class="ft-tipo" style="--c:${coloreTipo(r.f.tipo)}">${esc(nomeTipo(r.f.tipo))}</i>`:'<i class="ft-tipo af-alt">entrata</i>'}</span><span class="af-d">${r.f?esc(r.f.rif||'—'):r.nome}</span><span class="n">${numIt(r.lordo)}</span><span class="n af-p">${accPc(r.perc)}</span><span class="n af-a">${numIt(r.acc)}</span></div>`).join('');
@@ -29,7 +31,7 @@ function apriAcc(a,q){conScen(()=>{
     <div class="af-r tot"><span></span><span></span><span class="af-tl">Calcolato${prev&&pvBase()==='prev'?' <em class="af-em">(in corsivo le previste)</em>':''}</span><span class="n">${numIt(totL)}</span><span></span><span class="n af-a">${numIt(calc)}</span></div></div>
     <h4 class="af-h">Quanto accantoni davvero<span>${d.spostato>0.5?'già spostati '+euro(d.spostato):'non ancora spostato'}</span></h4>
     <div class="as-g">${opz('calc','Come calcolato','dalle fatture qui sopra')}
-      ${opz('uni','Una parte di '+esc(uni.nome||'Unicredit'),'saldo di oggi '+euro(saldo),`<span class="as-in"><input id="as-pc" inputmode="decimal" value="${numIt(pc).replace(/,0+$/,'')}"><em>%</em></span>`)}
+      ${opz('uni','Una parte di Unicredit','saldo di oggi '+euro(saldo),`<span class="as-in"><input id="as-pc" inputmode="decimal" value="${numIt(pc).replace(/,0+$/,'')}"><em>%</em></span>`)}
       ${opz('eur','Un importo a scelta','<span id="as-eur-pc"></span>',`<span class="as-in"><input id="as-eur" inputmode="decimal" value="${numIt(ev).replace(/,00$/,'')}"><em>€</em></span>`)}</div>
     <div class="as-ris"><span>Accantoni</span><b id="as-tot"></b><small id="as-eff"></small></div>
     <div class="azioni"><button class="btn chiaro" data-act="chiudi">Annulla</button><button class="btn" data-acc-salva>Salva</button></div></div></div>`;
