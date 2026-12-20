@@ -8763,7 +8763,7 @@ function accValore(){const w=$('.as-fin');if(!w)return null;const m=(w.querySele
 function accAggiorna(){const w=$('.as-fin'),V=accValore();if(!V)return;
   w.querySelector('[data-as-v="calc"]').textContent=euro(V.calc);w.querySelector('[data-as-v="uni"]').textContent=euro(Math.max(0,V.saldo*V.pc/100));w.querySelector('[data-as-v="eur"]').textContent=euro(V.m==='eur'?V.v:parseNum($('#as-eur').value)||0);
   $('#as-tot').textContent=euro(V.v);const lo=+w.dataset.asLordo, ve=parseNum($('#as-eur').value)||0;$('#as-eur-pc').textContent=lo>0.5?`${accPc(ve/lo)} del lordo ${euro(lo)}`:'';const ns=w.dataset.asNs;const [a,q]=w.dataset.as.split('-').map(Number);
-  $('#as-eff').textContent=(Math.abs(V.v-V.calc)<0.5?'come calcolato':(V.v>V.calc?'+ ':'− ')+euro(Math.abs(V.v-V.calc))+' rispetto al calcolato')+(ns!==''?` · netto ${euro(+ns-V.v)}, ${euro((+ns-V.v)/3)} al mese da ${MESI3[q*3%12]}`:'')}
+  $('#as-eff').textContent=ns!==''?`ti rimangono ${euro(+ns-V.v)}, ovvero ${euro((+ns-V.v)/3)} al mese da ${MESI[q*3%12]}`:'trimestre chiuso: per il netto conta quanto hai spostato'}
 document.addEventListener('input',e=>{if(e.target.closest('.as-fin')){if(e.target.id==='as-pc')$('.as-fin input[value="uni"]').checked=true;if(e.target.id==='as-eur')$('.as-fin input[value="eur"]').checked=true;accAggiorna()}});
 document.addEventListener('change',e=>{if(e.target.name==='as-modo')accAggiorna()});
 document.addEventListener('click',e=>{
