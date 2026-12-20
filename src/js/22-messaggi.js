@@ -51,13 +51,13 @@ document.addEventListener('click',e=>{
   const rgi=e.target.closest('[data-risp-giro]');if(rgi){apriMovimento(null,'giro');const dep=(S.conti.find(c=>c.tipo==='deposito')||{}).id||'DEPOSITO';Object.assign(bozza,{imp:+rgi.dataset.rispGiro,conto:'CONTO',verso:dep,det:'RISPARMIO '+rgi.dataset.rispNome.toUpperCase().replace(/^(IV|III|II|I) TRIM$/,'$1 TRIM '+S.anno)});disegnaFinestra();return}
   const pvv=e.target.closest('[data-pv-vista]');if(pvv){UI.prevVista=pvv.dataset.pvVista;salvaUI();renderPrevisione();return}
   const pvg=e.target.closest('tr[data-pv-g] th');if(pvg){const id=pvg.parentNode.dataset.pvG;UI.prevChiusi=Object.assign({},UI.prevChiusi,{[id]:!(UI.prevChiusi||{})[id]});salvaUI();renderPrevisione();return}
-  const pvt=e.target.closest('[data-pv-tutti]');if(pvt){UI.prevChiusi={};if(pvt.dataset.pvTutti==='chiudi')S.gruppi.forEach(g=>UI.prevChiusi[g.id]=true);salvaUI();renderPrevisione();return}
+  const pvt=e.target.closest('[data-pv-tutti]');if(pvt){UI.prevChiusi={};if(pvt.dataset.pvTutti==='chiudi'){S.gruppi.forEach(g=>UI.prevChiusi[g.id]=true);UI.prevChiusi.__coi=true}salvaUI();renderPrevisione();return}
   const pvn=e.target.closest('[data-pv-nome]');if(pvn){apriPopMesi(pvn.dataset.pvNome);return}
   const pmt=e.target.closest('[data-pm-tutti]');if(pmt){const v=parseNum($('#pm-ug').value);if(isNaN(v)){toast('Scrivi un importo');$('#pm-ug').focus();return}document.querySelectorAll('.pm-v').forEach(i=>i.value=numIt(v));pmSomma();return}
   const pms=e.target.closest('[data-pm-salva]');if(pms){const N=S.anno+1,cat=pms.dataset.pmSalva,ch={};let ok=true;
     document.querySelectorAll('.pm-v').forEach(i=>{const v=parseNum(i.value);if(isNaN(v)){ok=false;return}const m=+i.dataset.m;if(Math.abs(v-(+i.dataset.st))<0.005)ch[m]='stima';else if(Math.abs(v-(+i.dataset.or))>0.004)ch[m]=Math.round(v*100)/100});
     if(!ok){toast('Controlla gli importi');return}chiudi();if(!Object.keys(ch).length)return;
-    if(cat==='__coiSpese'){modifica(()=>{S.previsione=S.previsione||{};const P=S.previsione[N]=S.previsione[N]||{},C=P[cat]=P[cat]||{};for(const m in ch){if(ch[m]==='stima')delete C[m];else C[m]=ch[m]}if(!Object.keys(C).length)delete P[cat]});toast('Previsione aggiornata',true);return}
+    if(cat.startsWith('__coi')){modifica(()=>{S.previsione=S.previsione||{};const P=S.previsione[N]=S.previsione[N]||{},C=P[cat]=P[cat]||{};for(const m in ch){if(ch[m]==='stima')delete C[m];else C[m]=ch[m]}if(!Object.keys(C).length)delete P[cat]});toast('Previsione aggiornata',true);return}
     modifica(()=>{S.previsione=S.previsione||{};const P=S.previsione[N]=S.previsione[N]||{},C=P[cat]=P[cat]||{};
       const D0=datiPrevisione(S.anno,pvVaX(N)),c0=D0.L.find(x=>x.id===cat)||D0.ent.find(x=>x.id===cat)||D0.fisCat[cat];
       for(const m in ch){if(ch[m]==='stima'){delete C[m];delete C['r'+m];delete C['x'+m]}else{const Lk=pvRighe(S.anno,D0,c0,cat,+m).L;pvScriviMese(C,+m,Lk,pvModMese(Lk,ch[m]))}}if(!Object.keys(C).length)delete P[cat]});toast('Previsione aggiornata',true);return}
