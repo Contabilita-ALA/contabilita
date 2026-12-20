@@ -399,7 +399,7 @@ html:has(.tq.an),html:has(.pv2){scrollbar-gutter:stable}
 .an-t thead th{position:sticky;top:0;z-index:2;background:var(--inchiostro);color:#fff;font-weight:700;text-align:center;padding:5px 4px;font-size:var(--f-piccolo);line-height:1.1}
 .an-t thead th small{display:block;font-weight:500;font-size:var(--f-mini);opacity:.8}
 .an-t thead th i{display:block;font-style:normal;font-size:var(--f-mini);font-weight:700;color:var(--giallo)}
-.an-t thead th.an-v{width:190px;text-align:left;padding-left:10px;font:700 var(--f-testo) var(--font-titoli);left:0;z-index:3}
+.an-t thead th.an-v{width:215px;text-align:left;padding-left:10px;font:700 var(--f-testo) var(--font-titoli);left:0;z-index:3}
 .an-t thead th.tot,.an-t thead th.med{width:90px}
 .an-t tbody th{position:sticky;top:auto;left:0;z-index:1;background:var(--carta);text-align:left;font-weight:500;padding-left:10px;color:var(--inchiostro);text-transform:none;letter-spacing:0;font-size:var(--f-piccolo)}
 .an-t td.fut{background:var(--panna);color:var(--grigio)}

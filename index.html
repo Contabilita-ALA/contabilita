@@ -475,7 +475,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .pv-mod{display:flex;align-items:flex-end;gap:10px;margin-top:10px;flex-wrap:wrap}.pv-mod label{display:flex;flex-direction:column;gap:4px;font-size:var(--f-piccolo);font-weight:700}.pv-mod .importo{margin:0;padding:3px 10px;width:200px}.pv-mod .importo span{font-size:var(--f-cifra)}.pv-mod .importo input{font-size:var(--f-cifra)}
 .pv-mk{font-size:var(--f-mini);color:var(--grigio);font-weight:700;margin-left:3px}
 .pv2 .an-t tr.an-gr th{cursor:pointer}
-.pv2 .an-t thead th.an-v{width:215px}
+.an-t thead th.an-v{width:215px}
 .pv-sott{font-size:var(--f-piccolo);color:var(--grigio)}
 .pv-link{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .tq-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -1261,7 +1261,7 @@ html:has(.tq.an),html:has(.pv2){scrollbar-gutter:stable}
 .an-t thead th{position:sticky;top:0;z-index:2;background:var(--inchiostro);color:#fff;font-weight:700;text-align:center;padding:5px 4px;font-size:var(--f-piccolo);line-height:1.1}
 .an-t thead th small{display:block;font-weight:500;font-size:var(--f-mini);opacity:.8}
 .an-t thead th i{display:block;font-style:normal;font-size:var(--f-mini);font-weight:700;color:var(--giallo)}
-.an-t thead th.an-v{width:190px;text-align:left;padding-left:10px;font:700 var(--f-testo) var(--font-titoli);left:0;z-index:3}
+.an-t thead th.an-v{width:215px;text-align:left;padding-left:10px;font:700 var(--f-testo) var(--font-titoli);left:0;z-index:3}
 .an-t thead th.tot,.an-t thead th.med{width:90px}
 .an-t tbody th{position:sticky;top:auto;left:0;z-index:1;background:var(--carta);text-align:left;font-weight:500;padding-left:10px;color:var(--inchiostro);text-transform:none;letter-spacing:0;font-size:var(--f-piccolo)}
 .an-t td.fut{background:var(--panna);color:var(--grigio)}
@@ -4151,7 +4151,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 .an-t tr.pv-saldo th,.an-t tr.pv-saldo td{font-weight:700}
 .an-t tr.pv-sub th{padding-left:24px;font-weight:500;color:var(--inchiostro)}
 .an-t tr.pv-sub th small{color:var(--grigio);margin-left:4px}
-.an-t td.pv-rev-scop{background:var(--corallo-ch)!important;color:var(--rosso);font-weight:700}
+.an-t td.pv-rev-scop,.an-t tr td.pv-rev-scop{color:var(--rosso)!important;font-weight:700;font-style:normal}
 /* Paolo 20/12: un solo colore per le righe dei conti (come la testata) e uno stacco tra un blocco e l'altro */
 .an-t tr.pv-saldo th,.an-t tr.pv-saldo td,.an-t tr.pv-saldo td.tot,.an-t tr.pv-saldo td.med,.an-t tr.pv-saldo td.fut{background:var(--inchiostro);color:#fff;font-weight:700}
 .an-t tr.pv-saldo td.neg{color:var(--corallo)}
@@ -6558,6 +6558,11 @@ function renderAnno(){
   const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
   const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
   h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;
+  // Paolo 20/12: sotto le spese dell'Unicredit, quante sono passate dalle carte (spese fatte nel mese con le carte Unicredit)
+  const carteU=S.conti.filter(c=>c.tipo==='carta'), isCarta=x=>carteU.some(c=>c.id===x.conto)&&isSpesa(x)&&!isFisc(x);
+  const spC=arr(m=>movF.filter(x=>meseDi(x.data)===m&&isCarta(x)).reduce((s,x)=>s+x.eur,0)), prC=arr(m=>movF.filter(x=>meseDi(x.data)===m&&isCarta(x)&&!x.ok).reduce((s,x)=>s+x.eur,0));
+  AN_POP.carte={nome:'Spese con '+(carteU.map(c=>c.nome).join(', ')||'le carte'),seg:1,L:m=>movF.filter(x=>inM(x,m)&&isCarta(x))};
+  if(nz(spC)) h+=riga('di cui Carte Unicredit',spC,{c:'neg',pop:'carte',prv:prC,tit:'Spese fatte nel mese con le carte (si addebitano sul conto il mese dopo). Clicca una cifra per vedere i movimenti',tt:'con le carte',tot:sT(spC),med:sT(spC)/12});
   // Revolut: + accantonamento, spese per attività, Inarcassa e tasse; in rosso i mesi in cui non basta
   h+=stacco+RC.rev;
   if(nz(accA)) h+=riga('+ accantonamento',accA,{c:'pos',pop:'acc',tit:'Arrivato dall\'Unicredit con i giroconti',tt:'accantonamento',tot:sT(accA),med:sT(accA)/12});
