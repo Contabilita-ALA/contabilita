@@ -4159,6 +4159,79 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 .an-t tr.pv-saldo th{border-radius:8px 0 0 8px}.an-t tr.pv-saldo td.med{border-radius:0 8px 8px 0}
 .an-t tr.pv-stacco td{height:16px;padding:0;background:var(--panna);border:0}
 
+/* ===== Previsione: finestre di modifica delle celle, stesso stile delle finestre Movimento/Fattura (Paolo 20/12) ===== */
+.finestra.pvf{width:640px;max-width:calc(100vw - 40px);padding:0;border:0;border-radius:20px;overflow:hidden;
+  box-shadow:0 24px 64px rgba(34,64,59,.28),0 0 0 1px rgba(34,64,59,.08)}
+.finestra.pvf.pv-fin-ent{width:740px;max-width:calc(100vw - 40px)}
+.finestra.pvf.pm-fin{width:600px}
+.pvf>*{margin-left:24px;margin-right:24px}
+.pvf .fin-x{position:absolute;top:16px;right:16px;margin:0}
+.finestra.pvf h3{display:flex;align-items:center;gap:10px;margin:22px 24px 12px;padding-right:40px;font:700 18px/1.2 var(--font-titoli);letter-spacing:-.01em;text-transform:none}
+.pvf h3 .ap-per{margin-left:2px;padding:3px 10px;border-radius:999px;background:var(--grigino);font:600 var(--f-piccolo) var(--font);color:var(--inchiostro)}
+.pvf-dot{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pvf .pvf-nota{margin-top:0;margin-bottom:14px;padding:9px 12px;border-radius:12px;background:var(--panna);font-size:var(--f-piccolo);line-height:1.45;color:var(--grigio)}
+.pvf .pvf-nota2{margin-top:12px;margin-bottom:4px}
+/* testata delle colonne e righe sulla stessa griglia */
+.pvf-hh{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;padding:0 4px 6px;font:600 11px var(--font);letter-spacing:.02em;color:var(--grigio);border-bottom:1px solid var(--grigino)}
+.pvf-hh span:last-child{text-align:right;padding-right:4px}
+.pvf .ap-lista{border:0;max-height:min(46vh,420px)}
+.pvf .ap-r.pv-r{grid-template-columns:72px 22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--grigino);font-size:var(--f-testo)}
+.pvf .ap-r.pv-r:hover{background:color-mix(in srgb,var(--panna) 55%,transparent)}
+.pvf .pv-r .ap-t{padding-left:0!important;line-height:1.3}
+.pvf .pv-r .ap-t small{display:block;margin-top:1px;color:var(--grigio);font-size:var(--f-mini)}
+.pvf .pv-mese,.pvf .pv-mfix{width:72px;height:32px;box-sizing:border-box;border:1px solid var(--grigio-chiaro);border-radius:10px;background-color:#fff;padding:0 22px 0 10px;font:500 var(--f-piccolo) var(--font);color:var(--inchiostro);background-position:right 9px center}
+.pvf .pv-mfix{display:inline-flex;align-items:center;background:var(--grigino);border-color:transparent;color:var(--grigio)}
+.pvf .pv-mese:focus{outline:0;border-color:var(--inchiostro)}
+.pvf .pv-ri,.pvf .pv-xd,.pvf .pv-xf{height:34px;box-sizing:border-box;border:1px solid var(--grigio-chiaro);border-radius:10px;background:#fff;padding:0 10px;font:600 var(--f-testo) var(--font);color:var(--inchiostro);box-shadow:none}
+.pvf .pv-ri{width:112px;font-variant-numeric:tabular-nums}
+.pvf .pv-ri:focus,.pvf .pv-xd:focus,.pvf .pv-xf:focus{outline:0;border-color:var(--inchiostro);box-shadow:0 0 0 3px color-mix(in srgb,var(--inchiostro) 12%,transparent)}
+.pvf .pv-ri.ov{background:var(--cappuccino-ch);border-color:color-mix(in srgb,var(--cappuccino) 70%,var(--inchiostro))}
+.pvf .pv-xd{text-transform:none;font-weight:500}
+.pvf .pv-xa{gap:6px;margin-left:0}
+.pvf .pv-tm1{height:26px;padding:0 10px;border:1px solid var(--grigio-chiaro);background:#fff;color:var(--grigio);font:600 11px var(--font)}
+.pvf .pv-tm1:hover{border-color:var(--inchiostro);background:var(--inchiostro);color:#fff}
+.pvf .pv-xv{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:var(--grigio)}
+.pvf .pv-xv:hover{background:var(--corallo-ch);color:var(--rosso)}
+.pvf .pv-fa{color:var(--grigio)}
+.pvf .pv-vuoto{margin:0;padding:14px 4px!important}
+/* aggiungi: riga tratteggiata a tutta larghezza */
+.finestra.pvf .pv-add{margin-left:24px;margin-right:24px;display:block;width:calc(100% - 48px);margin-top:10px;margin-bottom:4px;height:36px;border:1.5px dashed var(--grigio-chiaro)!important;border-radius:12px;background:none!important;box-shadow:none!important;color:var(--inchiostro);font:600 var(--f-piccolo) var(--font)}
+.finestra.pvf .pv-add:hover{border-color:var(--inchiostro);background:var(--panna)}
+/* spese dell'anno prima */
+.pvf .pv-fonte{margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--panna)}
+.pvf .pv-fonte summary{font-size:var(--f-piccolo)}
+.pvf .pv-fonte .ap-r{border-bottom:1px solid var(--grigino)}
+/* piede: totale e tasti su fascia panna */
+.pvf .ap-tot{margin:16px 0 0;padding:12px 24px 2px;background:var(--panna);align-items:baseline}
+.pvf .ap-tot>span{font:600 var(--f-testo) var(--font);color:var(--grigio)}
+.pvf .ap-tot b{font:700 22px var(--font-titoli);color:var(--inchiostro)}
+.pvf .azioni{margin:0;padding:6px 24px 16px;background:var(--panna)}
+/* tutti i mesi */
+.pvf .pm-ug{margin-top:0;margin-bottom:14px;padding:10px 12px;background:var(--panna);border-radius:12px}
+.pvf .pm-ug label{font:600 var(--f-piccolo) var(--font);color:var(--grigio)}
+.pvf .pm-g{gap:12px 12px}
+.pvf .pm-m{font:600 11px var(--font);color:var(--grigio);gap:5px}
+.pvf .pm-m .pv-ri{width:100%}
+
+/* ===== Previsione, vista Riquadri: due colonne uguali, tabella dei mesi compatta con barra (Paolo 20/12) ===== */
+.pv .pv-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pv .pv-tab{grid-template-rows:auto repeat(13,minmax(0,1fr));font-size:var(--f-testo)}
+.pv .pv-tab .r{grid-template-columns:84px repeat(5,minmax(0,72px)) minmax(0,1fr);gap:0 8px;border-bottom:1px solid var(--grigino)}
+.pv .pv-tab .r.trim{border-bottom:1.5px solid var(--grigio-chiaro)}
+.pv .pv-tab .r>span:first-child{text-transform:capitalize}
+.pv .pv-tab .hh .n{white-space:nowrap}
+.pv-lg{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.pv-bar{display:flex;height:12px;margin-left:10px;border-radius:4px;overflow:hidden;background:var(--grigino)}
+.pv-bar i,.pv-lg{background:var(--c)}
+.pv-bar i{display:block;height:100%}
+.pv-bar .fi,.pv-lg.fi{--c:var(--salvia)}.pv-bar .va,.pv-lg.va{--c:var(--lavanda)}.pv-bar .at,.pv-lg.at{--c:var(--cappuccino)}.pv-bar .fs,.pv-lg.fs{--c:var(--corallo)}
+/* Dove vanno i soldi: più aria tra le righe */
+.pv .pd-l{justify-content:flex-start;gap:3px}
+.pv .pd-r{padding:3px 8px}
+.pv .pd-g{padding:5px 8px;margin-top:6px}
+.pv .pd-c{font-size:var(--f-testo)}
+.pv .pd-tot{margin-top:auto;padding-top:8px}
+
 </style>
 </head>
 <body>
@@ -4455,7 +4528,7 @@ const NAV={st:[],i:-1};
 const NAV_K=['pagina','mese','trim','annoConto'];
 function navTraccia(){const k=JSON.stringify(NAV_K.map(x=>UI[x]??''));if(NAV.st[NAV.i]===k)return;NAV.st=NAV.st.slice(0,NAV.i+1);NAV.st.push(k);if(NAV.st.length>80)NAV.st.shift();NAV.i=NAV.st.length-1}
 function navVai(d){const j=NAV.i+d;if(j<0||j>=NAV.st.length)return;NAV.i=j;JSON.parse(NAV.st[j]).forEach((v,n)=>UI[NAV_K[n]]=v);salvaUI();render();window.scrollTo(0,0)}
-function render(){annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
+function render(){annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
 /* Testi che non ci stanno: prima si rimpicciolisce appena il carattere (fino all’88%, mai sotto 9,5 px), poi resta il "…" con il testo intero al passaggio del mouse */
 function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
@@ -6131,9 +6204,11 @@ function renderPrevisione(){
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], tot=m=>D.fisse[m]+D.vari[m]+D.att[m]+D.fis[m];
   const c=(v,cls)=>`<span class="n ${cls||''} ${Math.abs(v)<0.5?'z':''}">${Math.abs(v)<0.5?'–':n0(v)}</span>`;
   const sT=v=>v.slice(1).reduce((s,x)=>s+x,0);
-  const tab=`<div class="pv-tab"><div class="r hh"><span>${N}</span><span class="n">fisse</span><span class="n">variabili</span><span class="n">attività</span><span class="n" title="Inarcassa e F24">fisco</span><span class="n">totale</span></div>
-    ${M.map(m=>`<div class="r ${[3,6,9].includes(m)?'trim':''}"><span>${MESI[m-1]}</span>${c(D.fisse[m])}${c(D.vari[m])}${c(D.att[m])}${c(D.fis[m],'fis')}${c(tot(m),'t')}</div>`).join('')}
-    <div class="r tt"><span>Totale</span>${c(sT(D.fisse))}${c(sT(D.vari))}${c(sT(D.att))}${c(sT(D.fis),'fis')}${c(M.reduce((s,m)=>s+tot(m),0),'t')}</div></div>`;
+  // Paolo 20/12: tabella più compatta con a destra la barra di ogni mese (fisse, variabili, attività, fisco) in scala sul mese più caro
+  const mxT=Math.max(1,...M.map(tot)), bar=m=>`<span class="pv-bar" title="${esc(`${MESI[m-1]}: fisse ${euro(D.fisse[m])}, variabili ${euro(D.vari[m])}, attività ${euro(D.att[m])}, Inarcassa e F24 ${euro(D.fis[m])}`)}">${[['fi',D.fisse[m]],['va',D.vari[m]],['at',D.att[m]],['fs',D.fis[m]]].map(([k,v])=>v>0.5?`<i class="${k}" style="width:${(v/mxT*100).toFixed(2)}%"></i>`:'').join('')}</span>`;
+  const tab=`<div class="pv-tab"><div class="r hh"><span>${N}</span><span class="n"><i class="pv-lg fi"></i>fisse</span><span class="n"><i class="pv-lg va"></i>variabili</span><span class="n"><i class="pv-lg at"></i>attività</span><span class="n" title="Inarcassa e F24"><i class="pv-lg fs"></i>fisco</span><span class="n">totale</span><span></span></div>
+    ${M.map(m=>`<div class="r ${[3,6,9].includes(m)?'trim':''}"><span>${MESI[m-1]}</span>${c(D.fisse[m])}${c(D.vari[m])}${c(D.att[m])}${c(D.fis[m],'fis')}${c(tot(m),'t')}${bar(m)}</div>`).join('')}
+    <div class="r tt"><span>Totale</span>${c(sT(D.fisse))}${c(sT(D.vari))}${c(sT(D.att))}${c(sT(D.fis),'fis')}${c(M.reduce((s,m)=>s+tot(m),0),'t')}<span></span></div></div>`;
   const NOMI={inaI:'Inarcassa rata I',inaII:'Inarcassa rata II',cong:'Conguaglio Inarcassa '+(N-1),congR1:'Conguaglio '+(N-2)+' rata 1',congR2:'Conguaglio '+(N-2)+' rata 2',congR3:'Conguaglio '+(N-2)+' rata 3',f24g:'F24 saldo + 1° acconto',f24n:'F24 2° acconto'};
   const pag=D.pag.slice().sort((x,y)=>x.data<y.data?-1:1).map(x=>`<div class="r"><span class="d">${dataIt(x.data).slice(0,5)}</span><span><i class="pv-q" style="--c:${x.cat==='inarcassa'?FIS_COL.sogg:FIS_COL.imposta}"></i>${NOMI[x.k]}</span><span class="n">${euro(x.eur)}</span></div>`).join('');
   const COME={rip:['↻','ripetuta','Movimenti segnati "si ripete ogni anno"'],stima:['≈','come il '+a,'Nessun movimento segnato ↻: stessi importi del '+a+' mese per mese'],fatt:['∝','sul fatturato','Spesa del '+a+' in proporzione al volume d\'affari previsto'],media:['ø','media '+a,'Media mensile del '+a]};
@@ -6194,9 +6269,10 @@ function apriPopPrev(cat,m){
   const rigaE=x=>{const v=RV[x.id]!=null?RV[x.id]:x.st;return `<div class="ap-r pv-r ${RV[x.id]===0?'pv-tolta':''}" data-det="${esc((x.det||'').trim().toUpperCase())}"><span class="ap-d">${x.data&&x.s!=='fis'?pvMeseSel(m):`<span class="pv-mfix">${MESI[m-1].slice(0,3).toLowerCase()}</span>`}</span>${pvSimb(x.s,a)}<span class="ap-t">${esc(x.det||'')}${x.sub?`<small>${x.sub}</small>`:''}</span><span class="pv-xa"><button type="button" class="pv-tm1" data-pv-tm ${x.s==='fis'?'hidden':''} title="Metti il totale di questo mese in tutti i mesi del ${N}">↦ tutti i mesi</button><button type="button" class="pv-xv" data-pv-via title="Togli questa spesa">✕</button><input class="pv-ri ${RV[x.id]!=null?'ov':''}" data-pv-riga="${esc(String(x.id))}" data-st="${x.st}" data-or="${numIt(v)}" value="${numIt(v)}" inputmode="decimal" title="Importo previsto nel ${N}"></span></div>`};
   const rigaX=(x={det:'',eur:''})=>`<div class="ap-r pv-r pv-x"><span class="ap-d">${pvMeseSel(m)}</span>${pvSimb('nuova',a)}<span class="ap-t"><input class="pv-xd" placeholder="descrizione" value="${esc(x.det||'')}"></span><span class="pv-xa">${ent?'':`<button type="button" class="pv-tm1" data-pv-tm title="Metti il totale di questo mese in tutti i mesi del ${N}">↦ tutti i mesi</button><button type="button" class="pv-xv" data-pv-xvia title="Togli questa spesa">✕</button>`}${ent?`<input class="pv-xf" value="${x.prest!=null&&x.prest!==''?numIt(x.prest):''}" placeholder="fattura" inputmode="decimal" title="Importo della fattura (prestazione): il lordo si calcola da solo, + bollo 2 € e + 4%"><span class="pv-fa">→</span>`:''}<input class="pv-ri pv-xe" data-or="${x.eur===''?'':numIt(x.eur)}" value="${x.eur===''?'':numIt(x.eur)}" placeholder="${ent?'lordo':'0,00'}" inputmode="decimal"${ent?' title="Lordo incassato: si calcola dalla fattura, ma lo puoi anche scrivere"':''}>${ent?`<button type="button" class="pv-tm1" data-pv-tm title="Metti il totale di questo mese in tutti i mesi del ${N}">↦ tutti i mesi</button><button type="button" class="pv-xv" data-pv-xvia title="Togli questa entrata">✕</button>`:''}</span></div>`;
   const totale=L.reduce((s,x)=>s+(RV[x.id]!=null?RV[x.id]:x.st),0)+XS.reduce((s,x)=>s+(+x.eur||0),0);
-  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra ap-fin${ent?' pv-fin-ent':''}" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
-    <h3>${esc(c.nome||nomeCat(cat))} <span class="ap-per">${mm} ${N}</span></h3>
-    <p class="ap-nota" style="margin:0 4px 8px">${spiega} Ogni importo si può cambiare.</p>
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra ap-fin pvf${ent?' pv-fin-ent':''}" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <h3><i class="pvf-dot" style="background:${coloreCat(cat)||'var(--grigio-chiaro)'}"></i>${esc(c.nome||nomeCat(cat))} <span class="ap-per">${mm} ${N}</span></h3>
+    <p class="ap-nota pvf-nota">${spiega} Ogni importo si può cambiare.</p>
+    <div class="pvf-hh"><span>mese</span><span>${ent?'entrata':'spesa'}</span><span>importo ${N}</span></div>
     <div class="ap-lista" id="pv-righe">${L.map(rigaE).join('')}${XS.map(rigaX).join('')}${!L.length&&!XS.length?'<p class="pv-vuoto" style="padding:8px 4px;color:var(--grigio)">'+(ent?'Nessuna entrata prevista: aggiungila qui sotto.':'Nessuna spesa prevista: aggiungila qui sotto.')+'</p>':''}</div>
     <button type="button" class="btn chiaro piccolo pv-add" data-pv-add>${ent?'+ Aggiungi un\'entrata':'+ Aggiungi una spesa'}</button>
     ${tutte.length?`<details class="pv-fonte" ${UI.pvFonteAperta?'open':''}><summary>${ent?'Entrate':'Spese'} di ${mm} ${a} · <b>${euro(tutte.reduce((s,x)=>s+seg*x.eur,0))}</b> in tutto <small>(${tutte.length})</small></summary><div class="pv-fl">${tutte.map(x=>`<div class="ap-r pv-fr"><span class="ap-d">${dataIt(x.data).slice(0,5)}</span><span class="ap-t">${esc(x.det||'')}${x.rip?' <span class="pv-sb rip" title="si ripete ogni anno">↻</span>':''}</span><b>${euro(seg*x.eur)}</b><button type="button" class="pv-tm1" data-pv-prendi data-det="${esc((x.det||'').trim().toUpperCase())}" data-eur="${Math.round(seg*x.eur*100)/100}" title="Aggiungi questa spesa a ${mm} ${N}">+ ${mm.slice(0,3)}</button></div>`).join('')}</div></details>`:''}
@@ -6221,11 +6297,11 @@ function apriPopMesi(cat){
   const a=S.anno, N=a+1, D=datiPrevisione(a,pvVaX(N));
   const c=cat==='__coiSpese'?pvCoiSp(D):D.L.find(x=>x.id===cat)||D.ent.find(x=>x.id===cat)||D.fisCat[cat]; if(!c) return;
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], r2=v=>Math.round(v*100)/100;
-  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra ap-fin pm-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
-    <h3>${esc(c.nome||nomeCat(cat))} <span class="ap-per">tutti i mesi del ${N}</span></h3>
+  $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra ap-fin pm-fin pvf" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
+    <h3><i class="pvf-dot" style="background:${coloreCat(cat)||'var(--grigio-chiaro)'}"></i>${esc(c.nome||nomeCat(cat))} <span class="ap-per">tutti i mesi del ${N}</span></h3>
     <div class="pm-ug"><label for="pm-ug">Uguale ogni mese</label><input id="pm-ug" class="pv-ri" placeholder="es. 250" inputmode="decimal"><button type="button" class="btn chiaro piccolo" data-pm-tutti>Metti in tutti i mesi</button></div>
     <div class="pm-g">${M.map(m=>`<label class="pm-m"><span>${MESI[m-1]}</span><input class="pv-ri pm-v ${c.ov[m]?'ov':''}" data-m="${m}" data-st="${r2(c.stima[m])}" data-or="${r2(c.mesi[m])}" value="${numIt(r2(c.mesi[m]))}" inputmode="decimal" title="Stima: ${euro(c.stima[m])}"></label>`).join('')}</div>
-    <p class="ap-nota" style="margin:6px 4px 0">${cat==='__coiSpese'?`La stima è la stessa ogni mese: versamento medio meno quanto è cresciuta in media la tua metà nel ${a} (${euro(c.cMed)} al mese).`:'Se cambi un mese, nella sua schedina trovi la differenza come "importo del mese" o nella media.'}</p>
+    <p class="ap-nota pvf-nota pvf-nota2">${cat==='__coiSpese'?`La stima è la stessa ogni mese: versamento medio meno quanto è cresciuta in media la tua metà nel ${a} (${euro(c.cMed)} al mese).`:'Se cambi un mese, nella sua schedina trovi la differenza come "importo del mese" o nella media.'}</p>
     <div class="ap-tot"><span>Totale ${N}<small class="pv-st"> · stima ${euro(c.stima.slice(1).reduce((s,v)=>s+v,0))}</small></span><b id="pm-tot">${euro(c.tot)}</b></div>
     <div class="azioni">${c.ov.some(Boolean)?`<button class="btn chiaro" data-pm-stima="${esc(cat)}" style="margin-right:auto">↺ tutto alla stima</button>`:''}<button class="btn chiaro" data-act="chiudi">Chiudi</button><button class="btn" data-pm-salva="${esc(cat)}">Salva</button></div>
   </div></div>`;
@@ -8638,6 +8714,13 @@ function adattaGruppi(pag){
     if((UI[chiave]||{})[g.id]||righe(g)<2)continue;
     UI[chiave]=Object.assign({},UI[chiave],{[g.id]:true});ridisegna();
   }
+}
+// Paolo 20/12: in Anno e Previsione le tendine (gruppi) sono tutte chiuse ogni volta che entri nella pagina; le apri tu
+var PAG_PRIMA=null;
+function chiudiGruppiEntrando(){
+  const p=UI.pagina;
+  if(p!==PAG_PRIMA&&(p==='anno'||p==='previsione')){const k=p==='anno'?'annoChiusi':'prevChiusi',ch={};S.gruppi.forEach(g=>ch[g.id]=true);UI[k]=ch;ADATTA_FATTO[p]=true}
+  PAG_PRIMA=p;
 }
 
 /* ====== Finestre Movimento e Fattura, versione per computer (Paolo 18/12, variante C "Modulo e riepilogo") ======

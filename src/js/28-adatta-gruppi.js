@@ -17,3 +17,10 @@ function adattaGruppi(pag){
     UI[chiave]=Object.assign({},UI[chiave],{[g.id]:true});ridisegna();
   }
 }
+// Paolo 20/12: in Anno e Previsione le tendine (gruppi) sono tutte chiuse ogni volta che entri nella pagina; le apri tu
+var PAG_PRIMA=null;
+function chiudiGruppiEntrando(){
+  const p=UI.pagina;
+  if(p!==PAG_PRIMA&&(p==='anno'||p==='previsione')){const k=p==='anno'?'annoChiusi':'prevChiusi',ch={};S.gruppi.forEach(g=>ch[g.id]=true);UI[k]=ch;ADATTA_FATTO[p]=true}
+  PAG_PRIMA=p;
+}
