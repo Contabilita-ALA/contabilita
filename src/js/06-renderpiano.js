@@ -29,7 +29,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
     Q.forEach(x=>{const r=x.r,d=x.d;let c='';
       if(i===0)c=`<div class="v">${eu(r.inc)}</div><div class="s">${x.nF} fattur${x.nF===1?'a':'e'}</div>`;
       if(i===1){const res=d.accant-d.spostato-(d.coperto||0), pass=x.stato!=='fut';
-        c=`<div class="v t4-acc-v"><span>${eu(d.accant)}</span>${accBottoni(a,x.q,d)}</div><div class="s">${d.accant<0.5?'niente da accantonare':res<0.5?`<span class="t4-ok si">✓ ${d.coperto>0.5?'coperto':'spostato'}</span>`:pass?`<span class="t4-ok no tb-clic" data-act="dafare" title="Si registra da Da fare, in alto">da spostare ${eu(res)}</span>`:`<span class="t4-ok da">a ${MESI3[x.q*3%12]}</span>`}</div>`}
+        c=`<div class="v t4-acc-v"><span>${eu(d.accant)}</span>${accBottoni(a,x.q,d)}</div><div class="s">${d.accant<0.5?'niente da accantonare':res<0.5?`<span class="t4-ok si">✓ ${d.coperto>0.5?'coperto':'spostato'}</span>`:pass?`<span class="t4-ok no tb-clic" data-tb-acc="${Math.round(res*100)/100}" data-tb-per="${a}-${x.q}" title="Clicca per registrare il giroconto Unicredit → Revolut">da spostare ${eu(res)}</span>`:`<span class="t4-ok da">a ${MESI3[x.q*3%12]}</span>`}</div>`}
       if(i===2)c=`<div class="v">${eu(r.netto)}</div><div class="s">${eu(r.netto/3)} al mese da ${MESI3[x.q*3%12]}</div>`;
       if(i===3)c=spese(r.fis,r.vari);
       if(i===4)c=avz(r.avanzo,r.stip);
