@@ -11,14 +11,16 @@ function nomePeriodo(v){
   if(String(v)[0]==='q') return ROMANI[+String(v).slice(1)-1]+' trimestre '+S.anno;
   return MESI[+v-1].replace(/^./,c=>c.toUpperCase())+' '+S.anno;
 }
+// accantonamento generato da un movimento: la fattura (lordo × % dell'anno), le altre entrate × %, i bonifici a mio favore no
+function accDiMov(x){const perc=S.impostazioni.accantonamento[annoDi(x.data)]??0.25, ent=BOLLE.find(b=>b.id==='entrate').filtro;
+  return x.fat?(x.fatParte==='rimborso'?0:calcFattura(S.fatture.find(f=>f.id===x.fat)||{prest:0,data:x.data}).accant):(ent(x)&&x.cat!=='bonifici a mio favore'?-x.eur*perc:0)}
 function sommeBolle(a,m){ // m: 0/null → tutto l'anno, numero → mese, array → più mesi
   const ms=Array.isArray(m)?m:(m?[m]:null);
   const mov=S.movimenti.filter(x=>annoDi(x.data)===a&&(!ms||ms.includes(meseDi(x.data)))&&!x.giro);
   const out={};
   for(const b of BOLLE){const l=mov.filter(b.filtro),seg=b.entrata?-1:1;
     out[b.id]={pag:l.filter(x=>x.ok).reduce((s,x)=>s+seg*x.eur,0),prv:l.filter(x=>!x.ok).reduce((s,x)=>s+seg*x.eur,0)}}
-  const perc=S.impostazioni.accantonamento[a]??0.25, ent=BOLLE.find(b=>b.id==='entrate').filtro;
-  const accDi=x=>x.fat?(x.fatParte==='rimborso'?0:calcFattura(S.fatture.find(f=>f.id===x.fat)||{prest:0,data:x.data}).accant):(ent(x)&&x.cat!=='bonifici a mio favore'?-x.eur*perc:0);
+  const accDi=accDiMov;
   out.accPag=mov.filter(x=>x.ok).reduce((s,x)=>s+accDi(x),0);
   out.accPrv=mov.filter(x=>!x.ok).reduce((s,x)=>s+accDi(x),0);
   out.accant=out.accPag+out.accPrv;

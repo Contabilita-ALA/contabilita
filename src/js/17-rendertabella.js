@@ -147,6 +147,8 @@ function datiTrim(a,q){
     accant:somma(x=>x.accant),
     spostato:spostatoPerTrim(a,q), coperto:accCoperto(a,q),
     previsti:movA.filter(x=>!x.ok&&!x.giro).length, mov:movA};
+  // Paolo 20/12: l'accantonamento del trimestre si può scegliere a mano (es. 30% del saldo Unicredit): vale al posto del calcolato
+  d.accCalc=d.accant; const sc=accScelto(a,q); if(sc){d.accant=sc.eur;d.scelto=sc}
   d.spese=d.fisse+d.variabili; d.risultato=d.entrate-d.accant-d.spese;
   // nel netto: trimestre concluso → conta quanto hai spostato davvero sul Revolut; in corso o futuro → il dovuto
   d.concluso=new Date()>=new Date(a,q*3,1); d.accNetto=d.concluso?d.spostato:d.accant;
