@@ -1,0 +1,41 @@
+/* Trimestri: tasti dell'accantonamento (Paolo 20/12) */
+.t4-c .v.t4-acc-v{display:flex;align-items:center;gap:6px;min-width:0}
+.t4-acc-v>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t4-acc-b{display:inline-flex;gap:4px;margin-left:auto;flex:none}
+.t4-ib{width:24px;height:24px;border-radius:50%;border:0;background:var(--grigino);color:var(--inchiostro);display:grid;place-items:center;cursor:pointer;padding:0}
+.t4-ib svg{width:13px;height:13px}
+.t4-ib:hover{background:var(--menta)}
+.t4-ib.on{background:var(--inchiostro);color:#fff}
+/* finestra: le fatture del trimestre */
+.finestra.af-fin{max-width:600px}
+.af-h{margin:14px 0 6px;font:700 11px var(--font-titoli);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:baseline;gap:8px}
+.af-fin h3+.af-h{margin-top:0}
+.af-h span{margin-left:auto;font:400 12.5px var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
+.af-em{font-weight:400;font-size:11.5px;color:var(--grigio)}
+.af-tab{font-variant-numeric:tabular-nums;font-size:13px}
+.af-corpo{max-height:32vh;overflow:auto}
+.af-r{display:grid;grid-template-columns:34px 50px minmax(0,1fr) 78px 46px 78px;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--div)}
+.af-r .n{text-align:right}
+.af-r.h{font:700 11px var(--font-titoli);text-transform:uppercase;letter-spacing:.06em;color:var(--grigio);border-bottom:1.5px solid var(--inchiostro)}
+.af-r.tot{font-weight:800;border-bottom:0;border-top:1.5px solid var(--inchiostro)}
+.af-r.prev{color:var(--grigio);font-style:italic}
+.af-r .af-n{color:var(--grigio)}
+.af-r .af-d{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.af-r .af-d em{font-size:11.5px}
+.af-r .af-p{color:var(--grigio)}
+.af-r .af-a{font-weight:700;color:var(--ambra)}
+/* finestra: quanto accantoni davvero */
+.finestra.af-fin.as-fin{max-width:600px}
+.as-g{display:flex;flex-direction:column;gap:6px}
+.as-o{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--panna);cursor:pointer;font-size:14px}
+.as-o:has(input:checked){background:var(--menta)}
+.as-o input[type=radio]{margin:0;accent-color:var(--verde)}
+.as-o small{color:var(--grigio);font-size:12px;white-space:nowrap}
+.as-v{font-variant-numeric:tabular-nums;white-space:nowrap}
+.as-in{display:inline-flex;align-items:center;gap:3px;background:#fff;border:1px solid var(--div);border-radius:10px;padding:2px 8px;margin:0 3px}
+.as-in input{border:0;background:none;width:64px;font:700 14px var(--font);text-align:right;padding:2px 0;outline:none}
+.as-in em{font-style:normal;color:var(--grigio)}
+.as-link{border:0;background:none;padding:0;margin-left:6px;font:600 12.5px var(--font);color:var(--verde);text-decoration:underline;cursor:pointer}
+.as-ris{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;margin:14px 0 2px;padding:12px 14px;border-radius:14px;background:var(--inchiostro);color:#fff}
+.as-ris b{font:800 22px var(--font-titoli);text-align:right}
+.as-ris small{grid-column:1/-1;opacity:.8;font-size:12.5px}

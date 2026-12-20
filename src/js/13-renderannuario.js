@@ -198,7 +198,7 @@ function revPartenza(a,acc26){
   const prev=movScen().filter(x=>annoDi(x.data)===a&&!x.ok);
   const usc=prev.filter(x=>!x.giro&&x.conto===rev.id).reduce((s,x)=>s+x.eur,0);
   const vers=prev.filter(x=>x.giro&&x.verso===rev.id).reduce((s,x)=>s+x.eur,0)-prev.filter(x=>x.giro&&x.conto===rev.id).reduce((s,x)=>s+x.eur,0);
-  const spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso===rev.id).reduce((s,x)=>s+x.eur,0), cop=Object.entries(S.accCoperti||{}).filter(([k])=>+k.split('-')[0]===a).reduce((s,[,v])=>s+(+v||0),0), daSp=Math.max(0,acc26-spost-cop);
+  const spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso===rev.id).reduce((s,x)=>s+x.eur,0), cop=Object.entries(S.accCoperti||{}).filter(([k])=>+k.split('-')[0]===a).reduce((s,[,v])=>s+(+v||0),0), daSp=Math.max(0,acc26-spost-cop+accSceltiDiff(a));
   const uscL=[...new Set(prev.filter(x=>!x.giro&&x.conto===rev.id).map(x=>(x.det||'').trim().toLowerCase()).filter(Boolean))];
   return {v:fine+daSp,reale:true,oggi,fine,usc,vers,spost,cop,daSp,acc26,uscL,mOra,nome:rev.nome||'Revolut'};
 }
