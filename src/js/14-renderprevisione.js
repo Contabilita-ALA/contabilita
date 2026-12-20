@@ -187,7 +187,9 @@ function pvConti(D,accM,rev,totE,n0,notaRev){
   const c0=coi?(sm[12][coi.id]||0)*q:0, cA=coi?(+si[coi.id]||0)*q:0, cMed=(c0-cA)/12, cF=Array(13).fill(0);
   // Paolo 24/11: la voce "mutuo+risparmi" è il bonifico verso il cointestato: se la cambi la differenza va anche nella tua metà del cointestato.
   const cMu=D.L.find(c=>c.id==='rata mutuo'), cDif=Array(13).fill(0);if(cMu&&cMu.stima)M.forEach(m=>cDif[m]=(cMu.mesi[m]||0)-(cMu.stima[m]||0));
-  {let c=c0;M.forEach(m=>{c+=cMed+cDif[m];cF[m]=c})}
+  // Paolo 20/12: le spese della tua metà sono una cifra fissa al mese (media del versamento stimato − crescita media), così cambiando i versamenti cambia solo il saldo
+  const cSt=cMu?(cMu.stima||cMu.mesi):null, cSp=cMu?M.reduce((s,m)=>s+(cSt[m]||0),0)/12-cMed:0;
+  {let c=c0;M.forEach(m=>{c+=cMu?(cMu.mesi[m]||0)-cSp:cMed;cF[m]=c})}
   const cI=ini(cF,c0), tot=M.map(m=>uI[m]+rI[m]+dI[m]+cI[m]);tot.unshift(0);
   const totFin=uni[12]+rev[12]+dF[12]+cF[12], sT=v=>M.reduce((s,m)=>s+(v[m]||0),0);
   const cella=(v,o={})=>{const z=Math.abs(v)<0.5;return `<td class="${o.c||''} ${o.segno&&v<-0.5?'neg':''} ${z?'zero':''}">${z?'–':n0(v)}</td>`};
@@ -200,9 +202,10 @@ function pvConti(D,accM,rev,totE,n0,notaRev){
   if(coi){
     if(h)h+='<tr class="pv-stacco"><td colspan="15"></td></tr>';
     h+=riga(`${esc(coi.nome)} <small>tua metà</small>`,cI,{r:'pv-saldo',segno:1,tot:cF[12],tit:`La tua metà del cointestato il 1° del mese: + il tuo versamento − la tua metà delle spese`});
-    if(cMu){const ve=cMu.mesi.slice(), sp=Array(13).fill(0);M.forEach(m=>sp[m]=-((cMu.stima?cMu.stima[m]:cMu.mesi[m])-cMed));
-      h+=riga(`+ versamento <small>voce ${esc(nomeCat(cMu.id))}</small>`,ve,{r:'pv-sub',c:'pos',tot:sT(ve),med:sT(ve)/12,tit:'Il bonifico verso il cointestato: si cambia dalla sua voce tra le spese dell\'Unicredit'});
-      h+=riga(`− spese <small>tua metà, stimate sul ${a}</small>`,sp,{r:'pv-sub',c:'neg',tot:sT(sp),med:sT(sp)/12,tit:`Stimate dall'andamento del ${a}: il versamento meno quanto è cresciuta in media la tua metà (${euro(cMed)} al mese)`});}
+    if(cMu){const ve=cMu.mesi.slice(), sp=Array(13).fill(0);M.forEach(m=>sp[m]=-cSp);
+      // il versamento si cambia qui come le altre voci (clic sul numero o sul nome per tutti i mesi): è la stessa voce delle spese Unicredit
+      h+=`<tr class="pv-sub"><th title="Clicca per cambiare i 12 mesi insieme. È il bonifico verso il cointestato: la stessa voce delle spese Unicredit" data-pv-nome="${esc(cMu.id)}">+ versamento <small>voce ${esc(nomeCat(cMu.id))}</small></th>${M.map(m=>{const z=Math.abs(ve[m])<0.5;return `<td class="pos ${z?'zero':''} ${cMu.ov&&cMu.ov[m]?'pv-ov':''}" data-pv-cella="${esc(cMu.id)}" data-m="${m}" title="Clicca per cambiare il versamento di ${MESI[m-1]}">${z?'–':n0(ve[m])}</td>`}).join('')}<td class="tot pos">${n0(sT(ve))}</td><td class="med pos">${n0(sT(ve)/12)}</td></tr>`;
+      h+=riga(`− spese <small>tua metà, stimate sul ${a}</small>`,sp,{r:'pv-sub',c:'neg',tot:sT(sp),med:sT(sp)/12,tit:`Cifra fissa al mese stimata dal ${a}: versamento medio meno quanto è cresciuta in media la tua metà (${euro(cMed)} al mese)`});}
   }
   h+='<tr class="pv-stacco"><td colspan="15"></td></tr>';
   h+=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:totFin,tit:'Unicredit + Revolut + deposito + tua metà del cointestato, a inizio mese'});
