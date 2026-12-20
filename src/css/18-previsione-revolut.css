@@ -3,3 +3,9 @@
 .an-t tr.pv-sub th{padding-left:24px;font-weight:500;color:var(--inchiostro)}
 .an-t tr.pv-sub th small{color:var(--grigio);margin-left:4px}
 .an-t td.pv-rev-scop{background:var(--corallo-ch)!important;color:var(--rosso);font-weight:700}
+/* Paolo 20/12: le righe dei saldi con il colore del conto, ben riconoscibili */
+.an-t tr.pv-saldo th,.an-t tr.pv-saldo td,.an-t tr.pv-saldo td.tot,.an-t tr.pv-saldo td.med,.an-t tr.pv-saldo td.fut{background:var(--cc);color:var(--inchiostro);border-top:6px solid var(--carta)}
+.an-t tr.pv-saldo th small{font-weight:500;color:var(--inchiostro);opacity:.7;margin-left:4px}
+.an-t tr.pv-saldo td.neg{color:#9e2a22}
+.an-t tr.pv-saldo th{border-radius:8px 0 0 8px}.an-t tr.pv-saldo td.med{border-radius:0 8px 8px 0}
+.pv-pal{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:0}
