@@ -1,0 +1,72 @@
+/* ===== Previsione: finestre di modifica delle celle, stesso stile delle finestre Movimento/Fattura (Paolo 20/12) ===== */
+.finestra.pvf{width:640px;max-width:calc(100vw - 40px);padding:0;border:0;border-radius:20px;overflow:hidden;
+  box-shadow:0 24px 64px rgba(34,64,59,.28),0 0 0 1px rgba(34,64,59,.08)}
+.finestra.pvf.pv-fin-ent{width:740px;max-width:calc(100vw - 40px)}
+.finestra.pvf.pm-fin{width:600px}
+.pvf>*{margin-left:24px;margin-right:24px}
+.pvf .fin-x{position:absolute;top:16px;right:16px;margin:0}
+.finestra.pvf h3{display:flex;align-items:center;gap:10px;margin:22px 24px 12px;padding-right:40px;font:700 18px/1.2 var(--font-titoli);letter-spacing:-.01em;text-transform:none}
+.pvf h3 .ap-per{margin-left:2px;padding:3px 10px;border-radius:999px;background:var(--grigino);font:600 var(--f-piccolo) var(--font);color:var(--inchiostro)}
+.pvf-dot{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pvf .pvf-nota{margin-top:0;margin-bottom:14px;padding:9px 12px;border-radius:12px;background:var(--panna);font-size:var(--f-piccolo);line-height:1.45;color:var(--grigio)}
+.pvf .pvf-nota2{margin-top:12px;margin-bottom:4px}
+/* testata delle colonne e righe sulla stessa griglia */
+.pvf-hh{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;padding:0 4px 6px;font:600 11px var(--font);letter-spacing:.02em;color:var(--grigio);border-bottom:1px solid var(--grigino)}
+.pvf-hh span:last-child{text-align:right;padding-right:4px}
+.pvf .ap-lista{border:0;max-height:min(46vh,420px)}
+.pvf .ap-r.pv-r{grid-template-columns:72px 22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--grigino);font-size:var(--f-testo)}
+.pvf .ap-r.pv-r:hover{background:color-mix(in srgb,var(--panna) 55%,transparent)}
+.pvf .pv-r .ap-t{padding-left:0!important;line-height:1.3}
+.pvf .pv-r .ap-t small{display:block;margin-top:1px;color:var(--grigio);font-size:var(--f-mini)}
+.pvf .pv-mese,.pvf .pv-mfix{width:72px;height:32px;box-sizing:border-box;border:1px solid var(--grigio-chiaro);border-radius:10px;background-color:#fff;padding:0 22px 0 10px;font:500 var(--f-piccolo) var(--font);color:var(--inchiostro);background-position:right 9px center}
+.pvf .pv-mfix{display:inline-flex;align-items:center;background:var(--grigino);border-color:transparent;color:var(--grigio)}
+.pvf .pv-mese:focus{outline:0;border-color:var(--inchiostro)}
+.pvf .pv-ri,.pvf .pv-xd,.pvf .pv-xf{height:34px;box-sizing:border-box;border:1px solid var(--grigio-chiaro);border-radius:10px;background:#fff;padding:0 10px;font:600 var(--f-testo) var(--font);color:var(--inchiostro);box-shadow:none}
+.pvf .pv-ri{width:112px;font-variant-numeric:tabular-nums}
+.pvf .pv-ri:focus,.pvf .pv-xd:focus,.pvf .pv-xf:focus{outline:0;border-color:var(--inchiostro);box-shadow:0 0 0 3px color-mix(in srgb,var(--inchiostro) 12%,transparent)}
+.pvf .pv-ri.ov{background:var(--cappuccino-ch);border-color:color-mix(in srgb,var(--cappuccino) 70%,var(--inchiostro))}
+.pvf .pv-xd{text-transform:none;font-weight:500}
+.pvf .pv-xa{gap:6px;margin-left:0}
+.pvf .pv-tm1{height:26px;padding:0 10px;border:1px solid var(--grigio-chiaro);background:#fff;color:var(--grigio);font:600 11px var(--font)}
+.pvf .pv-tm1:hover{border-color:var(--inchiostro);background:var(--inchiostro);color:#fff}
+.pvf .pv-xv{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;color:var(--grigio)}
+.pvf .pv-xv:hover{background:var(--corallo-ch);color:var(--rosso)}
+.pvf .pv-fa{color:var(--grigio)}
+.pvf .pv-vuoto{margin:0;padding:14px 4px!important}
+/* aggiungi: riga tratteggiata a tutta larghezza */
+.finestra.pvf .pv-add{margin-left:24px;margin-right:24px;display:block;width:calc(100% - 48px);margin-top:10px;margin-bottom:4px;height:36px;border:1.5px dashed var(--grigio-chiaro)!important;border-radius:12px;background:none!important;box-shadow:none!important;color:var(--inchiostro);font:600 var(--f-piccolo) var(--font)}
+.finestra.pvf .pv-add:hover{border-color:var(--inchiostro);background:var(--panna)}
+/* spese dell'anno prima */
+.pvf .pv-fonte{margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--panna)}
+.pvf .pv-fonte summary{font-size:var(--f-piccolo)}
+.pvf .pv-fonte .ap-r{border-bottom:1px solid var(--grigino)}
+/* piede: totale e tasti su fascia panna */
+.pvf .ap-tot{margin:16px 0 0;padding:12px 24px 2px;background:var(--panna);align-items:baseline}
+.pvf .ap-tot>span{font:600 var(--f-testo) var(--font);color:var(--grigio)}
+.pvf .ap-tot b{font:700 22px var(--font-titoli);color:var(--inchiostro)}
+.pvf .azioni{margin:0;padding:6px 24px 16px;background:var(--panna)}
+/* tutti i mesi */
+.pvf .pm-ug{margin-top:0;margin-bottom:14px;padding:10px 12px;background:var(--panna);border-radius:12px}
+.pvf .pm-ug label{font:600 var(--f-piccolo) var(--font);color:var(--grigio)}
+.pvf .pm-g{gap:12px 12px}
+.pvf .pm-m{font:600 11px var(--font);color:var(--grigio);gap:5px}
+.pvf .pm-m .pv-ri{width:100%}
+
+/* ===== Previsione, vista Riquadri: due colonne uguali, tabella dei mesi compatta con barra (Paolo 20/12) ===== */
+.pv .pv-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pv .pv-tab{grid-template-rows:auto repeat(13,minmax(0,1fr));font-size:var(--f-testo)}
+.pv .pv-tab .r{grid-template-columns:84px repeat(5,minmax(0,72px)) minmax(0,1fr);gap:0 8px;border-bottom:1px solid var(--grigino)}
+.pv .pv-tab .r.trim{border-bottom:1.5px solid var(--grigio-chiaro)}
+.pv .pv-tab .r>span:first-child{text-transform:capitalize}
+.pv .pv-tab .hh .n{white-space:nowrap}
+.pv-lg{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.pv-bar{display:flex;height:12px;margin-left:10px;border-radius:4px;overflow:hidden;background:var(--grigino)}
+.pv-bar i,.pv-lg{background:var(--c)}
+.pv-bar i{display:block;height:100%}
+.pv-bar .fi,.pv-lg.fi{--c:var(--salvia)}.pv-bar .va,.pv-lg.va{--c:var(--lavanda)}.pv-bar .at,.pv-lg.at{--c:var(--cappuccino)}.pv-bar .fs,.pv-lg.fs{--c:var(--corallo)}
+/* Dove vanno i soldi: più aria tra le righe */
+.pv .pd-l{justify-content:flex-start;gap:3px}
+.pv .pd-r{padding:3px 8px}
+.pv .pd-g{padding:5px 8px;margin-top:6px}
+.pv .pd-c{font-size:var(--f-testo)}
+.pv .pd-tot{margin-top:auto;padding-top:8px}
