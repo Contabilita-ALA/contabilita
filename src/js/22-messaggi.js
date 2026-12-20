@@ -57,6 +57,7 @@ document.addEventListener('click',e=>{
   const pms=e.target.closest('[data-pm-salva]');if(pms){const N=S.anno+1,cat=pms.dataset.pmSalva,ch={};let ok=true;
     document.querySelectorAll('.pm-v').forEach(i=>{const v=parseNum(i.value);if(isNaN(v)){ok=false;return}const m=+i.dataset.m;if(Math.abs(v-(+i.dataset.st))<0.005)ch[m]='stima';else if(Math.abs(v-(+i.dataset.or))>0.004)ch[m]=Math.round(v*100)/100});
     if(!ok){toast('Controlla gli importi');return}chiudi();if(!Object.keys(ch).length)return;
+    if(cat==='__coiSpese'){modifica(()=>{S.previsione=S.previsione||{};const P=S.previsione[N]=S.previsione[N]||{},C=P[cat]=P[cat]||{};for(const m in ch){if(ch[m]==='stima')delete C[m];else C[m]=ch[m]}if(!Object.keys(C).length)delete P[cat]});toast('Previsione aggiornata',true);return}
     modifica(()=>{S.previsione=S.previsione||{};const P=S.previsione[N]=S.previsione[N]||{},C=P[cat]=P[cat]||{};
       const D0=datiPrevisione(S.anno,pvVaX(N)),c0=D0.L.find(x=>x.id===cat)||D0.ent.find(x=>x.id===cat)||D0.fisCat[cat];
       for(const m in ch){if(ch[m]==='stima'){delete C[m];delete C['r'+m];delete C['x'+m]}else{const Lk=pvRighe(S.anno,D0,c0,cat,+m).L;pvScriviMese(C,+m,Lk,pvModMese(Lk,ch[m]))}}if(!Object.keys(C).length)delete P[cat]});toast('Previsione aggiornata',true);return}
