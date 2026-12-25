@@ -1,0 +1,37 @@
+/* ===== Griglia unica (Paolo 25/12/2026): nessuna parola tagliata, stesse misure su ogni schermo ===== */
+/* Movimenti, testa con i conti e il periodo: ogni riquadro largo quanto serve alla sua cifra; se un giorno le cifre
+   non stanno in una riga, i due gruppi vanno su due righe invece di tagliare */
+.info-mese.tgx{flex-wrap:wrap;row-gap:8px}
+.tgx-g{flex:1 1 auto !important;min-width:max-content}
+.tgx-c{flex:1 1 auto !important;min-width:max-content;padding-left:8px;padding-right:8px}
+.tgx-l{overflow:visible;text-overflow:clip}
+/* Calendario: oggi + festa non stanno insieme nella casella; i tre riquadri di "Cosa ti aspetta" larghi quanto il loro testo */
+.cl-d.oggi .cl-n em.fe{display:none}
+.cl-k{grid-template-columns:repeat(3,auto)}
+.cl-k .tq-k{min-width:0}
+
+/* ---- Le misure della griglia: uguali su tutte le pagine ---- */
+:root{--g-margine:24px;--g-spazio:12px;--g-raggio:18px;--g-pad-v:12px;--g-pad-o:16px}
+/* margini della pagina: 16 sopra, 24 ai lati; le pagine "a una schermata" (.tq) 16 anche sotto */
+body:not(.mob) main{padding:16px var(--g-margine) 60px}
+body:not(.mob) main:has(.tq){padding-bottom:16px}
+body:not(.mob) main:has(>.pn),body:not(.mob) main:has(>.pa){padding:0}
+body:not(.mob) .pn{--g:var(--g-spazio);--r:var(--g-raggio);padding:16px var(--g-margine) var(--g-margine)}
+/* riquadri: stesso raggio e stesso margine interno */
+body:not(.mob) :is(.tq-p,.tq-k,.rd-col,.t4-h,.scheda,.pn-k,.pn-p,.tgx-r,.an-wrap){border-radius:var(--g-raggio)}
+body:not(.mob) :is(.tq-p,.tq-k,.scheda,.pn-k,.pn-p){padding-left:var(--g-pad-o);padding-right:var(--g-pad-o)}
+body:not(.mob) :is(.tq-k,.scheda,.pn-k){padding-top:var(--g-pad-v);padding-bottom:var(--g-pad-v)}
+body:not(.mob) :is(.tq-p,.pn-p){padding-top:var(--g-pad-v)}
+/* spazio tra i riquadri: uno solo */
+body:not(.mob) :is(.tq-kpi,.ft-due,.ft-dx,.rd-4,.co5,.co5-sotto,.lo-due,.tq.an,.fs-sx,.fs-due,.imp,.imp-lato,.tb-meta,.cl-k,.info-mese.tgx){gap:var(--g-spazio)}
+body:not(.mob) :is(.t4-g){column-gap:var(--g-spazio)}
+body:not(.mob) .tq{gap:var(--g-spazio);height:calc(calc(100vh*var(--vhk,1)) - var(--top-h,58px) - var(--avviso-h,0px) - 32px)}
+/* testata di ogni pagina: stessa altezza, il titolo sempre alla stessa quota, poi lo stesso spazio prima dei riquadri */
+body:not(.mob) :is(.tq-testa,.pn-testa){height:32px;min-height:32px;align-items:center;margin-bottom:0;flex:none}
+body:not(.mob) #main :is(.tq-testa,.pn-testa,.mov-testa) h1{line-height:32px;margin-top:0;margin-bottom:0}
+body:not(.mob) .imp-testa{margin-bottom:var(--g-spazio)}
+body:not(.mob) .mov-testa{margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--g-margine)) / var(--mz,1)) 0;padding:16px var(--g-margine) 8px}
+/* Trimestri: la riga "fisse · variabili" su una riga sola (andando a capo finiva sotto la casella dopo) */
+body:not(.mob) .t4-c .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Annuario: la nota sotto l'anno prossimo va a capo invece di finire sotto la prima colonna */
+body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height:1.15}

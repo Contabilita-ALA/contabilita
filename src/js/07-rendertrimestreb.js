@@ -1,5 +1,5 @@
 function renderTrimestreB(){conScen(()=>{
-  const a=S.anno, q=+UI.trim||1, o=new Date(), e0=v=>(v<-0.5?'− ':'')+'€ '+numIt(Math.abs(Math.round(v))).replace(/,00$/,'');
+  const a=S.anno, q=+UI.trim||1, o=new Date(), e0=v=>(v<-0.5?'−\u00a0':'')+'€\u00a0'+numIt(Math.abs(Math.round(v))).replace(/,00$/,'');
   const oggiK=o.getFullYear()===a?o.getMonth()+1:(o.getFullYear()>a?13:0);
   const stato=oggiK>q*3?['concluso','ok']:oggiK>=q*3-2?['in corso','corso']:['previsione','fut'];
   const nav=`<span class="spazio"></span><button class="btn chiaro piccolo" data-trim-vai="${q-1}" ${q<=1?'disabled':''}>‹ ${q>1?ROMANI[q-2]:''}</button><button class="btn chiaro piccolo" data-trim-vai="${q+1}" ${q>=4?'disabled':''}>${q<4?ROMANI[q]:''} ›</button>`;
@@ -82,9 +82,9 @@ function renderTrimestreB(){conScen(()=>{
   const prossimo=`<section class="tq-p tb-pro"><h3>${ico('calendario')} Il ${nomeN} mese per mese<small>${stipN==null?'manca lo stipendio':chiuso?'con lo stipendio nuovo':'stipendio con i numeri di oggi'}</small></h3>
     <div class="tb-tab tb-mm"><div class="r h"><span></span>${mesiN.map(m=>`<span>${MESI[m-1]}</span>`).join('')}<span>trimestre</span></div>
       ${rigaN('Stipendio','sti','sti','','il netto del '+B.nome+' ÷ 3')}
-      ${rigaN('Fisse','fis','fis','− ',colN.some(c=>c.stima)?'≈ stimate come nel '+B.nome:'già segnate')}
-      ${rigaN('Tetto variabili','tet','var','− ',colN.some(c=>c.tet!=null)?'quello che ti concedi':'nessun tetto impostato')}
-      ${copN>0.5?rigaN('Spese di coppia','cop','var','− ','≈ media, fuori dal tetto').replace(/<span>− /g,'<span>− ≈ ').replace('<b class="q">− ','<b class="q">− ≈ '):''}
+      ${rigaN('Fisse','fis','fis','−\u00a0',colN.some(c=>c.stima)?'≈ stimate come nel '+B.nome:'già segnate')}
+      ${rigaN('Tetto variabili','tet','var','−\u00a0',colN.some(c=>c.tet!=null)?'quello che ti concedi':'nessun tetto impostato')}
+      ${copN>0.5?rigaN('Spese di coppia','cop','var','−\u00a0','≈ media, fuori dal tetto').replace(/<span>− /g,'<span>− ≈ ').replace('<b class="q">− ','<b class="q">− ≈ '):''}
       <div class="r tot"><span>Resta</span>${colN.map(c=>`<span class="${c.resta!=null&&c.resta<-0.5?'no':'ok'}">${c.resta==null?'—':e0(c.resta)}</span>`).join('')}<b class="q ${totC('resta')<-0.5?'neg':''}">${e0(totC('resta'))}</b></div>
       <div class="r c-att tas"><span><i class="tb-sw"></i>Tasse e Inarcassa<em>dal Revolut, non dallo stipendio</em></span>${colN.map(c=>`<span>${c.tas>0.5?e0(c.tas):'—'}</span>`).join('')}<b class="q">${scad.length?e0(totC('tas')):'—'}</b></div>
       ${scad.length?`<div class="r rev"><span>${scad.map(x=>`${dataIt(x.data).slice(0,5)} ${esc(nomeCat(x.cat))}${x.det?' · '+esc(x.det.toLowerCase().replace(nomeCat(x.cat).toLowerCase(),'').trim()):''} ${e0(x.eur)}${x.ok?' ✓':''}`).join(' · ')}</span><span class="${mancaR>0.5?'no':'ok'}">${mancaR>0.5?`sul Revolut ci saranno ${e0(rev)}: mancano ${e0(mancaR)}`:`sul Revolut ci saranno ${e0(rev)}: bastano`}</span></div>`:`<div class="r rev"><span>Non sono previste tasse né Inarcassa nel ${nomeN}.</span><span class="ok">sul Revolut ci saranno ${e0(rev)}</span></div>`}

@@ -1,6 +1,6 @@
 function renderContiRisparmi(){
-  const a=S.anno, D=datiConti(a), e0=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), n0=v=>numIt(Math.round(v)).replace(/,00$/,'');
-  const sg=v=>(v<-0.5?'− ':'+ ')+e0(Math.abs(v)).replace('€ ','€ ');
+  const a=S.anno, D=datiConti(a), e0=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,''), n0=v=>numIt(Math.round(v)).replace(/,00$/,'');
+  const sg=v=>(v<-0.5?'−\u00a0':'+\u00a0')+e0(Math.abs(v)).replace('€\u00a0','€\u00a0');
   const totOggi=D.tot(D.oggi), totIni=D.tot(D.ini), totFine=D.tot(D.fine);
   const mesiFondo=D.mediaMese>0.5?D.oggi.dep/D.mediaMese:null;
   // ===== sinistra: un conto per riga =====
@@ -31,7 +31,7 @@ function renderContiRisparmi(){
     D.dep&&(()=>{const I=infoDeposito(D.dep,a), e2=v=>euro(v);return {key:'dep',c:D.dep,ic:'deposito',nome:D.dep.nome,ruolo:'risparmi'+(I.t!=null?` · tasso ${String(I.t).replace('.',',')}%`:''),fr:[`versati nel ${a} <b>${e0(D.entrDep)}</b>`,`interessi <b>${e2(I.int)}</b>${I.stima>0.5?` <span title="Stima con il tasso attuale fino al 31/12">(+ circa ${e0(I.stima)} entro fine anno)</span>`:''}`,`<button class="dp-btn ${I.daAgg?'da':''}" data-dep-agg="${esc(D.dep.id)}" title="${I.ult?'Ultimo aggiornamento '+dataIt(I.ult):'Mai aggiornato'}">${I.daAgg?'⟳ aggiorna':'⟳'}</button>`]}})(),
     {key:'coi',c:D.DC.coi,ic:'cointestato',nome:D.DC.coi.nome||'Cointestato',ruolo:'casa · la tua metà',fr:[`conto intero <b>${e0(D.DC.saldoOggi)}</b>`,`tua metà <b>+ ${e0((D.fine.coi-D.ini.coi)/12)}</b> al mese`],pag:'cointestato'}].filter(Boolean);
   // ===== Paolo 25/12/2026: resta solo la tabella dei conti; tolti Quanto metti da parte e Quando ci arrivo (per un desiderio c'è Posso permettermelo?) =====
-  const sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'− ':'+ ')+n0(Math.abs(v)), em=v=>(v<-0.5?'− ':'')+'€ '+n0(Math.abs(v));
+  const sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'−\u00a0':'+\u00a0')+n0(Math.abs(v)), em=v=>(v<-0.5?'−\u00a0':'')+'€\u00a0'+n0(Math.abs(v));
   // --- conti: colonnine mese per mese
   const P=D.serie.filter(s=>s.k>=1&&!s.dopo).map(s=>s.k===12?{...s,...D.fine}:s);
   const colonne=(r)=>{const v=P.map(s=>r.key==='__tot'?D.tot(s):s[r.key]||0), mx=Math.max(...v.map(Math.abs),1), c=col(r.c);
@@ -126,10 +126,10 @@ function calcolaDp(id){ // simula le righe in ordine: ogni riga sostituisce l'ev
 function aggiornaDpConto(id){
   if(!$('.dp-tab'))return;const C=calcolaDp(id), a=annoDi(oggiISO());
   for(const x of righeDp()){const c=C.find(y=>y.r===x.r);x.r.querySelector('.dp-app').textContent=c?euro(c.app):'';
-    const el=x.r.querySelector('.dp-int');el.className='n dp-int '+(c&&c.diff!=null?(c.diff<0?'neg':'pos'):'');el.textContent=c&&c.diff!=null?(c.diff<0?'− ':'+ ')+euro(Math.abs(c.diff)):''}
+    const el=x.r.querySelector('.dp-int');el.className='n dp-int '+(c&&c.diff!=null?(c.diff<0?'neg':'pos'):'');el.textContent=c&&c.diff!=null?(c.diff<0?'−\u00a0':'+\u00a0')+euro(Math.abs(c.diff)):''}
   const giaPrima=S.movimenti.filter(x=>x.conto===id&&x.cat==='interessi'&&annoDi(x.data)===a&&x.ok&&!C.some(c=>c.tx&&c.d===x.data)).reduce((s,x)=>s-x.eur,0);
   const tot=giaPrima+C.filter(c=>c.diff!=null&&annoDi(c.d)===a).reduce((s,c)=>s+c.diff,0);
-  $('#dp-tot').textContent=(tot<0?'− ':'+ ')+euro(Math.abs(tot));
+  $('#dp-tot').textContent=(tot<0?'−\u00a0':'+\u00a0')+euro(Math.abs(tot));
 }
 document.addEventListener('input',e=>{if(e.target.closest('.dp-fin')){const b=$('[data-dp-salva]');if(b)aggiornaDpConto(b.dataset.dpSalva)}});
 document.addEventListener('click',e=>{
@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{
     }
     if(C.length){const u=C[C.length-1].d;if(!c.ultAgg||u>c.ultAgg)c.ultAgg=u}
   });
-  chiudi();toast(n?`Registrati ${n===1?'gli':''} interessi${n>1?` di ${n} mesi`:''}: ${tot<0?'− ':'+ '}${euro(Math.abs(tot))}`:'Salvato',true);
+  chiudi();toast(n?`Registrati ${n===1?'gli':''} interessi${n>1?` di ${n} mesi`:''}: ${tot<0?'−\u00a0':'+\u00a0'}${euro(Math.abs(tot))}`:'Salvato',true);
 },true);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cr-base]');if(!b)return;e.stopPropagation();UI.prevBase=b.dataset.crBase;salvaUI();render()},true);
