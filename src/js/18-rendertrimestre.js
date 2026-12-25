@@ -52,8 +52,14 @@ function nettoTrim(a,q){ // netto del trimestre: entrate su Unicredit − accant
 }
 // Paolo 16/12/2026: i giroconti che arrivano su Unicredit da un altro tuo conto (Revolut, deposito, cointestato…) sono soldi in più
 // da spendere nel mese: si sommano allo stipendio, così una spesa o un prelievo fatto con quei soldi non diventa uno sforo.
-function aggiuntiUni(a,mesi){const carta=id=>(S.conti.find(c=>c.id===id)||{}).addebito==='CONTO';
-  return S.movimenti.filter(x=>x.giro&&x.verso==='CONTO'&&x.conto!=='CONTO'&&!carta(x.conto)&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).reduce((s,x)=>s+x.eur,0)}
+function giriUni(a,mesi){const carta=id=>(S.conti.find(c=>c.id===id)||{}).addebito==='CONTO', sel=x=>x.giro&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data));
+  const ent=S.movimenti.filter(x=>sel(x)&&x.verso==='CONTO'&&x.conto!=='CONTO'&&!carta(x.conto)).reduce((s,x)=>s+x.eur,0);
+  const usc=S.movimenti.filter(x=>sel(x)&&dalMese(x)).reduce((s,x)=>s+x.eur,0); // Paolo 25/12: soldi del mese girati da Unicredit su un altro conto
+  return {ent,usc}}
+function aggiuntiUni(a,mesi){const g=giriUni(a,mesi);return g.ent-g.usc}
+function versoChi(a,mesi){const c=new Set(S.movimenti.filter(x=>dalMese(x)&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).map(x=>x.verso));
+  return c.size===1&&c.has('REVOLUT')?'accantonamento libero':'messi da parte'}
+function testoGiri(a,mesi){const g=giriUni(a,mesi);return (g.ent>0.5?' + '+daChiAgg(a,mesi)+' '+euro(g.ent):'')+(g.usc>0.5?' − '+versoChi(a,mesi)+' '+euro(g.usc):'')}
 function daChiAgg(a,mesi){const c=new Set(S.movimenti.filter(x=>x.giro&&x.verso==='CONTO'&&x.conto!=='CONTO'&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).map(x=>x.conto));
   return c.size===1&&c.has('REVOLUT')?'da Revolut':'da altri conti'}
 function dispPeriodo(a,ms){ // quanto puoi davvero spendere nel periodo
@@ -98,8 +104,8 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const stato=resta<0?`Sfori di ${euro(-resta)}`:`Restano ${euro(resta)}`;
   const nomeBud=mesi.length===1?'Stipendio del mese':mesi.length===3?'Stipendio del trimestre':'Stipendi dell\'anno';
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
-  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${agg>0.5?' Più '+euro(agg)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
-    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b><span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${agg>0.5?' + '+daChiAgg(a,mesiB)+' '+euro(agg):''} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span></span>`;
+  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
+    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b><span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span></span>`;
 }
 function infoMese(){
   const a=S.anno, m=mesiSel(UI.mese), B=sommeBolle(a,m);

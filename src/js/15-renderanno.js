@@ -93,7 +93,8 @@ function renderAnno(){
   };
   // Paolo 20/12: stessa struttura della Previsione, un blocco per conto secondo da dove escono i soldi
   const stacco='<tr class="pv-stacco"><td colspan="15"></td></tr>', gRev=S.gruppi.filter(g=>g.tipo==='fiscale'), gUni=S.gruppi.filter(g=>g.tipo!=='entrata'&&g.tipo!=='fiscale');
-  const accA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso==='REVOLUT'&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
+  const accA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso==='REVOLUT'&&!dalMese(x)&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
+  const dmA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&dalMese(x)&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0)); // Paolo 25/12: soldi del mese girati su altri conti
   // Unicredit: entrate, − accantonamento spostato sul Revolut, = netto, spese di tutti i giorni
   h+=RC.uni;
   const entG=S.gruppi.filter(g=>g.tipo==='entrata');for(const g of entG) h+=gruppo(g);
@@ -101,6 +102,7 @@ function renderAnno(){
   if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese',tt:'accantonamento',tot:-sT(accA),med:-sT(accA)/12});
   const netA=arr(m=>entT[m]-accA[m]);
   h+=riga('= netto',netA,{r:'tot',c:'pos',segno:1,tit:'Entrate meno l\'accantonamento spostato sul Revolut',tot:sT(netA),med:sT(netA)/12});
+  if(nz(dmA)) h+=riga('− messi da parte (accantonamento libero)',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come accantonamento libero o soldi del mese: escono dal budget del mese, senza trimestre',tt:'messi da parte',tot:-sT(dmA),med:-sT(dmA)/12});
   const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
   const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
   h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;
@@ -188,7 +190,7 @@ function rigaMovEdit(m,OC,OK,ON){
   let cls=(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
   const eur=f?`<span class="calc ${m.eur<0?'entrata':''}" title="${m.fatParte==='rimborso'?`Spese non imponibili della fattura n. ${f.n}: rimborso che riduce le spese per attività, fuori dal fatturato.`:`Calcolato dalla fattura n. ${f.n}: prestazione ${euro(f.prest)} + bollo + 4% integrativo.`} Si modifica dalla fattura (✎).">${numIt(m.eur)}</span>`
             :`<input class="ed num ${m.eur<0?'entrata':''}" data-f="eur" value="${numIt(m.eur).replace('−','-')}" inputmode="decimal">`;
-  const cat=m.giro?`<td><span class="giro-lbl">Giroconto →</span>${isAcc(m)?`<select data-f="per" class="sel-per" title="Per quale trimestre è questo accantonamento (auto: ${esc(nomePer(periodoGiro({...m,per:null})))})">${opzioniPer(m,true)}</select>`:''}</td>`:`<td class="c-cat" style="--g:${coloreCat(m.cat)||'var(--cella)'}"><select data-f="cat">${sel(OC,m.cat)}</select></td>`;
+  const cat=m.giro?`<td><span class="giro-lbl">Giroconto →</span>${versoSalv(m)||puoMese(m)?`<select data-f="per" class="sel-per" title="${versoSalv(m)?`Per quale trimestre è questo accantonamento (auto: ${esc(nomePer(periodoGiro({...m,per:null})))})`:'Che soldi sono'}. Dal mese = soldi dello stipendio di questo mese: escono dal budget">${opzioniGiro(m,true)}</select>`:''}</td>`:`<td class="c-cat" style="--g:${coloreCat(m.cat)||'var(--cella)'}"><select data-f="cat">${sel(OC,m.cat)}</select></td>`;
   const conto=m.giro?`<td><select data-f="conto" title="da">${sel(OK,m.conto)}</select> <select data-f="verso" title="verso">${sel(OK,m.verso)}</select></td>`:`<td><select data-f="conto" ${m.conto===idCoi()?'class="sel-coi"':''}>${sel(OK,m.conto)}${m.fat?'':`<option value="${idCoi()}">${esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO')}</option>`}</select></td>`;
   return `<tr data-id="${m.id}" class="${cls}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
     <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(m.data)-1]}</td>

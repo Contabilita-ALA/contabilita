@@ -107,7 +107,7 @@ function renderTrimestreB(){conScen(()=>{
 function calEventi(da,a){ // tutte le voci tra due date (iso), comprese le fatture attese e gli accantonamenti di fine trimestre
   const L=[];
   S.movimenti.filter(x=>x.data>=da&&x.data<=a).forEach(x=>{
-    const tas=['inarcassa','tasse stato'].includes(x.cat), ent=x.eur<0&&!x.giro, accG=x.giro&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio';
+    const tas=['inarcassa','tasse stato'].includes(x.cat), ent=x.eur<0&&!x.giro, accG=x.giro&&isAcc(x);
     if(x.giro&&!accG) return;
     L.push({tipo:tas?'tas':accG?'accG':ent?'ent':'spe',data:x.data,m:x,ok:!!x.ok,eur:Math.abs(x.eur),det:x.det||nomeCat(x.cat),col:accG?'#ded7c9':coloreCat(x.cat)||'#ddd',
       sub:(accG?'giroconto → '+nomeConto(x.verso):nomeCat(x.cat))+' · '+nomeConto(x.conto)});

@@ -13,7 +13,7 @@ function renderContiRisparmi(){
   const prox=D.uscRev.slice(0,3).map(x=>`<span title="${esc(x.det||'')}">${dataIt(x.data).slice(0,5)} ${e0(x.eur)}</span>`).join(' · ');
   const revNeg=D.minRev&&D.minRev.v<-0.5;
   const P27=(()=>{const N=a+1, o={t:{}};let PV=null;try{PV=datiPrevisione(a,pvVaX(N))}catch(e){}
-    const vaF=vaFatture(a), acc26=vaF?vaF.acc:0, spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&D.rev&&x.verso===D.rev.id).reduce((s,x)=>s+x.eur,0), daRev=Math.max(0,acc26-spost);
+    const vaF=vaFatture(a), acc26=vaF?vaF.acc:0, spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&D.rev&&x.verso===D.rev.id&&!dalMese(x)).reduce((s,x)=>s+x.eur,0), daRev=Math.max(0,acc26-spost);
     const conEnt=PV&&PV.lordo>0.5;
     if(conEnt){const sT=v=>v.reduce((s,x)=>s+x,0), sp=sT(PV.fisse)+sT(PV.vari);
       o.uni=D.fine.uni-daRev+PV.netto-sp;o.t.uni=`fine ${a} − accantonamento ${a} ancora da spostare ${e0(daRev)} + netto ${N} ${e0(PV.netto)} − spese ${N} ${e0(sp)} (dalla Previsione)`;
