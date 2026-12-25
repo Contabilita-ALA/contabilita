@@ -31,3 +31,7 @@ body:not(.mob) :is(.tq-testa,.pn-testa){height:32px;min-height:32px;align-items:
 body:not(.mob) #main :is(.tq-testa,.pn-testa,.mov-testa) h1{line-height:32px;margin-top:0;margin-bottom:0}
 body:not(.mob) .imp-testa{margin-bottom:var(--g-spazio)}
 body:not(.mob) .mov-testa{margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--g-margine)) / var(--mz,1)) 0;padding:16px var(--g-margine) 8px}
+/* Trimestri: la riga "fisse · variabili" su una riga sola (andando a capo finiva sotto la casella dopo) */
+body:not(.mob) .t4-c .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Annuario: la nota sotto l'anno prossimo va a capo invece di finire sotto la prima colonna */
+body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height:1.15}
