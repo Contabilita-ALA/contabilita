@@ -45,7 +45,7 @@
 .pn-nota{margin:6px 0 0;font-size:var(--f-piccolo);color:var(--grigio)}.pn-nota .ok{color:var(--verde)}.pn-nota .no{color:var(--rosso)}
 .pn-mh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--grigino)}
 .pn-mh span{display:flex;align-items:center;gap:6px;font:700 var(--f-piccolo) var(--font)}.pn-mh .ico{width:14px;height:14px}.pn-mh small{font-size:var(--f-mini);color:var(--grigio)}.pn-mh .ok{color:var(--verde)}.pn-mh .no{color:var(--rosso)}
-.pn-m{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;height:clamp(70px,13vh,120px);margin-top:4px}
+.pn-m{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;height:clamp(70px,calc(13vh*var(--vhk,1)),120px);margin-top:4px}
 .pn-mc{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0}.pn-mc small{font-size:var(--f-mini);color:var(--grigio);line-height:1}
 .pn-mt{position:relative;flex:1;width:100%;max-width:20px}.pn-mt::after{content:'';position:absolute;left:-3px;right:-3px;top:var(--z);border-top:1px solid var(--grigio-chiaro)}
 .pn-mt i{position:absolute;left:0;right:0;border-radius:999px;min-height:4px}.pn-mt i.ok{background:var(--salvia)}.pn-mt i.no{background:var(--corallo)}
@@ -80,7 +80,7 @@
 @media (max-width:1500px){.pn-p h3 small{display:none}}
 /* Home 18/11: conti a torta */
 .h3-torta{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.h3-tt{position:relative;width:min(100%,clamp(96px,calc(100vh - 640px),210px));aspect-ratio:1;margin:0 auto;flex:none}
+.h3-tt{position:relative;width:min(100%,clamp(96px,calc(calc(100vh*var(--vhk,1)) - 640px),210px));aspect-ratio:1;margin:0 auto;flex:none}
 .h3-tt svg{width:100%;height:100%;display:block}.h3-tt svg [data-conto]{cursor:pointer}
 .h3-tt-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .h3-tt-c b{font:800 var(--f-cifra) var(--font-titoli);letter-spacing:-.5px}.h3-tt-c b.neg{color:var(--rosso)}.h3-tt-c small{font-size:var(--f-mini);color:var(--grigio)}
@@ -107,7 +107,7 @@
 .tq-p>h3>.ico:first-child{box-sizing:content-box;width:13px;height:13px;padding:5px;border-radius:50%;background:var(--panna)}
 /* Leonilde e Olga (25/11/2026) */
 .lo-sx{display:flex;flex-direction:column;gap:10px;min-height:0}
-.lo-sx .co-tab>.r>*{min-height:clamp(17px,2.4vh,23px)}
+.lo-sx .co-tab>.r>*{min-height:clamp(17px,calc(2.4vh*var(--vhk,1)),23px)}
 .lo-sx .co-mm{flex:0 0 auto;min-height:0;display:flex;flex-direction:column}
 .lo-due{flex:1 1 0;min-height:120px;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
 .lo{display:flex;flex-direction:column;min-height:0}

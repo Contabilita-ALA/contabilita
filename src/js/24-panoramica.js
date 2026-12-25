@@ -2,7 +2,7 @@
    Risponde in un colpo d'occhio a: quanto posso ancora spendere, quanto ho, come va l'anno, cosa devo fare.
    Usa solo funzioni di calcolo già esistenti (h3Dati, budStip, h3Anno, sommeBolle, calEventi, datiFatture):
    nessuna logica contabile nuova. */
-function paE(v,d){return (v<-0.005?'− ':'')+'€ '+(d?numIt(Math.abs(v)):numIt(Math.abs(Math.round(v))).replace(/,00$/,''))}
+function paE(v,d){return (v<-0.005?'−\u00a0':'')+'€\u00a0'+(d?numIt(Math.abs(v)):numIt(Math.abs(Math.round(v))).replace(/,00$/,''))}
 function paMesi(a){ // entrate e spese (fisse + variabili) mese per mese, pagate e previste: le stesse bolle della Home
   return MESI.map((n,i)=>{const B=sommeBolle(a,i+1);return {m:i+1,eP:B.entrate.pag,eV:B.entrate.prv,sP:B.fisse.pag+B.variabili.pag,sV:B.fisse.prv+B.variabili.prv}});
 }

@@ -1,5 +1,5 @@
 /* Toglie le ultime righe delle liste che non stanno nel riquadro e le somma in "altre" */
-const euroK=v=>v>=1000?'€ '+(v/1000).toFixed(1).replace('.',',')+'k':'€ '+Math.round(v);
+const euroK=v=>v>=1000?'€\u00a0'+(v/1000).toFixed(1).replace('.',',')+'k':'€\u00a0'+Math.round(v);
 /* ---- Infografica del mese (o dell'anno) in cima a Movimenti ---- */
 function mesiSel(v){ // '' → tutto l'anno, 'q3' → trimestre, '5' → mese
   if(!v) return null;
@@ -197,8 +197,8 @@ function infoMese(){
       <div class="im-m-riga"><div class="im-g-cifra">${euro(lim)}</div><div class="im-m-tot" title="Fisse + variabili da Unicredit, pagate e previste">spese ${euro(tt)}</div></div>
       <div class="im-g-bar lim im-u-bar"><i class="p" style="--b:${bF.colore};width:${w(F.pag)}%"></i><i class="v" style="--b:${bF.colore};width:${w(F.prv)}%"></i><i class="p" style="--b:${bV.colore};width:${w(V.pag)}%"></i><i class="v" style="--b:${bV.colore};width:${w(V.prv)}%"></i>${over}${taccaF}</div>
       <div class="im-m-sotto">
-        <div class="im-m-voce" style="--b:${bF.colore}" data-bolla-mov="fisse" title="Spese fisse da Unicredit: pagate ${eu(F.pag)}, da pagare ${eu(F.prv)}. Clicca per vedere solo questi movimenti."><i class="im-m-q"></i><span class="im-m-nome">Fisse <b>${eu(F.pag)}</b><em>/${eu(tF).replace('€ ','')}</em></span>${F.prv>0.5?pill(0,'da pagare '+eu(F.prv),'att'):pill(1,'tutte pagate')}</div>
-        <div class="im-m-voce" style="--b:${bV.colore}" data-bolla-mov="variabili" title="Variabili da Unicredit: ${eu(tV)} su ${eu(puoi)} che puoi spendere (stipendio ${eu(lim)} − fisse ${eu(tF)}). Clicca per vedere solo questi movimenti."><i class="im-m-q"></i><span class="im-m-nome">Variabili <b>${eu(tV)}</b><em>/${eu(puoi).replace('€ ','')}</em></span>${pill(d>=-0.5,d>=-0.5?'restano '+eu(Math.max(0,d)):'sfori '+eu(-d))}</div>
+        <div class="im-m-voce" style="--b:${bF.colore}" data-bolla-mov="fisse" title="Spese fisse da Unicredit: pagate ${eu(F.pag)}, da pagare ${eu(F.prv)}. Clicca per vedere solo questi movimenti."><i class="im-m-q"></i><span class="im-m-nome">Fisse <b>${eu(F.pag)}</b><em>/${eu(tF).replace('€\u00a0','')}</em></span>${F.prv>0.5?pill(0,'da pagare '+eu(F.prv),'att'):pill(1,'tutte pagate')}</div>
+        <div class="im-m-voce" style="--b:${bV.colore}" data-bolla-mov="variabili" title="Variabili da Unicredit: ${eu(tV)} su ${eu(puoi)} che puoi spendere (stipendio ${eu(lim)} − fisse ${eu(tF)}). Clicca per vedere solo questi movimenti."><i class="im-m-q"></i><span class="im-m-nome">Variabili <b>${eu(tV)}</b><em>/${eu(puoi).replace('€\u00a0','')}</em></span>${pill(d>=-0.5,d>=-0.5?'restano '+eu(Math.max(0,d)):'sfori '+eu(-d))}</div>
       </div></div>`;
   };
   const corpo=!D.completo?SP.map(gauge).join('')
@@ -218,9 +218,9 @@ function infoMese(){
       <div class="tg-f">${o.fl||''}${o.fr||''}</div></div>`;
     const bE=BOLLE.find(b=>b.id==='entrate'), bA=SP[2], perc=Math.round((S.impostazioni.accantonamento[a]??0.25)*100);
     const cE=card({cls:'tg-e',col:'var(--salvia)',tinta:'#8fb78f',label:'Entrate',bolla:'entrate',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(B.entrate.pag)}; con quelle da incassare il totale è ${euro(entr)}. Clicca per vedere solo le entrate.`,
-      num:euro(B.entrate.pag),bar:barRP(B.entrate.pag,B.entrate.prv,'var(--salvia)'),fl:`<span class="tg-lungo">incassate ${eu(B.entrate.pag)}</span>`,fr:B.entrate.prv>0.5?pill('att','+ '+eu(B.entrate.prv)+' previste'):pill('ok',entr>0.5?'tutte incassate':'nessuna')});
+      num:euro(B.entrate.pag),bar:barRP(B.entrate.pag,B.entrate.prv,'var(--salvia)'),fl:`<span class="tg-lungo">incassate ${eu(B.entrate.pag)}</span>`,fr:B.entrate.prv>0.5?pill('att','+\u00a0'+eu(B.entrate.prv)+' previste'):pill('ok',entr>0.5?'tutte incassate':'nessuna')});
     const cA=card({cls:'tg-a',col:'#bab8ac',tinta:'#ded7c9',label:'Accantonare',dx:`<span class="im-perc tg-perc" title="Percentuale di accantonamento del ${a}, si cambia in Impostazioni">${perc}%</span>`,tip:`Il ${perc}% delle entrate incassate: ${euro(B.accPag)}; con le entrate previste il totale è ${euro(acc)}. Da spostare sul Revolut.`,
-      num:euro(B.accPag),bar:barRP(B.accPag,B.accPrv,'#bab8ac'),fl:`<span class="tg-lungo">su incassate ${eu(B.accPag)}</span>`,fr:B.accPrv>0.5?pill('neutro','+ '+eu(B.accPrv)+' previsti'):pill('neutro','sulle entrate')});
+      num:euro(B.accPag),bar:barRP(B.accPag,B.accPrv,'#bab8ac'),fl:`<span class="tg-lungo">su incassate ${eu(B.accPag)}</span>`,fr:B.accPrv>0.5?pill('neutro','+\u00a0'+eu(B.accPrv)+' previsti'):pill('neutro','sulle entrate')});
     const tGiorni=B.fisse.pag+B.fisse.prv+B.variabili.pag+B.variabili.prv, tAtt=B.fiscali.pag+B.fiscali.prv, cAtt=SP[2].colore;
     const stk=`<div class="tg-bar tg-stack">${SP.map(b=>{const v=Math.max(0,B[b.id].pag+B[b.id].prv);return v>0.005?`<i style="flex:${v};--b:${b.colore}" title="${esc(b.nome)} ${euro(v)}"></i>`:''}).join('')}</div>`;
     const leg=(c,txt,v,tip)=>`<span class="tg-leg" title="${esc(tip)}">${c?`<i class="im-m-q" style="--b:${c}"></i>`:''}${txt} <b>${eu(v)}</b></span>`;
@@ -228,7 +228,7 @@ function infoMese(){
     for(const x of S.movimenti)if(annoDi(x.data)===a&&mesiP.includes(meseDi(x.data))&&!x.giro&&carteIds.includes(x.conto))cC[x.ok?'pag':'prv']+=x.eur;
     const cMf=Math.max(...mesiP), cS=card({cls:'tg-s tg-car',col:'#8fc4a6',tinta:'#d8eae0',label:'Carte Unicredit',attr:`data-carte-mov="${carteIds[0]||''}"`,sel:carteIds.includes(UI.conto),
       tip:`Spese fatte con le carte Unicredit nel ${mesiP.length===1?'mese':'periodo'}: registrate ${euro(cC.pag)}${cC.prv>0.5?`, previste ${euro(cC.prv)}`:''}. Si addebitano sul conto il mese dopo${mesiP.length===1?` (a ${MESI[cMf%12]})`:''}. Clicca per vedere solo questi movimenti.`,
-      num:euro(cC.pag),bar:barRP(cC.pag,cC.prv,'#8fc4a6'),fl:`<span class="car-q">${mesiP.length===1?'esce a '+MESI3[cMf%12]:'mese dopo'}</span>`,fr:cC.prv>0.5?pill('att','+ '+eu(cC.prv)+' previste'):pill('neutro',cC.pag>0.5?'tutte registrate':'nessuna')});
+      num:euro(cC.pag),bar:barRP(cC.pag,cC.prv,'#8fc4a6'),fl:`<span class="car-q">${mesiP.length===1?'esce a '+MESI3[cMf%12]:'mese dopo'}</span>`,fr:cC.prv>0.5?pill('att','+\u00a0'+eu(cC.prv)+' previste'):pill('neutro',cC.pag>0.5?'tutte registrate':'nessuna')});
     let cMid;
     if(D.completo){
       const F=FU, V=VU, bF=SP[0], bV=SP[1], tF=F.pag+F.prv, tV=V.pag+V.prv, tt=tF+tV, lim=D.bud, scala=Math.max(lim,tt,1), d=lim-tt, puoi=Math.max(0,lim-tF), w=v=>Math.max(0,v)/scala*100;
@@ -258,7 +258,7 @@ function infoMese(){
       tip:`Conto cointestato, fuori dai totali di questa pagina. Saldo a fine ${mesiP.length===1?MESI[mF-1]:'periodo'} ${euro(sF)} (all'inizio ${euro(sI)}); versati ${euro(cAcc)}, usciti ${euro(cAdd)}${cPrv?', compresi i previsti':''}. Tua metà ${euro(sF*DC.q)}. Clicca per vedere i suoi movimenti nella lista.`,
       num:euro(sF),
       bar:`<div class="tg-bar"><i class="p" style="--b:var(--coi);width:${cAdd/scC*100}%"></i>${cR>0?`<i class="v" style="--b:var(--coi);width:${cR/scC*100}%"></i>`:''}</div>`,
-      fl:`<span><span class="coi-lungo">tua </span>metà <b>${eu(sF*DC.q)}</b></span>`,fr:Math.abs(cR)<0.5?pill('neutro','pari'):cR>0?pill('ok','+ '+eu(cR)+'<span class="coi-lungo"> da parte</span>'):pill('no','− '+eu(-cR))});
+      fl:`<span><span class="coi-lungo">tua </span>metà <b>${eu(sF*DC.q)}</b></span>`,fr:Math.abs(cR)<0.5?pill('neutro','pari'):cR>0?pill('ok','+\u00a0'+eu(cR)+'<span class="coi-lungo"> da parte</span>'):pill('no','−\u00a0'+eu(-cR))});
     const nGr=D.completo?2:3, perT=mesiP.length===1?'mese':'periodo';
     const cGr=`<div class="tg-grp" style="grid-column:span ${nGr}" title="Tutte le spese del ${perT}: fisse, variabili e per attività, da qualsiasi conto"><div class="tg-gh"><span class="tg-l">Spese del ${perT}</span><span class="tg-gv">pagate <b>${euro(spPag)}</b></span><span class="tg-gp">${spPrv>0.5?`previste in tutto <b>${euro(spese)}</b>`:'tutte pagate'}</span></div>${cMid}${cF}</div>`;
     // Paolo 27/11: barra in alto più compatta e con i saldi dei conti (Unicredit soprattutto)
@@ -271,7 +271,7 @@ function infoMese(){
       const cUni=S.conti.find(c=>c.tipo==='conto'), cRev=S.conti.find(c=>c.tipo==='salvadanaio'), cDep=S.conti.find(c=>c.tipo==='deposito'), cCo=S.conti.find(c=>c.tipo==='cointestato');
       const carta=cUni&&S.conti.find(c=>c.tipo==='carta'&&c.addebito===cUni.id);
       const v=c=>c&&R?(+R[c.id]||0):0, uni=v(cUni), car=carta?v(carta):0, coiV=v(cCo), q=cCo?(cCo.quota??0.5):0.5;
-      const eN=x=>(x<-0.005?'− ':'')+'€ '+numIt(Math.abs(x)), eK=x=>(x<-0.5?'− ':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,'');
+      const eN=x=>(x<-0.005?'−\u00a0':'')+'€\u00a0'+numIt(Math.abs(x)), eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,'');
       const neg=x=>x<-0.5?' neg':'';
       const conti=[
         cUni&&{id:cUni.id,cls:'uni',col:cUni.colore||'#b8d8c4',label:'Unicredit',num:eN(uni),sub:carta?`dopo le carte <b>${eK(uni-car)}</b>`:'',neg:uni,
@@ -286,11 +286,11 @@ function infoMese(){
       const tc=[
         tile({...conti[0],fx:1.25,attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
         carta&&tile({cls:'car',col:'#8fc4a6',fx:1.05,label:`Carte ${mesiP.length===1?MESI3[mF-1]:''}`,num:eN(cC.pag),sub:mesiP.length===1?`esce a ${MESI3[mF%12]}`:'',attr:`data-carte-mov="${carta.id}"`,sel:UI.conto===carta.id,
-          pill:cC.prv>0.5?pillS('att','+ '+eK(cC.prv)):'',bar:st(cC.pag,cC.prv,'#8fc4a6'),tip:`Spese con le carte Unicredit: registrate ${euro(cC.pag)}${cC.prv>0.5?`, previste ${euro(cC.prv)}`:''}. Escono dal conto il mese dopo. Clicca per vederle.`}),
-        ...conti.slice(1).map(o=>tile({...o,fx:o.coi?1.15:1,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+ ':'− ')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
+          pill:cC.prv>0.5?pillS('att','+\u00a0'+eK(cC.prv)):'',bar:st(cC.pag,cC.prv,'#8fc4a6'),tip:`Spese con le carte Unicredit: registrate ${euro(cC.pag)}${cC.prv>0.5?`, previste ${euro(cC.prv)}`:''}. Escono dal conto il mese dopo. Clicca per vederle.`}),
+        ...conti.slice(1).map(o=>tile({...o,fx:o.coi?1.15:1,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+\u00a0':'−\u00a0')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
       const xE=B.entrate, xF=B.fiscali, tA2=xF.pag+xF.prv, fu2=speseUni(a,mesiP,'fiscali'), uF2=fu2.pag+fu2.prv, limA2=D.rev+uF2, dA2=limA2-tA2;
       const tm=[
-        tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+ '+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
+        tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
         tile({cls:'acc',col:'#bab8ac',fx:1.2,label:'Accantonare',num:eN(B.accPag),pill:`<span class="im-perc tg-perc">${perc}%</span>`,sub:B.accPrv>0.5?`+ ${eK(B.accPrv)} previsti`:'sulle entrate',bar:st(B.accPag,B.accPrv,'#bab8ac'),tip:`Il ${perc}% delle entrate incassate: ${euro(B.accPag)}; con le previste ${euro(acc)}. Da spostare sul Revolut.`}),
         D.completo?(()=>{const F=FU,V=VU,bF=SP[0],bV=SP[1],tF=F.pag+F.prv,tV=V.pag+V.prv,tt=tF+tV,lim=D.bud,sc=Math.max(lim,tt,1),d=lim-tt,w=x=>Math.max(0,x)/sc*100;
           return tile({cls:'stp',col:'#9ec3e6',fx:1.9,label:`Stipendio del ${perT}`,num:`${eN(tt)}<span class="tgx-di">di ${eK(lim)}</span>`,sub:`<span data-bolla-mov="fisse">fisse <b>${eK(tF)}</b></span> · <span data-bolla-mov="variabili">variabili <b>${eK(tV)}</b></span>`,
