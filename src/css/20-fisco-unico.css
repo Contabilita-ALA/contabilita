@@ -1,0 +1,41 @@
+/* Paolo 25/12: Riepilogo fiscale e Annuario in una pagina sola. Sinistra: Inarcassa, Stato, Cosa ti aspetta; destra: Annuario */
+.fs-due{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fs-sx{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.fs-p{flex:1 1 auto}
+.fs-p h3 .fi-q{width:12px;height:12px}
+.fs-ann{min-width:0}.fs-ann .ac-scroll{flex:1}
+.ac-tab>.r.hh .y.sel b{box-shadow:inset 0 -2px 0 var(--inchiostro)}
+.fs-tab{display:grid;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);align-content:stretch;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums}
+.fs-in5{grid-template-columns:minmax(0,1fr) repeat(4,auto)}
+.fs-st{grid-template-columns:minmax(0,1fr) auto}
+.fs-mesi{grid-template-columns:minmax(0,1fr) repeat(5,auto)}
+.fs-tab>.r{display:contents}
+.fs-tab>.r>*{display:flex;align-items:center;padding:1px 8px;border-bottom:1px solid var(--linea);white-space:nowrap;min-width:0;min-height:21px}
+.fs-tab>.r>.n{justify-content:flex-end;padding-left:14px}
+.fs-tab .nm{overflow:hidden}.fs-tab .nm .fi-q{margin-right:6px}
+.fs-tab .nm small{font-size:var(--f-mini);color:var(--grigio);margin-left:6px;overflow:hidden;text-overflow:ellipsis}
+.fs-tab .n.gr{color:var(--grigio)}.fs-tab .n.fo{font-weight:700}
+.fs-tab .cod{font-style:normal;font-size:var(--f-mini);font-weight:700;color:var(--grigio);background:var(--grigino);border-radius:4px;padding:0 4px;margin-right:6px;min-width:42px;text-align:center;flex:none}
+.fs-tab .cod.vuoto{visibility:hidden}
+.fs-tab>.r.h>*{font-size:var(--f-mini);font-weight:700;color:var(--grigio);text-transform:uppercase;letter-spacing:.3px;border-bottom:1.5px solid var(--div);align-items:flex-end;padding-bottom:2px;min-height:0}
+.fs-tab>.r.ev>*{background:color-mix(in srgb,var(--c) 45%,#fff);border-bottom-color:#fff}
+.fs-tab>.r.ev>.n{font:700 var(--f-testo) var(--font-titoli)}
+.fs-tab>.r.ev>:first-child{border-radius:7px 0 0 7px}.fs-tab>.r.ev>:last-child{border-radius:0 7px 7px 0}
+.fs-tab>.r.tot>*{font-weight:700;background:var(--grigino);border-top:1.5px solid var(--div);border-bottom:1.5px solid var(--div)}
+.fs-tab>.r.tot>.n{font:700 var(--f-testo) var(--font-titoli)}
+.fs-tab>.r.tot>:first-child{border-left:1.5px solid var(--div);border-radius:8px 0 0 8px}.fs-tab>.r.tot>:last-child{border-right:1.5px solid var(--div);border-radius:0 8px 8px 0}
+.fs-tab>.sep{grid-column:1/-1;font-size:var(--f-mini);color:var(--grigio);padding:3px 8px 0;display:flex;align-items:center;gap:4px}.fs-tab>.sep b{color:var(--inchiostro)}
+.fs-asp{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px;margin-bottom:6px;flex:none}
+.fs-va,.fs-acc{background:var(--panna);border-radius:var(--r-mid);padding:5px 10px;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+.fs-va>small,.fs-acc-t>small{font-size:var(--f-piccolo);font-weight:700;white-space:nowrap}
+.fs-va>b{font:700 var(--f-medio)/1.2 var(--font-titoli);white-space:nowrap}
+.fs-va>b .fi-in{font:700 var(--f-medio) var(--font-titoli);width:120px;padding:1px 6px;background:#fff}
+.fs-va>em,.fs-acc>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden}.fs-acc>em b{color:var(--inchiostro)}
+.fs-va .fi-reset{padding:0;font-size:var(--f-mini)}
+.fs-acc.ok{background:var(--salvia-ch)}.fs-acc.no{background:var(--corallo-ch)}
+.fs-acc-t{display:flex;align-items:center;gap:8px;white-space:nowrap}.fs-acc-t>b{font:700 var(--f-medio)/1.2 var(--font-titoli);margin-left:auto}
+.fs-acc-t .im-st{flex:none;font-size:var(--f-mini);padding:1px 6px}
+.fs-acc .fi-bar{margin:3px 0;height:9px}
+@media (max-width:1100px){.fs-due{grid-template-columns:1fr}.tq.fsc{height:auto}}
+@media (max-height:700px){.tq.fsc{height:auto}.fs-tab{grid-auto-rows:auto}}
+.fs-acc>em b.no{color:var(--rosso)}.fs-acc>em b.ok{color:var(--verde)}

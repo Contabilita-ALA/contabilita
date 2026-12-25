@@ -55,11 +55,10 @@ const SEZIONI=[
  {id:'anno',gruppo:'Analisi',nome:'Anno',ico:'anno',pag:['anno']},
  {id:'trimestre',nome:'Trimestri',ico:'trimestre',pag:['trimestre']},
  {id:'previsione',nome:'Previsione',ico:'previsione',pag:['previsione'],nomeF:()=>'Previsione '+(S.anno+1)},
- {id:'fiscale',gruppo:'Fisco',nome:'Riepilogo fiscale',ico:'fiscale',pag:['fiscale']},
- {id:'annuario',nome:'Annuario contributi',ico:'annuario',pag:['annuario']},
+ {id:'fiscale',gruppo:'Fisco',nome:'Riepilogo fiscale',ico:'fiscale',pag:['fiscale','annuario']}, // Paolo 25/12: Annuario dentro il Riepilogo fiscale
  {id:'conti',gruppo:'Patrimonio',nome:'Conti e risparmi',ico:'conti',pag:['conti']}];
 SIDE_ICO.movimenti='<path d="M4 6.5h16M4 12h16M4 17.5h10"/>';
-const TASTI_SEZ={home:'P',movimenti:'M',calendario:'C',fatture:'F',radames:'D',cointestato:'O',anno:'A',trimestre:'T',previsione:'V',fiscale:'I',annuario:'U',conti:'R'};
+const TASTI_SEZ={home:'P',movimenti:'M',calendario:'C',fatture:'F',radames:'D',cointestato:'O',anno:'A',trimestre:'T',previsione:'V',fiscale:'I',conti:'R'};
 const sezioneDi=p=>SEZIONI.find(z=>z.pag.includes(p))||(p==='impostazioni'?{id:'impostazioni',nome:'Impostazioni',pag:['impostazioni']}:SEZIONI[0]);
 function vaiSezione(id){const z=SEZIONI.find(x=>x.id===id);if(!z)return;const ult=(UI.ultimaScheda||{})[id];UI.pagina=z.pag.includes(ult)?ult:z.pag[0];salvaUI();$('#side').classList.remove('aperto');render();window.scrollTo(0,0)}
 const svgSide=id=>`<svg viewBox="0 0 24 24">${SIDE_ICO[id]||''}</svg>`;
