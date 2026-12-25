@@ -67,9 +67,14 @@
 .t4-l b{line-height:28px}
 @media (max-width:1300px){.cr5 .t4-h b{font-size:14px}}
 
-/* 25/12 Paolo: resta solo la tabella dei conti, alta tutta la pagina: colonnine mese per mese più alte, cifre al centro della riga */
-.cr5 .t4-g{grid-template-rows:auto repeat(3,minmax(0,1fr)) minmax(0,2fr) minmax(0,1fr)}
+/* 25/12 Paolo: solo la tabella dei conti, sei righe uguali; colonnine mese per mese basse e discrete */
+.cr5 .t4-g{grid-template-rows:auto repeat(6,minmax(0,1fr))}
 .cr5 .t4-c,.cr5 .t4-l{justify-content:center;padding-top:8px;padding-bottom:8px}
-.cr5 .cr5-mm{padding-top:18px;padding-bottom:18px}
-.cr5 .cr5-mm .cr4-colc{flex:1 1 auto;height:auto;min-height:0}
-.cr5 .cr5-mm .cr4-cols{height:100%;max-height:none;gap:4px}
+.cr5 .cr5-mm .cr4-colc{display:flex;align-items:center;height:100%;min-height:0}
+.cr5 .cr5-mm .cr4-cols{height:46px;max-height:46px;gap:3px}
+.cr5 .t4-c .v.pos{color:var(--verde)}
+.cr5-fl{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-variant-numeric:tabular-nums;min-width:0}
+.cr5-fl span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cr5-fl small{font-size:12px;color:var(--grigio)}
+.cr5-fl b{font:700 18px var(--font-titoli);white-space:nowrap}
+.cr5-fl .pos{color:var(--verde)}.cr5-fl .neg{color:var(--inchiostro)}
