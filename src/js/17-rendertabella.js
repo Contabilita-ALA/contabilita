@@ -117,7 +117,11 @@ function periodoGiro(x){ // mesi a cui si riferisce un accantonamento spostato s
   return {a,mesi:[q*3-2,q*3-1,q*3]};
 }
 const ROM4=['I','II','III','IV'];
-function isAcc(m){return !!(m&&(m.giro||m.tipo==='giro')&&(S.conti.find(c=>c.id===m.verso)||{}).tipo==='salvadanaio')}
+function versoSalv(m){return !!(m&&(m.giro||m.tipo==='giro')&&(S.conti.find(c=>c.id===m.verso)||{}).tipo==='salvadanaio')}
+// Paolo 25/12/2026: un giroconto da Unicredit può essere "soldi del mese" (es. un regalo arrivato su Unicredit e girato sul Revolut):
+// esce dal budget del mese come una spesa e NON è un accantonamento. Simmetrico ai soldi girati SU Unicredit, che si sommano allo stipendio.
+function dalMese(m){return !!(m&&(m.giro||m.tipo==='giro')&&m.dalMese&&m.conto==='CONTO'&&m.verso!=='CONTO')}
+function isAcc(m){return versoSalv(m)&&!dalMese(m)}
 function nomePer(P){const ms=P.mesi;if(ms.length===3&&ms[0]%3===1&&ms[2]===ms[0]+2)return ROM4[(ms[0]-1)/3]+' trim '+P.a;
   return MESI3[ms[0]-1]+(ms.length>1?'–'+MESI3[ms[ms.length-1]-1]:'')+' '+P.a}
 function valPer(m){if(!m.per)return '';const ms=m.per.mesi;return ms.length===3&&ms[0]%3===1&&ms[2]===ms[0]+2?m.per.a+'-'+((ms[0]+2)/3):'x'}
@@ -125,11 +129,17 @@ function opzioniPer(m,corto){const y=annoDi(m.data||oggiISO()), auto=periodoGiro
   const qs=[[y-1,4],[y,1],[y,2],[y,3],[y,4]], nq=(a,q)=>ROM4[q-1]+' trim'+(corto?(a===y?'':" '"+String(a).slice(2)):' '+a);
   return `<option value="">${corto?'auto':'automatico · '+nomePer(auto)}</option>`+(v==='x'?`<option value="x" selected>${corto?nomePer(m.per).replace(/ \d{4}$/,''):nomePer(m.per)}</option>`:'')+
     qs.map(([a,q])=>`<option value="${a}-${q}" ${v===a+'-'+q?'selected':''}>${nq(a,q)}</option>`).join('')}
+function puoMese(m){return !!(m&&(m.giro||m.tipo==='giro')&&m.conto==='CONTO'&&m.verso&&m.verso!=='CONTO')}
+function opzioniGiro(m,corto){ // Paolo 25/12: per i giroconti da Unicredit, oltre al trimestre dell'accantonamento, "soldi del mese"
+  const mese=`<option value="mese" ${m.dalMese?'selected':''}>${corto?'dal mese':versoSalv(m)?'Non è accantonamento: soldi del mese (escono dal budget)':'Soldi del mese: escono dal budget'}</option>`;
+  if(versoSalv(m)) return opzioniPer(m,corto)+(puoMese(m)?mese:'');
+  return `<option value="">${corto?'risparmi':'Risparmi già messi da parte: non toccano il mese'}</option>`+mese}
+function nomeGiroSel(m){return versoSalv(m)?'Accantonamento per':'Che soldi sono'}
 function leggiPer(v,m){if(v==='x')return m.per;if(!v)return null;const [a,q]=v.split('-').map(Number);return {a,mesi:[q*3-2,q*3-1,q*3]}}
 function accCoperto(a,q){return +((S.accCoperti||{})[a+'-'+q])||0} // accantonamento di un trimestre coperto con altri soldi già sul Revolut (non spostato da Unicredit)
 function spostatoPerTrim(a,q){ // quanto degli accantonamenti spostati vale per il trimestre (diviso in proporzione al dovuto dei mesi coperti)
   const mq=[q*3-2,q*3-1,q*3]; let s=0;
-  for(const x of S.movimenti){ if(!x.giro||(S.conti.find(c=>c.id===x.verso)||{}).tipo!=='salvadanaio') continue;
+  for(const x of S.movimenti){ if(!x.giro||!isAcc(x)) continue;
     const P=periodoGiro(x); if(P.a!==a) continue;
     const dov=P.mesi.map(m=>sommeBolle(P.a,m).accant), tot=dov.reduce((u,v)=>u+v,0);
     P.mesi.forEach((m,i)=>{ if(mq.includes(m)) s+=x.eur*(tot>0.005?dov[i]/tot:1/P.mesi.length); }); }

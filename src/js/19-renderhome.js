@@ -59,7 +59,7 @@ function h3Agenda(X,n){
 const h3Bub=(ic,tit,val,sub)=>`<div class="hm-v hm-tot"><span class="ic-ico">${ico(ic)}</span><div class="hm-v-c"><div class="hm-v-t"><span>${tit}</span><b>${val}</b></div><div class="hm-v-s"><span>${sub}</span></div></div></div>`;
 function h3Anno(X){ // 4 numeri dell'anno (segue il tasto incassato/previsto)
   const inPrev=pvBase()==='prev', LF=datiFatture(X.a), LX=inPrev?LF:LF.filter(x=>x.inc), sF=k=>LX.reduce((s,x)=>s+x.c[k],0);
-  const spo=S.movimenti.filter(x=>annoDi(x.data)===X.a&&x.giro&&x.ok&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio').reduce((s,x)=>s+x.eur,0);
+  const spo=S.movimenti.filter(x=>annoDi(x.data)===X.a&&x.giro&&x.ok&&isAcc(x)).reduce((s,x)=>s+x.eur,0);
   let ris=0;[1,2,3,4].forEach(q=>{const T=trimB(X.a,q);if(T&&T.avanzo!=null&&(!X.corr||q<=Math.ceil(X.m/3)))ris+=T.avanzo});
   return {vol:sF('conBollo'),netto:sF('netto'),acc:sF('accant'),spo,ris,n:LX.length,sTxt:inPrev?'fatture previste comprese':'fatture già incassate'};
 }

@@ -104,7 +104,7 @@ function renderFiscale(){
   const inPrev=pvBase()==='prev', altW=inPrev?'incassato':'previsto';
   if(X.VF){const Xp=fiscoAnno(a,0,pvVaPrev(a)), Oi=O; O=inPrev?Xp:Oi; X=inPrev?Oi:Xp;}
   const LF=X.VF?datiFatture(a):[], accOggi=LF.filter(x=>x.inc).reduce((s,x)=>s+x.c.accant,0), accPrev=X.VF?X.VF.acc:0, lordo=X.VF?X.VF.lordo:0;
-  const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&(S.conti.find(c=>c.id===x.verso)||{}).tipo==='salvadanaio').reduce((s,x)=>s+x.eur,0);
+  const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&isAcc(x)).reduce((s,x)=>s+x.eur,0);
   const percAcc=S.impostazioni.accantonamento[a]??0.25, percDopo=S.impostazioni.accantonamento[a+1];
   // scenario: volume d'affari previsto (si può cambiare)
   const vaPrev=d.vaPrev!=null?+d.vaPrev:(fiscoAnno(a)||X).va, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
@@ -198,7 +198,7 @@ function revPartenza(a,acc26){
   const prev=movScen().filter(x=>annoDi(x.data)===a&&!x.ok);
   const usc=prev.filter(x=>!x.giro&&x.conto===rev.id).reduce((s,x)=>s+x.eur,0);
   const vers=prev.filter(x=>x.giro&&x.verso===rev.id).reduce((s,x)=>s+x.eur,0)-prev.filter(x=>x.giro&&x.conto===rev.id).reduce((s,x)=>s+x.eur,0);
-  const spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso===rev.id).reduce((s,x)=>s+x.eur,0), cop=Object.entries(S.accCoperti||{}).filter(([k])=>+k.split('-')[0]===a).reduce((s,[,v])=>s+(+v||0),0), daSp=Math.max(0,acc26-spost-cop+accSceltiDiff(a));
+  const spost=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso===rev.id&&!dalMese(x)).reduce((s,x)=>s+x.eur,0), cop=Object.entries(S.accCoperti||{}).filter(([k])=>+k.split('-')[0]===a).reduce((s,[,v])=>s+(+v||0),0), daSp=Math.max(0,acc26-spost-cop+accSceltiDiff(a));
   const uscL=[...new Set(prev.filter(x=>!x.giro&&x.conto===rev.id).map(x=>(x.det||'').trim().toLowerCase()).filter(Boolean))];
   return {v:fine+daSp,reale:true,oggi,fine,usc,vers,spost,cop,daSp,acc26,uscL,mOra,nome:rev.nome||'Revolut'};
 }

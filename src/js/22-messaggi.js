@@ -214,8 +214,11 @@ document.addEventListener('change',e=>{
     modifica(()=>R0.fine[q-1]=d);return}
   if(el.dataset.radBase||el.dataset.radExtra||el.dataset.radMezza!==undefined){const R0=radDi(S.anno),v=parseNum(el.value)||0;
     modifica(()=>{if(el.dataset.radBase)R0.base[+el.dataset.radBase-1]=v;else if(el.dataset.radExtra)R0.extra[+el.dataset.radExtra-1]=v;else R0.mezza=v});return}
+  if(el.dataset.f==='per'&&el.value==='mese'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id);
+    modifica(()=>{m.dalMese=true;delete m.per});toast('Soldi del mese: escono dal budget di '+MESI[meseDi(m.data)-1],true);return}
   if(el.dataset.f==='per'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id),P=leggiPer(el.value,m);
-    modifica(()=>{if(P)m.per=P;else delete m.per});toast(P?'Accantonamento per il '+nomePer(P):'Accantonamento: trimestre automatico',true);return}
+    if(!versoSalv(m)){modifica(()=>{delete m.dalMese});toast('Risparmi già messi da parte: non toccano il mese',true);return}
+    modifica(()=>{delete m.dalMese;if(P)m.per=P;else delete m.per});toast(P?'Accantonamento per il '+nomePer(P):'Accantonamento: trimestre automatico',true);return}
   if(el.dataset.cf){
     const c=S.cointestato.find(x=>x.id===+el.closest('tr[data-coi-id]').dataset.coiId),f=el.dataset.cf;if(!c)return;let v=el.value;
     if(f==='eur'){v=parseNum(v);if(isNaN(v)){toast('Importo non valido');renderTabella();return}v=r2(v);modifica(()=>{c.add=v>0?v:0;c.acc=v<0?-v:0},{ridisegna:false})}
@@ -255,7 +258,7 @@ document.addEventListener('change',e=>{
     if(f==='nome'){const v=el.value.trim().toUpperCase();if(!v||S.note.some(x=>x!==n&&x.nome===v)){toast(v?'Esiste già questa nota':'Il nome non può essere vuoto');el.value=n.nome;return}
       const vecchio=n.nome;modifica(()=>{n.nome=v;S.movimenti.forEach(m=>{if(m.nota===vecchio)m.nota=v});S.cointestato.forEach(c=>{if(c.nota===vecchio)c.nota=v})});toast('Nota rinominata anche nei movimenti',true);return}
     modifica(()=>n[f]=f==='evidenzia'?el.checked:el.value,{ridisegna:false});toast('Nota aggiornata',true);return}
-  if(bozza&&(el.id==='m-verso'||el.id==='m-data')&&$('#modale .finestra')){leggiFinestra();if(isNaN(bozza.imp))bozza.imp='';disegnaFinestra();return}
+  if(bozza&&(el.id==='m-verso'||el.id==='m-data'||(el.id==='m-conto'&&bozza.tipo==='giro'))&&$('#modale .finestra')){leggiFinestra();if(isNaN(bozza.imp))bozza.imp='';disegnaFinestra();return}
   const id=el.id;
   if(['f-mese','f-cat','f-conto','f-stato','f-nota'].includes(id)){UI[id.slice(2)]=el.value;salvaUI();if(id==='f-mese'){renderSide();renderMovimenti();return}renderTabella();return}
   if(id==='sel-anno'){

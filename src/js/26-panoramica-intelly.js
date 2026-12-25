@@ -26,11 +26,13 @@ function renderPanoramica(){
     :`Stai guardando il ${a}.`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
   // --- colonna 1, alta due righe: quanto puoi ancora spendere e il conto che lo spiega
-  const conto=conT?[['Budget variabili',P.T,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']]
-    :[['Stipendio del mese',P.stip,''],['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']];
+  // Paolo 25/12: i soldi del mese girati da Unicredit su altri conti hanno la loro riga (il budget resta quello scritto + i soldi arrivati)
+  const GU=giriUni(a,[m]), dm=GU.usc>0.5?[['Girati su altri conti',-GU.usc,'']]:[];
+  const conto=conT?[['Budget variabili',P.T+GU.usc,''],...dm,['Spese variabili',-P.sp,''],['Restano',resta,'t']]
+    :[['Stipendio del mese',P.stip+GU.usc,''],...dm,['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']];
   const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <h2>Puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
-      <dl class="pn-conto">${conto.map(([l,v,c])=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'− ':''}€ ${n0(v)}</dd></div>`).join('')}</dl></section>`;
+      <dl class="pn-conto">${conto.map(([l,v,c],i)=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'− ':i&&!c&&v>0.5?'+ ':''}€ ${n0(v)}</dd></div>`).join('')}</dl></section>`;
   // --- colonne 2 e 3: il mese in quattro riquadri con la stessa anatomia (etichetta, cifra, una riga)
   const ks=(cls,att,et,cifra,neg,sub)=>`<section class="pn-k pn-ks ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></section>`;
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), sM=MM.sP+MM.sV;
@@ -40,7 +42,7 @@ function renderPanoramica(){
   const FM=LF.filter(x=>meseDi(x.dataInc||x.f.data)===m&&(x.inc||prev)), fM=FM.reduce((s,x)=>s+x.c.conBollo,0), nM=FM.reduce((s,x)=>s+x.c.netto,0), fAtt=prev?0:LF.filter(x=>!x.inc&&meseDi(x.dataInc||x.f.data)===m).reduce((s,x)=>s+x.c.conBollo,0);
   const kF=ks('pn-kF','data-pag="fatture" title="Fatture del mese, per data d\'incasso"',`Fatturato di ${nm}`,e0(fM),false,`<b>netto ${e0(nM)}</b>${fAtt>0.5?` · + ${e0(fAtt)} attese`:''}`);
   const q=Math.ceil(m/3), qp=q===1?`IV trim ${a-1}`:`${ROMANI[q-2]} trim`;
-  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip),false,P.agg>0.5?`netto del ${qp} ÷ 3 · <b>+ ${e0(P.agg)} da altri conti</b>`:`netto del ${qp} ÷ 3`);
+  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip+GU.usc),false,`netto del ${qp} ÷ 3${GU.ent>0.5?` · <b>+ ${e0(GU.ent)} da altri conti</b>`:''}${GU.usc>0.5?` · <b>− ${e0(GU.usc)} girati via</b>`:''}`);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
   const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));

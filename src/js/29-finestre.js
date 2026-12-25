@@ -21,7 +21,7 @@ function disegnaFinestraD(){
       <label class="l2">Dettaglio<input id="m-det" value="${esc(b.det)}" placeholder="es. LIDL, BOLLETTA GAS" autocomplete="off"></label>
       ${giro?`<label>Dal conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label><label>Al conto<select id="m-verso">${conti(b.verso,contiMov().filter(c=>c.tipo!=='carta'))}</select></label>`
         :`<label>Categoria${pickCat(b.cat)}</label><label>Conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label>`}
-      ${giro&&isAcc(b)?`<label class="l2" title="In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso">Accantonamento per<select id="m-per">${opzioniPer(b)}</select></label>`:''}
+      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="l2" title="${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}Soldi del mese = soldi presi dallo stipendio di questo mese (es. un regalo arrivato su Unicredit che sposti): escono dal budget come una spesa.">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select></label>`:''}
       <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
     </div>
@@ -58,7 +58,7 @@ function finRiepMov(){
   const det=(($('#m-det')||{}).value||'').trim(), cat=($('#m-cat')||{}).value||b.cat, conto=($('#m-conto')||{}).value||b.conto;
   const a=annoDi(data), m=meseDi(data), v=isNaN(imp)?0:imp, giro=b.tipo==='giro';
   const x={id:-1,data,det,cat:giro?'':cat,conto,eur:r2(b.tipo==='entrata'?-v:v),ok:true,nota:($('#m-nota')||{}).value||'',altri:(($('#m-altri')||{}).value||'').trim()};
-  if(giro){x.giro=true;x.verso=($('#m-verso')||{}).value||b.verso}
+  if(giro){x.giro=true;x.verso=($('#m-verso')||{}).value||b.verso;const pv=$('#m-per');if(pv?pv.value==='mese':b.dalMese)x.dalMese=true}
   let prima=null,dopo=null;
   try{
     const resta=()=>{const P=budStip(a,m);return P.T!=null&&P.completo?P.rim:P.restaStip};
@@ -71,8 +71,8 @@ function finRiepMov(){
   const riga=`<div class="fin2-pr"><b>${esc(det||(giro?'GIROCONTO':'—'))}</b><b class="${b.tipo==='entrata'?'pos':''}">${b.tipo==='entrata'?'+ ':''}${numIt(v)}</b>
     <small>${+data.slice(8,10)} ${MESI3[m-1]} · ${giro?esc((conto0||{}).nome||'')+' → '+esc((verso0||{}).nome||''):esc(nomeCat(cat)||'')+' · '+esc((conto0||{}).nome||'')}</small></div>`;
   box.innerHTML=`<span class="fin2-cap">${nm} ${a}</span>
-    ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese.</p>`
-      :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'− ':'+ '}${euro(Math.abs(d))}</dd>
+    ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese${giro&&puoMese(x)?': se sono soldi del mese scegli «soldi del mese»':''}.</p>`
+      :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${giro?(d<0?'questo giroconto':'questi soldi arrivati'):d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'− ':'+ '}${euro(Math.abs(d))}</dd>
         <dt class="t">Dopo</dt><dd class="t ${dopo<-0.005?'neg':''}">${euro(dopo)}</dd></dl>`}
     ${riga}`;
 }

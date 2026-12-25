@@ -58,10 +58,10 @@ function analisiSforo(a,mesi){
     S2.push(riga('ok','→',`Avanzano <b>${eu0p(d)}</b>: puoi spostarli sul deposito o tenerli per i mesi più pesanti.`));
   }
   return {d,html:`<div class="ps">
-    <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(D.stip)}</b></div>${D.agg>0.5?`<div><small>${daChiAgg(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>+ ${euro(D.agg)}</b></div>`:''}<div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
+    <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(D.stip)}</b></div>${(G=>(G.ent>0.5?`<div><small>${daChiAgg(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>+ ${euro(G.ent)}</b></div>`:'')+(G.usc>0.5?`<div><small>${versoChi(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>− ${euro(G.usc)}</b></div>`:''))(giriUni(a,D.mesiB))}<div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
     <h4>Dov'è il problema</h4><div class="ps-ls">${P.join('')}</div>
     <h4>Come rimediare</h4><div class="ps-ls">${S2.join('')}</div>
-    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
+    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''}${giriUni(a,D.mesiB).usc>0.5?' · verso altri conti = soldi del mese girati da Unicredit su altri tuoi conti':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
 }
 function apriPerche(a,mesi){
   const A=analisiSforo(a,mesi); if(!A) return;
@@ -114,7 +114,7 @@ function disegnaFinestra(){
       ${giro?'':`<label>Categoria${pickCat(b.cat)}</label>`}
       <label>${giro?'Dal conto':'Conto'}<select id="m-conto">${contiMov().map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
       ${giro?`<label>Al conto<select id="m-verso">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.verso?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`:''}
-      ${giro&&isAcc(b)?`<label class="largo">Accantonamento per<select id="m-per">${opzioniPer(b)}</select><small class="aiuto">In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso.</small></label>`:''}
+      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}Soldi del mese: escono dal budget come una spesa.</small></label>`:''}
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
       ${b.tipo==='uscita'?campoAltri(b):b.tipo==='entrata'?campoRimb(b):''}
       <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia quando crei l'anno nuovo)</label>
@@ -170,7 +170,7 @@ function leggiFinestra(){
   b.conto=$('#m-conto').value;b.nota=$('#m-nota').value;b.rip=$('#m-rip').checked;
   if($('#m-altri'))b.altri=$('#m-altri').value.trim();if($('#m-rimb')){const v=$('#m-rimb').value;b.rimb=v===''||v==='-'?v:+v}
   if($('#m-cat'))b.cat=$('#m-cat').value;if($('#m-verso'))b.verso=$('#m-verso').value;
-  if($('#m-per'))b.per=leggiPer($('#m-per').value,b);
+  if($('#m-per')){const v=$('#m-per').value;if(v==='mese'){b.dalMese=true;b.per=null}else{b.dalMese=false;b.per=leggiPer(v,b)}}
 }
 function salvaFinestra(nuova){
   leggiFinestra();const b=bozza;
@@ -186,11 +186,11 @@ function salvaFinestra(nuova){
     return;
   }
   const rec={data:b.data,det:b.det,ok:b.ok,eur:r2(b.tipo==='entrata'?-b.imp:b.imp),cat:b.tipo==='giro'?'':b.cat,conto:b.conto,nota:b.nota,rip:b.rip};
-  if(b.tipo==='giro'){rec.giro=true;rec.verso=b.verso;if(isAcc(rec)&&b.per)rec.per=b.per}
+  if(b.tipo==='giro'){rec.giro=true;rec.verso=b.verso;if(b.dalMese&&puoMese(rec))rec.dalMese=true;if(isAcc(rec)&&b.per)rec.per=b.per}
   if(b.tipo==='uscita'&&b.altri)rec.altri=b.altri;
   if(b.tipo==='entrata'&&b.rimb){rec.rimb=b.rimb;if(!rec.det){const sp=S.movimenti.find(x=>x.id===b.rimb);rec.det='RIMBORSO'+(sp?' '+sp.altri.toUpperCase():'')}}
   modifica(()=>{
-    if(b.id){const m=S.movimenti.find(x=>x.id===b.id);if(m.auto&&Math.abs(rec.eur-m.eur)>0.004){ricordaTolti([m]);delete m.auto}delete m.giro;delete m.verso;delete m.per;delete m.altri;delete m.rimb;Object.assign(m,rec)}
+    if(b.id){const m=S.movimenti.find(x=>x.id===b.id);if(m.auto&&Math.abs(rec.eur-m.eur)>0.004){ricordaTolti([m]);delete m.auto}delete m.giro;delete m.verso;delete m.per;delete m.dalMese;delete m.altri;delete m.rimb;Object.assign(m,rec)}
     else S.movimenti.push({id:nuovoId(),...rec});
     if(annoDi(b.data)!==S.anno)S.anno=annoDi(b.data);
   });

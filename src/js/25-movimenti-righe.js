@@ -13,7 +13,7 @@ function rigaMov(m,OC,OK,ON){
   const eur=f?`<td class="mv-e num calc${m.eur<0?' entrata':''}" title="Calcolato dalla fattura n. ${f.n}: si modifica dalla fattura (✎)">${numIt(m.eur)}</td>`
              :`<td class="mv-e num${m.eur<0?' entrata':''}" data-ed="eur">${numIt(m.eur)}</td>`;
   const cat=m.giro
-    ?`<td class="mv-c giro" data-ed="${isAcc(m)?'per':'conto'}"><span class="mv-giro">Giroconto</span>${isAcc(m)?`<span class="mv-per">${esc(nomePer(periodoGiro(m)))}</span>`:''}</td>`
+    ?`<td class="mv-c giro" data-ed="${versoSalv(m)||puoMese(m)?'per':'conto'}"><span class="mv-giro">Giroconto</span>${dalMese(m)?'<span class="mv-per" title="Soldi del mese: escono dal budget come una spesa">dal mese</span>':isAcc(m)?`<span class="mv-per">${esc(nomePer(periodoGiro(m)))}</span>`:''}</td>`
     :`<td class="mv-c" data-ed="cat">${m.cat?`<i class="sw" style="--c:${coloreCat(m.cat)||'var(--grigio-chiaro)'}"></i>${esc(nomeCat(m.cat))}`:'<span class="mv-vuoto">scegli la categoria</span>'}</td>`;
   const conto=m.giro?`<td class="mv-k" data-ed="conto">${sigla(m.conto)} <span class="mv-fr">→</span> ${sigla(m.verso)}</td>`
                     :`<td class="mv-k" data-ed="conto">${sigla(m.conto)}</td>`;
