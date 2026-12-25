@@ -11,7 +11,7 @@ function renderPagina(){
   if(p==='cointestato') return renderCointestato();
   if(p==='conti') return renderContiRisparmi();
   if(p==='fiscale') return renderFiscale();
-  if(p==='annuario') return renderAnnuario();
+  if(p==='annuario'){UI.pagina='fiscale';return renderFiscale()} // Paolo 25/12: una pagina sola
   if(p==='previsione') return renderPrevisione();
   if(p==='obiettivi'||p==='fatturare'){UI.pagina='conti';return renderContiRisparmi()} // Paolo 9/12: tolta Fatturare e risparmiare, gli obiettivi sono in Conti e risparmi
   if(p==='calendario') return renderCalendario(); // registro: mostra tutto (fatture attese comprese), come Movimenti
