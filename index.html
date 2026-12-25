@@ -3881,12 +3881,17 @@ main:has(>.pa){padding:0}
 .t4-l b{line-height:28px}
 @media (max-width:1300px){.cr5 .t4-h b{font-size:14px}}
 
-/* 25/12 Paolo: resta solo la tabella dei conti, alta tutta la pagina: colonnine mese per mese più alte, cifre al centro della riga */
-.cr5 .t4-g{grid-template-rows:auto repeat(3,minmax(0,1fr)) minmax(0,2fr) minmax(0,1fr)}
+/* 25/12 Paolo: solo la tabella dei conti, sei righe uguali; colonnine mese per mese basse e discrete */
+.cr5 .t4-g{grid-template-rows:auto repeat(6,minmax(0,1fr))}
 .cr5 .t4-c,.cr5 .t4-l{justify-content:center;padding-top:8px;padding-bottom:8px}
-.cr5 .cr5-mm{padding-top:18px;padding-bottom:18px}
-.cr5 .cr5-mm .cr4-colc{flex:1 1 auto;height:auto;min-height:0}
-.cr5 .cr5-mm .cr4-cols{height:100%;max-height:none;gap:4px}
+.cr5 .cr5-mm .cr4-colc{display:flex;align-items:center;height:100%;min-height:0}
+.cr5 .cr5-mm .cr4-cols{height:46px;max-height:46px;gap:3px}
+.cr5 .t4-c .v.pos{color:var(--verde)}
+.cr5-fl{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-variant-numeric:tabular-nums;min-width:0}
+.cr5-fl span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cr5-fl small{font-size:12px;color:var(--grigio)}
+.cr5-fl b{font:700 18px var(--font-titoli);white-space:nowrap}
+.cr5-fl .pos{color:var(--verde)}.cr5-fl .neg{color:var(--inchiostro)}
 
 /* ===== Panoramica (18/12, rifatta su una griglia unica)
    Griglia: 4 colonne uguali + colonna del calendario; un solo passo (16px) per spazi e margini, un solo raggio (16px).
@@ -5751,11 +5756,10 @@ function renderContiRisparmi(){
     {key:'coi',c:D.DC.coi,ic:'cointestato',nome:D.DC.coi.nome||'Cointestato',ruolo:'casa · la tua metà',fr:[`conto intero <b>${e0(D.DC.saldoOggi)}</b>`,`tua metà <b>+ ${e0((D.fine.coi-D.ini.coi)/12)}</b> al mese`],pag:'cointestato'}].filter(Boolean);
   // ===== Paolo 25/12/2026: resta solo la tabella dei conti; tolti Quanto metti da parte e Quando ci arrivo (per un desiderio c'è Posso permettermelo?) =====
   const sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'− ':'+ ')+n0(Math.abs(v)), em=v=>(v<-0.5?'− ':'')+'€ '+n0(Math.abs(v));
-  // --- conti: colonnine mese per mese + punto più basso
-  const P=D.serie.filter(s=>s.k>=1&&!s.dopo).map(s=>s.k===12?{...s,...D.fine}:s), basso=f=>{const v=P.map(f), m=Math.min(...v);return {v:m,k:P[v.indexOf(m)].k}};
+  // --- conti: colonnine mese per mese
+  const P=D.serie.filter(s=>s.k>=1&&!s.dopo).map(s=>s.k===12?{...s,...D.fine}:s);
   const colonne=(r)=>{const v=P.map(s=>r.key==='__tot'?D.tot(s):s[r.key]||0), mx=Math.max(...v.map(Math.abs),1), c=col(r.c);
     return `<span class="cr4-colc"><span class="cr4-cols">${P.map((s,j)=>`<i class="${s.stima?'fut':''} ${s.k===D.mOra?'ora':''} ${v[j]<0?'neg':''}" style="height:${Math.max(4,Math.abs(v[j])/mx*100)}%;background:${v[j]<0?'var(--rosso)':c}" title="${MESI[s.k-1]}${s.stima?' (previsto)':''}: ${euro(v[j])}"></i>`).join('')}</span></span>`};
-  const piu=b=>`<span class="n"><span class="cr4-2"><span class="${b.v<-0.5?'no':''}">${em(b.v)}</span><small>${MESI3[b.k-1]}</small></span></span>`;
   // Paolo 18/12: i conti a colonne come la pagina Trimestri (un conto per colonna, le stesse domande per riga)
   const mesiFondoT=mesiFondo==null?'':String(Math.round(mesiFondo*10)/10).replace('.',',');
   const sub0={uni:righe[0].fr[0],rev:D.rev&&D.uscRev.length?`da pagare <b>${e0(D.uscRev.reduce((s,x)=>s+x.eur,0))}</b>`:'nessuna uscita prevista',
@@ -5766,16 +5770,27 @@ function renderContiRisparmi(){
   const dfT=(df)=>Math.abs(df)<0.5?'uguale a oggi':`<span class="${df<0?'neg':'pos'}">${sgn(df)}</span> rispetto a oggi`;
   const cols=[...righe.map(r=>({...r,dot:col(r.c)})),{key:'tot',nome:'In tutto',ruolo:'conti e metà cointestato',tot:true}];
   const V=(r,o)=>r.tot?D.tot(o):o[r.key];
-  const ROWS=[['Oggi','saldo con i movimenti fatti'],['Fine '+a,pvBase()==='prev'?'con entrate e spese previste':'con le spese previste'],['Più basso','il mese più difficile'],['Mese per mese','saldo a fine mese'],['Fine '+(a+1),'stima dalla Previsione']];
+  // Paolo 25/12: tolto "Più basso"; righe in ordine di tempo: oggi, da inizio anno, entrate e uscite, fine anno, mese per mese, anno dopo
+  const fatti=x=>annoDi(x.data)===a&&x.ok&&x.data<=D.oggiS;
+  const flusso=(ids)=>{let e=0,u=0;for(const x of S.movimenti){if(!fatti(x))continue;
+      if(x.giro){const da=ids.includes(x.conto), ve=ids.includes(x.verso);if(da&&ve)continue;if(ve)e+=x.eur;if(da)u+=x.eur}
+      else if(ids.includes(x.conto)){if(x.eur<0)e-=x.eur;else u+=x.eur}}return {e,u}};
+  const FL={uni:flusso([D.uni.id,...D.carte.map(c=>c.id)]),rev:D.rev?flusso([D.rev.id]):null,dep:D.dep?flusso([D.dep.id]):null};
+  {const okC=D.DC.L.filter(c=>okCoi(c));FL.coi={e:okC.reduce((t,c)=>t+(+c.acc||0),0)*D.q,u:okC.reduce((t,c)=>t+(+c.add||0),0)*D.q}}
+  {const mie=[D.uni.id,...D.carte.map(c=>c.id),D.rev&&D.rev.id,D.dep&&D.dep.id].filter(Boolean);let e=0,u=0;
+    for(const x of S.movimenti){if(!fatti(x)||x.giro||!mie.includes(x.conto))continue;if(x.eur<0)e-=x.eur;else u+=x.eur}FL.tot={e,u}}
+  const flT={uni:'conto e carte, giroconti compresi',rev:'giroconti compresi',dep:'versamenti, prelievi e interessi',coi:'la tua metà dei versamenti e delle spese',tot:'Unicredit, carte, Revolut e deposito, senza i giroconti tra i tuoi conti'};
+  const ROWS=[['oggi','Oggi','saldo con i movimenti fatti'],['ini','Da inizio anno','quanto è cambiato'],['fl','Entrate e uscite','fatte finora nel '+a],['fine','Fine '+a,pvBase()==='prev'?'con entrate e spese previste':'con le spese previste'],['mm','Mese per mese','saldo a fine mese'],['p27','Fine '+(a+1),'stima dalla Previsione']];
   let g='<div></div>'+cols.map(r=>`<div class="t4-h ${r.tot?'anno':''} ${r.pag?'cl':''}" ${r.pag?`data-pag="${r.pag}" title="Apri la pagina del conto"`:''}><b title="${esc(r.nome)}">${r.dot?`<i class="cr5-dot" style="background:${r.dot}"></i>`:''}<span>${esc(r.nome)}</span></b><small>${esc(r.ruolo).replace(/&amp;middot;|·/g,'·')}</small></div>`).join('');
-  ROWS.forEach(([n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
     cols.forEach(r=>{let c='';
-      if(i===0)c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?`<span class="${totOggi-totIni<-0.5?'neg':'pos'}">${sg(totOggi-totIni)}</span> dal 1° gennaio`:sub0[r.key]||''}</div>`;
-      if(i===1)c=`<div class="v ${V(r,D.fine)<-0.5?'neg':''}">${em(V(r,D.fine))}</div><div class="s">${subFine[r.key]&&Math.abs(V(r,D.fine)-V(r,D.oggi))<0.5?subFine[r.key]:dfT(V(r,D.fine)-V(r,D.oggi))+(subFine[r.key]?'<br>'+subFine[r.key]:'')}</div>`;
-      if(i===2){const b=basso(r.tot?(s=>D.tot(s)):(s=>s[r.key]||0));c=`<div class="v ${b.v<-0.5?'neg':''}">${em(b.v)}</div><div class="s">a fine ${MESI[b.k-1].toLowerCase()}</div>`}
-      if(i===3)c=colonne(r.tot?{key:'__tot',c:{colore:'var(--inchiostro)'}}:r);
-      if(i===4){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
-      g+=`<div class="t4-c${r.tot?' anno':''}${i===4?' fut':''}${i===3?' cr5-mm':''}${last}">${c}</div>`})});
+      if(id==='oggi')c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?(D.dep?`di cui sul deposito <b>${e0(D.oggi.dep)}</b>`:''):sub0[r.key]||''}</div>`;
+      if(id==='ini'){const i0=V(r,D.ini), df=V(r,D.oggi)-i0;c=`<div class="v ${df<-0.5?'neg':df>0.5?'pos':''}">${Math.abs(df)<0.5?'uguale':sg(df)}</div><div class="s">al 1° gennaio ${em(i0)}</div>`}
+      if(id==='fl'){const f=FL[r.tot?'tot':r.key];c=f?`<div class="cr5-fl" title="${esc(flT[r.tot?'tot':r.key])}"><span><small>entrate</small><b class="pos">+ ${n0(f.e)}</b></span><span><small>uscite</small><b class="neg">− ${n0(f.u)}</b></span></div>`:''}
+      if(id==='fine')c=`<div class="v ${V(r,D.fine)<-0.5?'neg':''}">${em(V(r,D.fine))}</div><div class="s">${subFine[r.key]&&Math.abs(V(r,D.fine)-V(r,D.oggi))<0.5?subFine[r.key]:dfT(V(r,D.fine)-V(r,D.oggi))+(subFine[r.key]?'<br>'+subFine[r.key]:'')}</div>`;
+      if(id==='mm')c=colonne(r.tot?{key:'__tot',c:{colore:'var(--inchiostro)'}}:r);
+      if(id==='p27'){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
+      g+=`<div class="t4-c${r.tot?' anno':''}${id==='p27'?' fut':''}${id==='mm'?' cr5-mm':''}${last}">${c}</div>`})});
   $('#main').innerHTML=`<div class="t4 cr5" data-no-adatta>
     <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi, mese per mese</span><span class="tb-scen">in grigio: stima</span></div>
     <div class="t4-g cr5-g">${g}</div>
