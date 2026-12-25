@@ -6929,7 +6929,7 @@ function opzioniPer(m,corto){const y=annoDi(m.data||oggiISO()), auto=periodoGiro
     qs.map(([a,q])=>`<option value="${a}-${q}" ${v===a+'-'+q?'selected':''}>${nq(a,q)}</option>`).join('')}
 function puoMese(m){return !!(m&&(m.giro||m.tipo==='giro')&&m.conto==='CONTO'&&m.verso&&m.verso!=='CONTO')}
 function opzioniGiro(m,corto){ // Paolo 25/12: per i giroconti da Unicredit, oltre al trimestre dell'accantonamento, "soldi del mese"
-  const mese=`<option value="mese" ${m.dalMese?'selected':''}>${versoSalv(m)?(corto?'libero':'Accantonamento libero (nessun trimestre)'):(corto?'dal mese':'Soldi del mese: escono dal budget')}</option>`;
+  const mese=`<option value="mese" ${m.dalMese?'selected':''}>${versoSalv(m)?(corto?'libero':'Accantonamento libero'):(corto?'dal mese':'Soldi del mese: escono dal budget')}</option>`;
   if(versoSalv(m)) return opzioniPer(m,corto)+(puoMese(m)?mese:'');
   return `<option value="">${corto?'risparmi':'Risparmi già messi da parte: non toccano il mese'}</option>`+mese}
 function nomeGiroSel(m){return versoSalv(m)?'Accantonamento per':'Che soldi sono'}
