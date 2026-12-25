@@ -102,7 +102,7 @@ function renderAnno(){
   if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese',tt:'accantonamento',tot:-sT(accA),med:-sT(accA)/12});
   const netA=arr(m=>entT[m]-accA[m]);
   h+=riga('= netto',netA,{r:'tot',c:'pos',segno:1,tit:'Entrate meno l\'accantonamento spostato sul Revolut',tot:sT(netA),med:sT(netA)/12});
-  if(nz(dmA)) h+=riga('− soldi del mese girati su altri conti',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come "soldi del mese": escono dal budget come una spesa (non sono accantonamento)',tt:'girati su altri conti',tot:-sT(dmA),med:-sT(dmA)/12});
+  if(nz(dmA)) h+=riga('− messi da parte (accantonamento libero)',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come accantonamento libero o soldi del mese: escono dal budget del mese, senza trimestre',tt:'messi da parte',tot:-sT(dmA),med:-sT(dmA)/12});
   const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
   const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
   h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;

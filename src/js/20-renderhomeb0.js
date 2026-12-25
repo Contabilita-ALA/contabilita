@@ -61,7 +61,7 @@ function analisiSforo(a,mesi){
     <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(D.stip)}</b></div>${(G=>(G.ent>0.5?`<div><small>${daChiAgg(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>+ ${euro(G.ent)}</b></div>`:'')+(G.usc>0.5?`<div><small>${versoChi(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>− ${euro(G.usc)}</b></div>`:''))(giriUni(a,D.mesiB))}<div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
     <h4>Dov'è il problema</h4><div class="ps-ls">${P.join('')}</div>
     <h4>Come rimediare</h4><div class="ps-ls">${S2.join('')}</div>
-    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''}${giriUni(a,D.mesiB).usc>0.5?' · verso altri conti = soldi del mese girati da Unicredit su altri tuoi conti':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
+    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''}${giriUni(a,D.mesiB).usc>0.5?' · messi da parte = accantonamento libero o soldi del mese girati da Unicredit, senza trimestre':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
 }
 function apriPerche(a,mesi){
   const A=analisiSforo(a,mesi); if(!A) return;
@@ -114,7 +114,7 @@ function disegnaFinestra(){
       ${giro?'':`<label>Categoria${pickCat(b.cat)}</label>`}
       <label>${giro?'Dal conto':'Conto'}<select id="m-conto">${contiMov().map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
       ${giro?`<label>Al conto<select id="m-verso">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.verso?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`:''}
-      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}Soldi del mese: escono dal budget come una spesa.</small></label>`:''}
+      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}${versoSalv(b)?'Accantonamento libero: senza trimestre, esce dal budget del mese.':'Soldi del mese: escono dal budget come una spesa.'}</small></label>`:''}
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
       ${b.tipo==='uscita'?campoAltri(b):b.tipo==='entrata'?campoRimb(b):''}
       <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia quando crei l'anno nuovo)</label>

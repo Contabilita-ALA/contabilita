@@ -215,7 +215,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.radBase||el.dataset.radExtra||el.dataset.radMezza!==undefined){const R0=radDi(S.anno),v=parseNum(el.value)||0;
     modifica(()=>{if(el.dataset.radBase)R0.base[+el.dataset.radBase-1]=v;else if(el.dataset.radExtra)R0.extra[+el.dataset.radExtra-1]=v;else R0.mezza=v});return}
   if(el.dataset.f==='per'&&el.value==='mese'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id);
-    modifica(()=>{m.dalMese=true;delete m.per});toast('Soldi del mese: escono dal budget di '+MESI[meseDi(m.data)-1],true);return}
+    modifica(()=>{m.dalMese=true;delete m.per});toast((versoSalv(m)?'Accantonamento libero: esce dal budget di ':'Soldi del mese: escono dal budget di ')+MESI[meseDi(m.data)-1],true);return}
   if(el.dataset.f==='per'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id),P=leggiPer(el.value,m);
     if(!versoSalv(m)){modifica(()=>{delete m.dalMese});toast('Risparmi già messi da parte: non toccano il mese',true);return}
     modifica(()=>{delete m.dalMese;if(P)m.per=P;else delete m.per});toast(P?'Accantonamento per il '+nomePer(P):'Accantonamento: trimestre automatico',true);return}

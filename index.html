@@ -6556,7 +6556,7 @@ function renderAnno(){
   if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese',tt:'accantonamento',tot:-sT(accA),med:-sT(accA)/12});
   const netA=arr(m=>entT[m]-accA[m]);
   h+=riga('= netto',netA,{r:'tot',c:'pos',segno:1,tit:'Entrate meno l\'accantonamento spostato sul Revolut',tot:sT(netA),med:sT(netA)/12});
-  if(nz(dmA)) h+=riga('− soldi del mese girati su altri conti',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come "soldi del mese": escono dal budget come una spesa (non sono accantonamento)',tt:'girati su altri conti',tot:-sT(dmA),med:-sT(dmA)/12});
+  if(nz(dmA)) h+=riga('− messi da parte (accantonamento libero)',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come accantonamento libero o soldi del mese: escono dal budget del mese, senza trimestre',tt:'messi da parte',tot:-sT(dmA),med:-sT(dmA)/12});
   const iU=blocchi.length;for(const g of gUni) h+=gruppo(g);
   const spU=somma(blocchi.slice(iU).map(b=>b.T)), tU=sT(spU.v);
   h+=`<tr class="tot an-totsp"><th>Spese da ${esc(conto('CONTO').nome||'Unicredit')}</th>${M.map(m=>cella(spU.v[m],m,{c:'neg',prv:spU.p[m],tit:'spese di tutti i giorni'})).join('')}<td class="tot neg">${n0(tU)}</td><td class="med neg">${n0(tU/12)}</td></tr>`;
@@ -6929,7 +6929,7 @@ function opzioniPer(m,corto){const y=annoDi(m.data||oggiISO()), auto=periodoGiro
     qs.map(([a,q])=>`<option value="${a}-${q}" ${v===a+'-'+q?'selected':''}>${nq(a,q)}</option>`).join('')}
 function puoMese(m){return !!(m&&(m.giro||m.tipo==='giro')&&m.conto==='CONTO'&&m.verso&&m.verso!=='CONTO')}
 function opzioniGiro(m,corto){ // Paolo 25/12: per i giroconti da Unicredit, oltre al trimestre dell'accantonamento, "soldi del mese"
-  const mese=`<option value="mese" ${m.dalMese?'selected':''}>${corto?'dal mese':versoSalv(m)?'Non è accantonamento: soldi del mese (escono dal budget)':'Soldi del mese: escono dal budget'}</option>`;
+  const mese=`<option value="mese" ${m.dalMese?'selected':''}>${versoSalv(m)?(corto?'libero':'Accantonamento libero (nessun trimestre)'):(corto?'dal mese':'Soldi del mese: escono dal budget')}</option>`;
   if(versoSalv(m)) return opzioniPer(m,corto)+(puoMese(m)?mese:'');
   return `<option value="">${corto?'risparmi':'Risparmi già messi da parte: non toccano il mese'}</option>`+mese}
 function nomeGiroSel(m){return versoSalv(m)?'Accantonamento per':'Che soldi sono'}
@@ -7023,7 +7023,7 @@ function giriUni(a,mesi){const carta=id=>(S.conti.find(c=>c.id===id)||{}).addebi
   return {ent,usc}}
 function aggiuntiUni(a,mesi){const g=giriUni(a,mesi);return g.ent-g.usc}
 function versoChi(a,mesi){const c=new Set(S.movimenti.filter(x=>dalMese(x)&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).map(x=>x.verso));
-  return c.size===1&&c.has('REVOLUT')?'verso Revolut':'verso altri conti'}
+  return c.size===1&&c.has('REVOLUT')?'accantonamento libero':'messi da parte'}
 function testoGiri(a,mesi){const g=giriUni(a,mesi);return (g.ent>0.5?' + '+daChiAgg(a,mesi)+' '+euro(g.ent):'')+(g.usc>0.5?' − '+versoChi(a,mesi)+' '+euro(g.usc):'')}
 function daChiAgg(a,mesi){const c=new Set(S.movimenti.filter(x=>x.giro&&x.verso==='CONTO'&&x.conto!=='CONTO'&&annoDi(x.data)===a&&mesi.includes(meseDi(x.data))).map(x=>x.conto));
   return c.size===1&&c.has('REVOLUT')?'da Revolut':'da altri conti'}
@@ -7069,7 +7069,7 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const stato=resta<0?`Sfori di ${euro(-resta)}`:`Restano ${euro(resta)}`;
   const nomeBud=mesi.length===1?'Stipendio del mese':mesi.length===3?'Stipendio del trimestre':'Stipendi dell\'anno';
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
-  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' di soldi del mese che hai girato da Unicredit su altri tuoi conti.':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
+  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
     <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b><span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span></span>`;
 }
 function infoMese(){
@@ -7447,7 +7447,7 @@ function analisiSforo(a,mesi){
     <div class="ps-kpi"><div><small>Stipendio</small><b>${euro(D.stip)}</b></div>${(G=>(G.ent>0.5?`<div><small>${daChiAgg(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>+ ${euro(G.ent)}</b></div>`:'')+(G.usc>0.5?`<div><small>${versoChi(a,D.mesiB).replace(/^./,c=>c.toUpperCase())}</small><b>− ${euro(G.usc)}</b></div>`:''))(giriUni(a,D.mesiB))}<div><small>Fisse</small><b>${euro(tF)}</b></div><div><small>Variabili</small><b>${euro(tV)}</b></div><div class="${d<0?'no':'ok'}"><small>${d<0?'Sfori di':'Restano'}</small><b>${euro(Math.abs(d))}</b></div></div>
     <h4>Dov'è il problema</h4><div class="ps-ls">${P.join('')}</div>
     <h4>Come rimediare</h4><div class="ps-ls">${S2.join('')}</div>
-    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''}${giriUni(a,D.mesiB).usc>0.5?' · verso altri conti = soldi del mese girati da Unicredit su altri tuoi conti':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
+    <p class="ps-nota">Solo Unicredit, previste comprese · stipendio = netto del trimestre prima ÷ 3${D.agg>0.5?' · da altri conti = giroconti arrivati su Unicredit da Revolut o altri tuoi conti':''}${giriUni(a,D.mesiB).usc>0.5?' · messi da parte = accantonamento libero o soldi del mese girati da Unicredit, senza trimestre':''} · "soliti" = media degli altri mesi dell'anno</p></div>`,nomeP};
 }
 function apriPerche(a,mesi){
   const A=analisiSforo(a,mesi); if(!A) return;
@@ -7500,7 +7500,7 @@ function disegnaFinestra(){
       ${giro?'':`<label>Categoria${pickCat(b.cat)}</label>`}
       <label>${giro?'Dal conto':'Conto'}<select id="m-conto">${contiMov().map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
       ${giro?`<label>Al conto<select id="m-verso">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.verso?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`:''}
-      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}Soldi del mese: escono dal budget come una spesa.</small></label>`:''}
+      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}${versoSalv(b)?'Accantonamento libero: senza trimestre, esce dal budget del mese.':'Soldi del mese: escono dal budget come una spesa.'}</small></label>`:''}
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
       ${b.tipo==='uscita'?campoAltri(b):b.tipo==='entrata'?campoRimb(b):''}
       <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia quando crei l'anno nuovo)</label>
@@ -8204,7 +8204,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.radBase||el.dataset.radExtra||el.dataset.radMezza!==undefined){const R0=radDi(S.anno),v=parseNum(el.value)||0;
     modifica(()=>{if(el.dataset.radBase)R0.base[+el.dataset.radBase-1]=v;else if(el.dataset.radExtra)R0.extra[+el.dataset.radExtra-1]=v;else R0.mezza=v});return}
   if(el.dataset.f==='per'&&el.value==='mese'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id);
-    modifica(()=>{m.dalMese=true;delete m.per});toast('Soldi del mese: escono dal budget di '+MESI[meseDi(m.data)-1],true);return}
+    modifica(()=>{m.dalMese=true;delete m.per});toast((versoSalv(m)?'Accantonamento libero: esce dal budget di ':'Soldi del mese: escono dal budget di ')+MESI[meseDi(m.data)-1],true);return}
   if(el.dataset.f==='per'){const tr=el.closest('tr[data-id]'),m=S.movimenti.find(x=>x.id===+tr.dataset.id),P=leggiPer(el.value,m);
     if(!versoSalv(m)){modifica(()=>{delete m.dalMese});toast('Risparmi già messi da parte: non toccano il mese',true);return}
     modifica(()=>{delete m.dalMese;if(P)m.per=P;else delete m.per});toast(P?'Accantonamento per il '+nomePer(P):'Accantonamento: trimestre automatico',true);return}
@@ -8435,7 +8435,7 @@ function rigaMov(m,OC,OK,ON){
   const eur=f?`<td class="mv-e num calc${m.eur<0?' entrata':''}" title="Calcolato dalla fattura n. ${f.n}: si modifica dalla fattura (✎)">${numIt(m.eur)}</td>`
              :`<td class="mv-e num${m.eur<0?' entrata':''}" data-ed="eur">${numIt(m.eur)}</td>`;
   const cat=m.giro
-    ?`<td class="mv-c giro" data-ed="${versoSalv(m)||puoMese(m)?'per':'conto'}"><span class="mv-giro">Giroconto</span>${dalMese(m)?'<span class="mv-per" title="Soldi del mese: escono dal budget come una spesa">dal mese</span>':isAcc(m)?`<span class="mv-per">${esc(nomePer(periodoGiro(m)))}</span>`:''}</td>`
+    ?`<td class="mv-c giro" data-ed="${versoSalv(m)||puoMese(m)?'per':'conto'}"><span class="mv-giro">Giroconto</span>${dalMese(m)?`<span class="mv-per" title="${versoSalv(m)?'Accantonamento libero: messo da parte senza trimestre, esce dal budget del mese':'Soldi del mese: escono dal budget come una spesa'}">${versoSalv(m)?'libero':'dal mese'}</span>`:isAcc(m)?`<span class="mv-per">${esc(nomePer(periodoGiro(m)))}</span>`:''}</td>`
     :`<td class="mv-c" data-ed="cat">${m.cat?`<i class="sw" style="--c:${coloreCat(m.cat)||'var(--grigio-chiaro)'}"></i>${esc(nomeCat(m.cat))}`:'<span class="mv-vuoto">scegli la categoria</span>'}</td>`;
   const conto=m.giro?`<td class="mv-k" data-ed="conto">${sigla(m.conto)} <span class="mv-fr">→</span> ${sigla(m.verso)}</td>`
                     :`<td class="mv-k" data-ed="conto">${sigla(m.conto)}</td>`;
@@ -8588,7 +8588,7 @@ function renderPanoramica(){
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
   // --- colonna 1, alta due righe: quanto puoi ancora spendere e il conto che lo spiega
   // Paolo 25/12: i soldi del mese girati da Unicredit su altri conti hanno la loro riga (il budget resta quello scritto + i soldi arrivati)
-  const GU=giriUni(a,[m]), dm=GU.usc>0.5?[['Girati su altri conti',-GU.usc,'']]:[];
+  const GU=giriUni(a,[m]), dm=GU.usc>0.5?[['Messi da parte',-GU.usc,'']]:[];
   const conto=conT?[['Budget variabili',P.T+GU.usc,''],...dm,['Spese variabili',-P.sp,''],['Restano',resta,'t']]
     :[['Stipendio del mese',P.stip+GU.usc,''],...dm,['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']];
   const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
@@ -8603,7 +8603,7 @@ function renderPanoramica(){
   const FM=LF.filter(x=>meseDi(x.dataInc||x.f.data)===m&&(x.inc||prev)), fM=FM.reduce((s,x)=>s+x.c.conBollo,0), nM=FM.reduce((s,x)=>s+x.c.netto,0), fAtt=prev?0:LF.filter(x=>!x.inc&&meseDi(x.dataInc||x.f.data)===m).reduce((s,x)=>s+x.c.conBollo,0);
   const kF=ks('pn-kF','data-pag="fatture" title="Fatture del mese, per data d\'incasso"',`Fatturato di ${nm}`,e0(fM),false,`<b>netto ${e0(nM)}</b>${fAtt>0.5?` · + ${e0(fAtt)} attese`:''}`);
   const q=Math.ceil(m/3), qp=q===1?`IV trim ${a-1}`:`${ROMANI[q-2]} trim`;
-  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip+GU.usc),false,`netto del ${qp} ÷ 3${GU.ent>0.5?` · <b>+ ${e0(GU.ent)} da altri conti</b>`:''}${GU.usc>0.5?` · <b>− ${e0(GU.usc)} girati via</b>`:''}`);
+  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip+GU.usc),false,`netto del ${qp} ÷ 3${GU.ent>0.5?` · <b>+ ${e0(GU.ent)} da altri conti</b>`:''}${GU.usc>0.5?` · <b>− ${e0(GU.usc)} messi da parte</b>`:''}`);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
   const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
@@ -8805,7 +8805,7 @@ function disegnaFinestraD(){
       <label class="l2">Dettaglio<input id="m-det" value="${esc(b.det)}" placeholder="es. LIDL, BOLLETTA GAS" autocomplete="off"></label>
       ${giro?`<label>Dal conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label><label>Al conto<select id="m-verso">${conti(b.verso,contiMov().filter(c=>c.tipo!=='carta'))}</select></label>`
         :`<label>Categoria${pickCat(b.cat)}</label><label>Conto<select id="m-conto">${conti(b.conto,contiMov())}</select></label>`}
-      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="l2" title="${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}Soldi del mese = soldi presi dallo stipendio di questo mese (es. un regalo arrivato su Unicredit che sposti): escono dal budget come una spesa.">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select></label>`:''}
+      ${giro&&(versoSalv(b)||puoMese(b))?`<label class="l2" title="${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}${versoSalv(b)?'Accantonamento libero = soldi messi da parte sul Revolut senza legarli a un trimestre (es. un regalo arrivato su Unicredit): escono dal budget del mese e non cambiano gli stipendi dei trimestri.':'Soldi del mese = soldi presi dallo stipendio di questo mese: escono dal budget come una spesa.'}">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select></label>`:''}
       <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
     </div>
@@ -8855,7 +8855,7 @@ function finRiepMov(){
   const riga=`<div class="fin2-pr"><b>${esc(det||(giro?'GIROCONTO':'—'))}</b><b class="${b.tipo==='entrata'?'pos':''}">${b.tipo==='entrata'?'+ ':''}${numIt(v)}</b>
     <small>${+data.slice(8,10)} ${MESI3[m-1]} · ${giro?esc((conto0||{}).nome||'')+' → '+esc((verso0||{}).nome||''):esc(nomeCat(cat)||'')+' · '+esc((conto0||{}).nome||'')}</small></div>`;
   box.innerHTML=`<span class="fin2-cap">${nm} ${a}</span>
-    ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese${giro&&puoMese(x)?': se sono soldi del mese scegli «soldi del mese»':''}.</p>`
+    ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese${giro&&puoMese(x)?': se li metti da parte scegli «'+(versoSalv(x)?'accantonamento libero':'soldi del mese')+'»':''}.</p>`
       :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${giro?(d<0?'questo giroconto':'questi soldi arrivati'):d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'− ':'+ '}${euro(Math.abs(d))}</dd>
         <dt class="t">Dopo</dt><dd class="t ${dopo<-0.005?'neg':''}">${euro(dopo)}</dd></dl>`}
     ${riga}`;
