@@ -1,8 +1,7 @@
 function renderContiRisparmi(){
   const a=S.anno, D=datiConti(a), e0=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), n0=v=>numIt(Math.round(v)).replace(/,00$/,'');
   const sg=v=>(v<-0.5?'− ':'+ ')+e0(Math.abs(v)).replace('€ ','€ ');
-  const totOggi=D.tot(D.oggi), totIni=D.tot(D.ini), totFine=D.tot(D.fine), risp=D.oggi.dep+D.oggi.coi;
-  const risTrim=D.trim.filter(t=>!t.fu&&t.av!=null), rispAnno=risTrim.reduce((s,t)=>s+t.av+t.coi+t.int,0), intAnno=risTrim.reduce((s,t)=>s+t.int,0);
+  const totOggi=D.tot(D.oggi), totIni=D.tot(D.ini), totFine=D.tot(D.fine);
   const mesiFondo=D.mediaMese>0.5?D.oggi.dep/D.mediaMese:null;
   // ===== sinistra: un conto per riga =====
   const col=c=>c&&c.colore||'#e2dccd';
@@ -31,28 +30,8 @@ function renderContiRisparmi(){
     D.rev&&{key:'rev',c:D.rev,ic:'salvadanaio',nome:D.rev.nome,ruolo:'per tasse e Inarcassa',neg:revNeg,fr:D.uscRev.length?[`da pagare <b>${e0(D.uscRev.reduce((s,x)=>s+x.eur,0))}</b>`,`${prox}${D.uscRev.length>3?' …':''}`,revNeg?`<span class="no">a ${MESI[D.minRev.k-1]} va sotto di ${e0(-D.minRev.v)}</span>`:''].filter(Boolean):['nessuna uscita prevista']},
     D.dep&&(()=>{const I=infoDeposito(D.dep,a), e2=v=>euro(v);return {key:'dep',c:D.dep,ic:'deposito',nome:D.dep.nome,ruolo:'risparmi'+(I.t!=null?` · tasso ${String(I.t).replace('.',',')}%`:''),fr:[`versati nel ${a} <b>${e0(D.entrDep)}</b>`,`interessi <b>${e2(I.int)}</b>${I.stima>0.5?` <span title="Stima con il tasso attuale fino al 31/12">(+ circa ${e0(I.stima)} entro fine anno)</span>`:''}`,`<button class="dp-btn ${I.daAgg?'da':''}" data-dep-agg="${esc(D.dep.id)}" title="${I.ult?'Ultimo aggiornamento '+dataIt(I.ult):'Mai aggiornato'}">${I.daAgg?'⟳ aggiorna':'⟳'}</button>`]}})(),
     {key:'coi',c:D.DC.coi,ic:'cointestato',nome:D.DC.coi.nome||'Cointestato',ruolo:'casa · la tua metà',fr:[`conto intero <b>${e0(D.DC.saldoOggi)}</b>`,`tua metà <b>+ ${e0((D.fine.coi-D.ini.coi)/12)}</b> al mese`],pag:'cointestato'}].filter(Boolean);
-  // ===== Conti e risparmi a fasce (Paolo 9/12/2026): in alto "Quando ci arrivo" a tutta larghezza; sotto, a metà pagina, I tuoi conti | Quanto metti da parte (mese per mese) =====
-  const O=obDati(), sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'− ':'+ ')+n0(Math.abs(v)), em=v=>(v<-0.5?'− ':'')+'€ '+n0(Math.abs(v));
-  // --- obiettivi: tabella con la linea del tempo come ultima colonna
-  const L=O.L, Lt=L.filter(o=>o.target>0.5), fin=Math.max(O.nOra+12,...Lt.map(o=>Math.max(o.fine||0,o.pronto||0)))+1, span=Math.min(fin,O.nOra+36)-O.nOra, PX=n=>Math.max(0,Math.min(100,(n-O.nOra)/span*100));
-  const tacche=[];for(let n=O.nOra;n<O.nOra+span;n+=(span>18?3:2))tacche.push(n);
-  const obRiga=(o,j)=>{const pc=o.target>0.5?Math.min(100,o.hai/o.target*100):0, manca=Math.max(0,o.target-o.hai);
-    const arr=o.fatto?['ok','fatto']:o.target<0.5?['','—']:o.pronto==null?['no','mai']:[o.inTempo?'ok':'no',obMeseTxt(o.pronto)];
-    const st=o.fatto||o.target<0.5||o.pronto==null?'':o.fine==null?'senza scadenza':o.inTempo?'in tempo':(o.pronto-o.fine)+(o.pronto-o.fine===1?' mese':' mesi')+' in ritardo';
-    const pr=o.pronto==null?O.nOra+span:o.pronto+1;
-    const barra=o.target>0.5?`<span class="cr4-tl"><span class="cr4-tl-b">${tacche.map(n=>`<u style="left:${PX(n)}%"></u>`).join('')}<i class="${o.inTempo||o.fatto?'':'tardi'}" style="width:${Math.max(2,PX(pr))}%;background:${o.col}"></i>${o.fine!=null&&!o.fatto&&!o.inTempo&&pr>o.fine+1?`<b class="rit" style="left:${PX(o.fine+1)}%;width:${Math.max(0,PX(pr)-PX(o.fine+1))}%" title="dopo la scadenza"></b>`:''}</span></span>`:'<span></span>';
-    return `<div class="r"><span class="cr4-ob"><i class="cr4-dot" style="background:${o.col}"></i><span><input class="cr4-in cr4-nm" data-ob="${o.i}" data-ob-k="nome" value="${esc(o.nome)}"><small>da parte ${em(o.hai)} · ${Math.round(pc)}%</small></span></span>
-      <span class="n"><input class="cr4-in cr4-eur" data-ob="${o.i}" data-ob-k="target" inputmode="decimal" value="${o.target?n0(o.target):''}" placeholder="quanto"></span>
-      <span class="n cr4-manc"><span><b>${o.target>0.5?em(manca):'–'}</b><i class="cr4-pb"><i style="width:${pc}%;background:${o.col}"></i></i></span></span>
-      <span class="cr4-sel">${pnSelMese(o,O).replace('<select','<select class="cr4-in"').replace('>senza scadenza<','>quando vuoi<')}</span>
-      <span class="n cr4-q"><span><b class="${arr[0]}">${arr[1]}</b>${st?`<small class="${o.inTempo?'ok':'no'}">${st}</small>`:''}</span></span>
-      <span class="n">${o.alMese!=null?em(o.alMese):'–'}</span>
-      <span class="cr4-az"><button data-ob-su="${o.i}" title="Più importante" ${j?'':'disabled'}>▲</button><button data-ob-giu="${o.i}" title="Meno importante" ${j<L.length-1?'':'disabled'}>▼</button><button data-ob-via="${o.i}" title="Togli">✕</button></span>
-      ${barra}</div>`};
-  const agg=`<select class="cr4-in cr4-agg" data-ob-agg><option value="">+ aggiungi un obiettivo</option>${OB_TIPI.map(t=>`<option value="${t[0]}">${t[1]}</option>`).join('')}</select>`;
-  const obS=`<section class="tq-p cr4-p cr4-obs"><h3>${ico('calendario')} Quando ci arrivo <span class="cr4-sub">ti avanzano in media <b class="${O.A<-0.5?'no':'ok'}">${em(O.A)} al mese</b> · <i class="cr4-lg"></i>a righe: oltre la scadenza</span>${agg}</h3>
-    ${L.length?`<div class="tq-tab cr4-t cr4-obt"><div class="r h"><span>obiettivo</span><span class="n">costa</span><span class="n">mancano</span><span>entro</span><span class="n">ci arrivi</span><span class="n">al mese</span><span></span><span class="cr4-ax">${tacche.map(n=>`<em style="left:${PX(n)}%">${n===O.nOra?'oggi':obMeseTxt(n).replace(/ (\d\d)(\d\d)$/,' $2')}</em>`).join('')}</span></div>
-    ${L.map(obRiga).join('')}</div>`:`<p class="cr4-vuoto">Nessun obiettivo: aggiungine uno per sapere quando ci arrivi con quello che ti avanza dallo stipendio.</p>`}</section>`;
+  // ===== Paolo 25/12/2026: resta solo la tabella dei conti; tolti Quanto metti da parte e Quando ci arrivo (per un desiderio c'è Posso permettermelo?) =====
+  const sgn=v=>v==null?'–':Math.abs(v)<0.5?'0':(v<0?'− ':'+ ')+n0(Math.abs(v)), em=v=>(v<-0.5?'− ':'')+'€ '+n0(Math.abs(v));
   // --- conti: colonnine mese per mese + punto più basso
   const P=D.serie.filter(s=>s.k>=1&&!s.dopo).map(s=>s.k===12?{...s,...D.fine}:s), basso=f=>{const v=P.map(f), m=Math.min(...v);return {v:m,k:P[v.indexOf(m)].k}};
   const colonne=(r)=>{const v=P.map(s=>r.key==='__tot'?D.tot(s):s[r.key]||0), mx=Math.max(...v.map(Math.abs),1), c=col(r.c);
@@ -78,23 +57,11 @@ function renderContiRisparmi(){
       if(i===3)c=colonne(r.tot?{key:'__tot',c:{colore:'var(--inchiostro)'}}:r);
       if(i===4){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
       g+=`<div class="t4-c${r.tot?' anno':''}${i===4?' fut':''}${i===3?' cr5-mm':''}${last}">${c}</div>`})});
-  // --- quanto metti da parte: mese per mese (avanzo = stipendio − fisse − variabili)
-  const v27=UI.crRisp==='27', M=(v27?obMesiN(a):obMesi(a,D)).map(x=>({...x}));
-  let cum=0;M.forEach(x=>{if(x.r!=null)cum+=x.r;x.cum=x.r==null?null:cum});
-  const mxR=Math.max(1,...M.map(x=>Math.abs(x.r||0))), tS=M.reduce((s,x)=>s+(x.st||0),0), tF=M.reduce((s,x)=>s+x.F,0), tV=M.reduce((s,x)=>s+x.V,0), tR=M.reduce((s,x)=>s+(x.r||0),0);
-  const senzaEnt=v27&&M.some(x=>x.senzaEnt);
-  const rispS=`<section class="cr5-risp"><div class="cr5-rh"><b>Quanto metti da parte</b><span>avanzo del mese = stipendio − spese fisse e variabili da Unicredit</span><span class="cr4-pil"><button data-cr-risp="26" class="${v27?'':'on'}">${a}</button><button data-cr-risp="27" class="${v27?'on':''}">${a+1} previsto</button></span></div>
-    <div class="cr5-mesi">${M.map(x=>`<div class="${x.cor?'ora':''} ${x.fut?'fut':''}" title="${MESI[x.m-1]}: stipendio ${x.st==null?'–':e0(x.st)} − fisse ${e0(x.F)} − variabili ${e0(x.V)}${x.cum!=null?' · da inizio anno '+sgn(x.cum):''}"><small>${MESI3[x.m-1]}</small><b class="${x.r==null?'':x.r<0?'neg':'pos'}">${sgn(x.r)}</b><i class="cr5-b"><i class="${x.r!=null&&x.r<0?'neg':'pos'}" style="width:${x.r==null?0:Math.abs(x.r)/mxR*100}%"></i></i></div>`).join('')}<div class="tot"><small>${v27?'anno '+(a+1):'anno'}</small><b class="${tR<0?'neg':'pos'}">${sgn(tR)}</b><i class="cr5-n" title="${v27?'':`Risparmiati nel ${a}: avanzi ${e0(risTrim.reduce((s,t)=>s+t.av,0))} + metà cointestato ${e0(risTrim.reduce((s,t)=>s+t.coi,0))}${Math.abs(intAnno)>0.005?' + interessi '+e0(intAnno):''}`}">${senzaEnt?'mancano le entrate '+(a+1):v27?'stipendio '+n0(tS):`con coint. <b>${e0(rispAnno)}</b>`}</i></div></div></section>`;
   $('#main').innerHTML=`<div class="t4 cr5" data-no-adatta>
-    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi e quanto metti da parte</span><span class="tb-scen">in grigio: stima</span></div>
+    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi, mese per mese</span><span class="tb-scen">in grigio: stima</span></div>
     <div class="t4-g cr5-g">${g}</div>
-    ${rispS}
-    ${obS}
   </div>`;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cr-risp]');if(b){UI.crRisp=b.dataset.crRisp;render()}});
-document.addEventListener('change',e=>{const s=e.target.closest('[data-ob-agg]');if(!s||!s.value)return;const T=OB_TIPI.find(t=>t[0]===s.value);if(!T)return;
-  obModifica(L=>L.push({id:'ob'+nuovoId(),tipo:T[0],nome:T[0]==='altro'?'Nuovo obiettivo':T[1],target:0,entro:'',dal:obMeseISO(obMeseN(oggiISO())),ogni:T[0]==='annuali'||T[0]==='regali'?true:undefined}))});
 /* ---- Deposito: saldo aggiornato a mano una volta al mese, interessi automatici (Paolo 12/11) ---- */
 function catInteressi(){if(!S.categorie.some(c=>c.id==='interessi'))S.categorie.push({id:'interessi',nome:'interessi del deposito',gruppo:'entrate',colore:'#cbe6c7',bolla:''});return 'interessi'}
 function saldoContoAl(id,iso){ // saldo di un conto (non carta) alla fine del giorno iso, con i soli movimenti fatti
