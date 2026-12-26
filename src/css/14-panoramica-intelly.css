@@ -5,8 +5,8 @@
 main:has(>.pn){padding:0}
 .pn{--g:16px;--r:16px;--sub:color-mix(in srgb,var(--inchiostro) 62%,transparent);
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-rows:auto repeat(2,minmax(0,clamp(112px,14vh,136px))) minmax(0,1fr);gap:var(--g);
-  height:calc(100vh - var(--top-h,56px) - var(--avviso-h,0px));min-height:620px;padding:20px 24px 24px;box-sizing:border-box;color:var(--inchiostro)}
+  grid-template-rows:auto repeat(2,minmax(0,clamp(112px,calc(14vh*var(--vhk,1)),136px))) minmax(0,1fr);gap:var(--g);
+  height:calc(calc(100vh*var(--vhk,1)) - var(--top-h,56px) - var(--avviso-h,0px));min-height:620px;padding:20px 24px 24px;box-sizing:border-box;color:var(--inchiostro)}
 .pn [hidden]{display:none!important}
 .pn-testa{grid-column:1/-1;display:flex;align-items:baseline;gap:18px;min-width:0}
 .pn-testa h1{margin:0;white-space:nowrap}
@@ -26,7 +26,7 @@ main:has(>.pn){padding:0}
 .pn-sub b{color:var(--inchiostro);font-weight:700;font-size:13px}
 /* il conto del budget: una piccola sottrazione in fondo al riquadro grande */
 .pn-conto{margin:auto 0 0;font-size:14px;font-variant-numeric:tabular-nums}
-.pn-conto div{display:flex;justify-content:space-between;gap:16px;padding:clamp(4px,1vh,9px) 0;border-top:1px solid color-mix(in srgb,var(--inchiostro) 12%,transparent)}
+.pn-conto div{display:flex;justify-content:space-between;gap:16px;padding:clamp(4px,calc(1vh*var(--vhk,1)),9px) 0;border-top:1px solid color-mix(in srgb,var(--inchiostro) 12%,transparent)}
 .pn-conto div:first-child{border-top:0}
 .pn-conto dt,.pn-conto dd{white-space:nowrap}.pn-conto dt{color:var(--sub)}.pn-conto dd{margin:0;font-weight:600}
 .pn-conto div.t{border-top:1.5px solid var(--inchiostro);padding-top:10px}.pn-conto div.t dt{color:var(--inchiostro);font-weight:700}.pn-conto div.t dd{font-weight:800}

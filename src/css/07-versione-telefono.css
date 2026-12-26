@@ -13,7 +13,7 @@ body.mob{background:var(--panna);-webkit-text-size-adjust:100%;
   --mb-r:20px;    /* raggio di bolle e schede */
   --mb-bianco:rgba(255,255,255,.62)}
 body.mob .app{display:none}
-body.mob #mob{display:block;min-height:100vh;padding:0 0 calc(104px + env(safe-area-inset-bottom));background:var(--panna)}
+body.mob #mob{display:block;min-height:calc(100vh*var(--vhk,1));padding:0 0 calc(104px + env(safe-area-inset-bottom));background:var(--panna)}
 #mob *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 #mob{font:var(--mb-f3)/1.35 var(--font);color:var(--inchiostro)}
 #mob button{font:inherit;color:inherit;appearance:none;-webkit-appearance:none}
@@ -141,7 +141,7 @@ html:has(body.mob),body.mob{overflow-x:hidden;max-width:100%}
 .mb-anni b{font:700 var(--mb-f4) var(--font)}.mb-anni em{font-style:normal;font-size:var(--mb-f5);color:var(--grigio)}
 /* calcolatori e finestre in una schermata, senza barra in basso */
 body.mob.mb-calcmode .mb-tab{display:none}
-body.mob.mb-calcmode #mob{display:flex;flex-direction:column;min-height:calc(100vh - 84px);min-height:calc(100dvh - 84px);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+body.mob.mb-calcmode #mob{display:flex;flex-direction:column;min-height:calc(calc(100vh*var(--vhk,1)) - 84px);min-height:calc(100dvh - 84px);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 body.mob.mb-calcmode .mb-body{flex:1}
 body.mob.mb-calcmode .mb-cf-ris{flex:1;display:flex;flex-direction:column;gap:clamp(8px,calc((100dvh - 804px)/6 + 8px),18px)}
 body.mob.mb-calcmode .mb-cf-ris .mb-cr{padding-top:clamp(4px,calc((100dvh - 804px)/24 + 4px),10px);padding-bottom:clamp(4px,calc((100dvh - 804px)/24 + 4px),10px)}
@@ -159,7 +159,7 @@ body.mob.mb-calcmode .mb-pil{margin-top:6px}
 .mb-tab .mb-piu.on{font-size:22px!important}
 /* menu del + */
 .mb-velo{position:fixed;inset:0;z-index:28;background:rgba(0,0,0,.25)}
-.mb-pm{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:29;background:var(--inchiostro);color:#fff;border-radius:24px;padding:14px 14px 30px;max-height:72vh;overflow:auto}
+.mb-pm{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:29;background:var(--inchiostro);color:#fff;border-radius:24px;padding:14px 14px 30px;max-height:calc(72vh*var(--vhk,1));overflow:auto}
 .mb-pm h3{margin:4px 6px 6px;font:600 18px var(--font);text-align:center}
 .mb-pm h3+h3,.mb-pm .mb-pm-r+h3{margin-top:14px}
 .mb-pm-r{appearance:none;border:0;background:none;width:100%;display:flex;align-items:center;gap:12px;padding:7px 6px;text-align:left;color:#fff!important}
@@ -181,13 +181,13 @@ body.mob .finestra .importo{background:var(--carta);border:0;border-radius:18px;
 body.mob .finestra .importo input,body.mob .finestra .importo span{font-size:30px!important}
 body.mob .finestra .azioni{position:sticky;bottom:0;background:var(--panna);padding:12px 0 calc(4px + env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
 body.mob .finestra .azioni .btn{flex:1;min-height:48px;font-size:17px}
-body.mob .finestra .cp-pan{position:fixed;left:8px!important;right:8px;width:auto;top:auto!important;bottom:8px;max-height:60vh}
+body.mob .finestra .cp-pan{position:fixed;left:8px!important;right:8px;width:auto;top:auto!important;bottom:8px;max-height:calc(60vh*var(--vhk,1))}
 body.mob .finestra .calcoli{font-size:16.5px}
 body.mob .finestra .aiuto{font-size:14px}
 body.mob #toast,body.mob .toast{bottom:calc(90px + env(safe-area-inset-bottom))!important}
-body.mob .sync-box{max-width:92vw}
+body.mob .sync-box{max-width:calc(92vw*var(--vwk,1))}
 body.mob .velo{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-body.mob .finestra{min-height:100vh;min-height:100dvh}
+body.mob .finestra{min-height:calc(100vh*var(--vhk,1));min-height:100dvh}
 body.mob .finestra .campi>label{min-width:0}
 body.mob .finestra .campi input:not([type=checkbox]),body.mob .finestra .campi select{width:100%;min-width:0;border-radius:12px;padding:9px 10px;background:var(--carta);border-color:var(--grigino)}
 body.mob .finestra .campi label.spunta{flex-direction:row;align-items:center;gap:8px;font-size:15.5px}
@@ -215,7 +215,7 @@ body.mob .finestra .campi input:not([type=checkbox]),body.mob .finestra .campi s
 html:has(body.mob),body.mob{overflow-x:hidden;max-width:100%}
 body.mob:has(#modale .velo){overflow:hidden}
 body.mob .velo{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y}
-body.mob .finestra{max-width:100vw;overflow-x:hidden;box-sizing:border-box}
+body.mob .finestra{max-width:calc(100vw*var(--vwk,1));overflow-x:hidden;box-sizing:border-box}
 body.mob .finestra *{min-width:0;box-sizing:border-box}
 body.mob .finestra input,body.mob .finestra select,body.mob .finestra textarea{max-width:100%}
 body.mob .finestra input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:44px}
@@ -385,7 +385,7 @@ body.mob #modale .finestra:has(.mb-ok) .azioni:not(:has([data-act="m-elimina"],[
 /* Categoria sul telefono (Paolo 26/11): campo come gli altri, scelta in un pannello dal basso con sfondo scuro */
 body.mob .finestra .cp-btn{min-height:44px;border:0;border-radius:99px;padding:9px 38px 9px 14px;font:500 17px var(--font);background-position:right 14px center;background-size:12px 8px}
 body.mob .finestra .cp.aperto::before{content:'';position:fixed;inset:0;background:rgba(20,32,30,.45);z-index:30}
-body.mob .finestra .cp-pan{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;max-height:78vh;max-height:78dvh;z-index:31;border:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:0 16px calc(18px + env(safe-area-inset-bottom));background:var(--panna)}
+body.mob .finestra .cp-pan{position:fixed;left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;max-height:calc(78vh*var(--vhk,1));max-height:78dvh;z-index:31;border:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding:0 16px calc(18px + env(safe-area-inset-bottom));background:var(--panna)}
 body.mob .finestra .cp-pan::before{content:'Scegli la categoria';position:sticky;top:0;display:block;margin:0 -16px 6px;padding:20px 16px 12px;background:var(--panna);font:700 18px var(--font);color:var(--inchiostro);text-align:center;z-index:1}
 body.mob .finestra .cp-pan::after{content:'';position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--grigino);z-index:2}
 body.mob .finestra .cp-g{background:var(--carta);border-radius:18px;padding:12px 12px 14px}
@@ -500,7 +500,7 @@ body.mob .finestra.mb-fin input[type=date]::-webkit-datetime-edit{padding:0}
 #mob .mb-kgr{flex:0 0 auto;width:max-content}
 
 /* Trimestri (Paolo 1/12): una pagina, una colonna per trimestre + anno + I trim dell'anno dopo */
-.t4{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 80px);min-height:560px}
+.t4{display:flex;flex-direction:column;gap:10px;height:calc(calc(100vh*var(--vhk,1)) - var(--top-h,58px) - var(--avviso-h,0px) - 80px);min-height:560px}
 .t4-g{display:grid;grid-template-columns:140px repeat(6,minmax(0,1fr));gap:0 10px;flex:1;min-height:0;grid-template-rows:auto repeat(6,minmax(0,1fr))}
 .t4-h{background:var(--inchiostro);color:#fff;border-radius:18px 18px 0 0;padding:9px 14px;display:flex;flex-direction:column;white-space:nowrap;min-width:0}
 .t4-h b{font:800 17px var(--font-titoli)}.t4-h small{font-size:11.5px;opacity:.85}

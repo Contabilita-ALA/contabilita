@@ -23,10 +23,10 @@ small{font-size:max(var(--f-mini),.83em)}
 html{overflow-y:scroll}
 body{margin:0;background:var(--panna);color:var(--inchiostro);font:var(--f-testo)/1.4 var(--font)}
 button,input,select{font:inherit;color:inherit}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh*var(--vhk,1))}
 .app>div{min-width:0}
 /* menu laterale */
-.side{background:var(--inchiostro);color:var(--grigino);position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 10px}
+.side{background:var(--inchiostro);color:var(--grigino);position:sticky;top:0;height:calc(100vh*var(--vhk,1));overflow-y:auto;padding:18px 10px}
 .side .logo{font:700 var(--f-cifra) var(--font-titoli);padding:4px 10px 16px;letter-spacing:.3px}
 .side a{display:block;padding:6px 12px;border-radius:12px;color:var(--grigino);text-decoration:none;font-size:var(--f-testo);line-height:1.3;margin-bottom:1px;cursor:pointer}
 .side a:hover{background:var(--inchiostro)}
@@ -92,7 +92,7 @@ h2{font:700 var(--f-cifra) var(--font-titoli);margin:26px 0 10px}
 
 /* trimestre: tutto in uno schermo */
 main:has(.tq){padding-top:12px;padding-bottom:12px}
-.tq{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 24px);min-height:520px}
+.tq{display:flex;flex-direction:column;gap:10px;height:calc(calc(100vh*var(--vhk,1)) - var(--top-h,58px) - var(--avviso-h,0px) - 24px);min-height:520px}
 .tq-testa{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tq-testa h1{margin:0;font:700 var(--f-titolo)/1.1 var(--font-titoli)}
 .tq-mesi{font:700 var(--f-testo) var(--font-titoli);background:var(--pesca);border:1.5px solid var(--bd-card);border-radius:999px;padding:1px 12px 2px}
@@ -231,7 +231,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .tb-t strong em.tb-az{display:block;font:700 var(--f-piccolo) var(--font);font-style:normal;color:var(--grigio);margin-top:2px;opacity:.75}
 .tb-t.tb-clic:hover strong em.tb-az{opacity:1;text-decoration:underline}
 /* Home semplice (Paolo 1/12) */
-.h4w{display:flex;flex-direction:column;height:calc(100vh - 90px);gap:10px}
+.h4w{display:flex;flex-direction:column;height:calc(calc(100vh*var(--vhk,1)) - 90px);gap:10px}
 .h4w .h3-sal{flex:0 0 auto}
 .h4{flex:1 1 auto;min-height:0;display:grid;gap:12px}
 .h4 .tq-p{min-height:0;overflow:hidden;display:flex;flex-direction:column}

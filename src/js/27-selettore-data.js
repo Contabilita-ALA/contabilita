@@ -44,7 +44,7 @@ function sdDisegna(){
     <div class="sd-g">${['L','M','M','G','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celle}</div>
     <footer><button type="button" data-sd-g="${oggi}" tabindex="-1">Oggi</button><small>scrivi pure la data a mano</small></footer>`;
   // sotto il campo, oppure sopra se sotto non c'è posto; mai fuori dallo schermo
-  const r=el.getBoundingClientRect(), b=SD.box.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+  const k=gzVis(), q=el.getBoundingClientRect(), bq=SD.box.getBoundingClientRect(), r={top:q.top/k,bottom:q.bottom/k,left:q.left/k}, b={width:bq.width/k,height:bq.height/k}, W=innerWidth/k, H=innerHeight/k; // 25/12: misure di disegno (griglia)
   let top=r.bottom+6;if(top+b.height>H-8)top=Math.max(8,r.top-6-b.height);
   SD.box.style.top=top+'px';SD.box.style.left=Math.max(8,Math.min(r.left,W-b.width-8))+'px';
 }

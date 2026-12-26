@@ -36,7 +36,7 @@ function adattaLarghezza(){
   const lim=()=>document.documentElement.clientWidth;
   for(let giro=0;giro<12;giro++){
     if(document.documentElement.scrollWidth<=lim()+1)break;
-    const L=lim();let fatto=false;
+    const L=lim()*gzVis();let fatto=false; // 25/12: le misure sullo schermo sono già rimpicciolite dalla griglia
     for(const c of main.children){
       if(c.hasAttribute('data-no-adatta'))continue;
       const fuori=[...c.querySelectorAll('*'),c].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>L+1});

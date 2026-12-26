@@ -23,7 +23,7 @@ function cmdCerca(q){
     const imp=parseNum(q), conImp=!isNaN(imp)&&/\d/.test(q);
     const mov=S.movimenti.filter(m=>conImp?Math.abs(Math.abs(m.eur)-Math.abs(imp))<0.005||cmdNorm(m.det).includes(n):cmdNorm(m.det).includes(n)||cmdNorm(nomeCat(m.cat)).includes(n))
       .sort((a,b)=>b.data.localeCompare(a.data)).slice(0,8);
-    mov.forEach(m=>V.push({tipo:'Movimenti',t:m.det||'(senza dettaglio)',s:`${dataIt(m.data)} · ${nomeCat(m.cat)||''} · ${nomeConto(m.conto)||''}`,v:(m.eur<0?'+ ':'')+numIt(Math.abs(m.eur)),pos:m.eur<0,f:()=>apriMovimento(m)}));
+    mov.forEach(m=>V.push({tipo:'Movimenti',t:m.det||'(senza dettaglio)',s:`${dataIt(m.data)} · ${nomeCat(m.cat)||''} · ${nomeConto(m.conto)||''}`,v:(m.eur<0?'+\u00a0':'')+numIt(Math.abs(m.eur)),pos:m.eur<0,f:()=>apriMovimento(m)}));
     const fat=S.fatture.filter(f=>cmdNorm(f.rif).includes(n)||cmdNorm(f.tipo).includes(n)||(conImp&&Math.abs((+f.prest||0)-imp)<0.005)).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
     fat.forEach(f=>V.push({tipo:'Fatture',t:`${f.tipo||'Fattura'} ${f.rif?'· '+f.rif:''}`,s:`n. ${f.n||'–'} · ${dataIt(f.data)}`,v:numIt(+f.prest||0),f:()=>apriFattura(f)}));
   }

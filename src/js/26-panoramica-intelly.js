@@ -8,7 +8,7 @@ var PN_CAL=null, PN_GIORNO=null; // mese mostrato nel calendario e giorno scelto
 function renderPanoramica(){
   const X=h3Dati(), {a,m}=X, d=new Date(), nm=MESI[m-1], prev=pvBase()==='prev';
   const GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-  const n0=v=>numIt(Math.round(Math.abs(v))).replace(/,00$/,''), e0=v=>(v<-0.5?'− ':'')+'€ '+n0(v);
+  const n0=v=>numIt(Math.round(Math.abs(v))).replace(/,00$/,''), e0=v=>(v<-0.5?'−\u00a0':'')+'€\u00a0'+n0(v);
   // --- questo mese
   const P=budStip(a,m), conT=P.T!=null&&P.completo, resta=conT?P.rim:P.restaStip;
   const LF=datiFatture(a);
@@ -32,7 +32,7 @@ function renderPanoramica(){
     :[['Stipendio del mese',P.stip+GU.usc,''],...dm,['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']];
   const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <h2>Puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
-      <dl class="pn-conto">${conto.map(([l,v,c],i)=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'− ':i&&!c&&v>0.5?'+ ':''}€ ${n0(v)}</dd></div>`).join('')}</dl></section>`;
+      <dl class="pn-conto">${conto.map(([l,v,c],i)=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'−\u00a0':i&&!c&&v>0.5?'+\u00a0':''}€\u00a0${n0(v)}</dd></div>`).join('')}</dl></section>`;
   // --- colonne 2 e 3: il mese in quattro riquadri con la stessa anatomia (etichetta, cifra, una riga)
   const ks=(cls,att,et,cifra,neg,sub)=>`<section class="pn-k pn-ks ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></section>`;
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), sM=MM.sP+MM.sV;
@@ -51,7 +51,7 @@ function renderPanoramica(){
   const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
       <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>12 mesi</span></div>
       ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra<-0.5?'neg':''}">${e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
-      <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+ ':'− '}${e0(Math.abs(X.tuoi-ini))} da gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
+      <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+\u00a0':'−\u00a0'}${e0(Math.abs(X.tuoi-ini))} da gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
   // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
   const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
   const riga=pnRiga;
@@ -67,7 +67,7 @@ function renderPanoramica(){
 }
 
 // una riga di elenco, uguale negli Ultimi movimenti e nella giornata del calendario: dettaglio sopra, data e categoria sotto (18/12: così il dettaglio non si taglia)
-function pnRiga(x,data){return `<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''} title="${esc(x.det)} · ${esc(x.sub||'')}"><span class="pn-rt"><span class="pn-rn"><i class="${x.ok?'':'pr'}" style="--c:${x.col||'var(--grigio-chiaro)'}" title="${x.ok?'fatto':'previsto'}"></i>${esc(x.det)}</span><small>${[data,x.sub&&x.tipo!=='acc'?esc(x.sub.split(' · ')[0]):''].filter(Boolean).join(' · ')}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${numIt(Math.abs(x.eur))}</b></div>`}
+function pnRiga(x,data){return `<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''} title="${esc(x.det)} · ${esc(x.sub||'')}"><span class="pn-rt"><span class="pn-rn"><i class="${x.ok?'':'pr'}" style="--c:${x.col||'var(--grigio-chiaro)'}" title="${x.ok?'fatto':'previsto'}"></i>${esc(x.det)}</span><small>${[data,x.sub&&x.tipo!=='acc'?esc(x.sub.split(' · ')[0]):''].filter(Boolean).join(' · ')}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${numIt(Math.abs(x.eur))}</b></div>`}
 
 /* calendario del mese a destra, con la giornata scelta sotto */
 function pnCalendario(X){

@@ -8,7 +8,7 @@ function renderPrevisione(){
   const kpis=kpi('k-vol','entrate',`Entrate ${N}`,euro(D.lordo),D.lordo>0.5?'le tue ipotesi, mese per mese':'ancora nessuna: aggiungile nella Tabella')
     +kpi('k-net','netto','Netto previsto',euro(D.netto),`entrate − ${pc(D.perc)} di accantonamento`,`<span class="tq-d neutro">${euro(D.netto/12)} al mese</span>`)
     +kpi('k-s','variabili','Spese di tutti i giorni',euro(D.giorni),`fisse e variabili · ${euro(D.giorni/12)} al mese`)
-    +kpi('k-r '+(revFine<-0.5?'neg':''),'salvadanaio',`Revolut a fine ${N}`,(revFine<-0.5?'− ':'')+euro(Math.abs(revFine)),`<span title="${esc(revPartenzaTesto(D.R0,a))}">${D.R0.reale?'Revolut a fine '+a:'accantonato '+a} ${n0(D.acc26)}</span> + accant. ${N} ${n0(D.acc)} − tasse ${n0(D.tFis)} − attività ${n0(D.tAtt)}`);
+    +kpi('k-r '+(revFine<-0.5?'neg':''),'salvadanaio',`Revolut a fine ${N}`,(revFine<-0.5?'−\u00a0':'')+euro(Math.abs(revFine)),`<span title="${esc(revPartenzaTesto(D.R0,a))}">${D.R0.reale?'Revolut a fine '+a:'accantonato '+a} ${n0(D.acc26)}</span> + accant. ${N} ${n0(D.acc)} − tasse ${n0(D.tFis)} − attività ${n0(D.tAtt)}`);
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], tot=m=>D.fisse[m]+D.vari[m]+D.att[m]+D.fis[m];
   const c=(v,cls)=>`<span class="n ${cls||''} ${Math.abs(v)<0.5?'z':''}">${Math.abs(v)<0.5?'–':n0(v)}</span>`;
   const sT=v=>v.slice(1).reduce((s,x)=>s+x,0);
@@ -240,13 +240,13 @@ function apriPopAnno(k,m){
   let righe='', tot=0, nota='';
   if(P.coi){
     const L=P.coi(m).sort((x,y)=>x.data<y.data?-1:1);
-    righe=L.map(c=>{const v=((+c.acc||0)-(+c.add||0));tot+=v*P.q;return `<div class="ap-r"><span class="ap-d">${dataB(c.data)}</span><span class="ap-t">${esc(c.ogg||c.cat||'')}<small>${v>=0?'versato sul cointestato':'uscita dal cointestato'}</small></span><b class="${v>=0?'pos':'neg'}">${v>=0?'+ ':'− '}${euro(Math.abs(v))}</b></div>`}).join('');
+    righe=L.map(c=>{const v=((+c.acc||0)-(+c.add||0));tot+=v*P.q;return `<div class="ap-r"><span class="ap-d">${dataB(c.data)}</span><span class="ap-t">${esc(c.ogg||c.cat||'')}<small>${v>=0?'versato sul cointestato':'uscita dal cointestato'}</small></span><b class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(v))}</b></div>`}).join('');
     nota=`Movimenti del conto cointestato. La tua metà è la crescita del conto diviso 2: ${euro(tot/P.q)} ÷ 2 = <b>${euro(tot)}</b>.`;
   }else{
     const L=P.L(m).sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
     righe=L.map(x=>{const v=P.giro?Math.abs(x.eur):P.seg*x.eur;tot+=v;
       const sub=x.giro?(P.giro==='in'?'da '+esc(nomeConto(x.conto)):'verso '+esc(nomeConto(x.verso))):esc(nomeCat(x.cat))+' · '+esc(nomeConto(x.conto));
-      return `<button class="ap-r ${x.ok?'':'prv'}" data-vedi-mov="${x.id}" title="Clicca per aprire il movimento"><span class="ap-d">${dataB(x.data)}</span><span class="ap-t">${esc(x.det)}<small>${sub}${x.ok?'':' · previsto'}</small></span><b class="${v<0?'pos':''}">${v<0?'− ':''}${euro(Math.abs(v))}</b></button>`}).join('');
+      return `<button class="ap-r ${x.ok?'':'prv'}" data-vedi-mov="${x.id}" title="Clicca per aprire il movimento"><span class="ap-d">${dataB(x.data)}</span><span class="ap-t">${esc(x.det)}<small>${sub}${x.ok?'':' · previsto'}</small></span><b class="${v<0?'pos':''}">${v<0?'−\u00a0':''}${euro(Math.abs(v))}</b></button>`}).join('');
     if(P.extra){const e=P.extra(m); if(e>0.005){tot+=e;righe=`<div class="ap-r"><span class="ap-d">01/01</span><span class="ap-t">Carte di dicembre ${S.anno-1}<small>saldo iniziale delle carte, da Impostazioni</small></span><b>${euro(e)}</b></div>`+righe}}
     if(P.spiega) nota=P.spiega(m)+'.';
     if(P.meno){const r=P.meno(m); if(Math.abs(r)>=0.005){nota=`Somma dei movimenti ${euro(tot)}, meno ${euro(r)} che restano come risparmio nel cointestato (dal bonifico mutuo+risparmi) = <b>${euro(tot-r)}</b>.`;tot-=r}}

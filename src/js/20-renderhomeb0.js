@@ -1,5 +1,5 @@
 // ---- Home semplice (Paolo 1/12/2026) ----
-const eE=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
+const eE=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,'');
 function contiCard(X){return `<section class="tq-p h4-conti"><h3>${ico('conto')} I tuoi conti oggi</h3>${X.conti.map(r=>`<div class="h4-c" style="--b:${r.c.colore}"><i></i><span>${esc(r.tit.replace(/<[^>]+>/g,''))}</span><b class="${r.cifra<-0.5?'neg':''}">${euro(r.cifra)}</b></div>`).join('')}<div class="h4-c tot"><span>In tutto</span><b>${euro(X.tuoi)}</b></div></section>`}
 function h3Fit(){requestAnimationFrame(()=>{fitCal();h3FitAg()});setTimeout(()=>{fitCal();h3FitAg()},250)}
 function h3FitAg(){document.querySelectorAll('.h3 .tq-p').forEach(p=>{const L=[...p.querySelectorAll('.cl-r,.h3-t,.hm-cr')];L.forEach(e=>e.hidden=false);
@@ -77,7 +77,7 @@ function apriGiorno(iso){
     ${lista.length?'<div class="giorno-lista">'+lista.map(x=>{const g={colore:coloreCat(x.cat)};return `<button class="giorno-voce ${x.ok?'':'prev'}" data-vedi-mov="${x.id}" title="Clicca per modificare">
       <i class="${x.eur<0&&!x.giro?(x.ok?'p-ent':'p-ent-prev'):x.ok?'p-fatto':'p-prev'}" style="--pc:${g?g.colore:'#ccc'}"></i>
       <span class="gv-det">${esc(x.det)}<small>${x.giro?'Giroconto → '+esc(nomeConto(x.verso)):esc(nomeCat(x.cat))} · ${esc(x.conto)}${x.ok?'':' · previsto'}</small></span>
-      <b class="${x.eur<0&&!x.giro?'pos':''}">${x.eur<0&&!x.giro?'+ ':''}${euro(Math.abs(x.eur))}</b></button>`}).join('')+'</div>':'<p>Nessun movimento in questo giorno.</p>'}
+      <b class="${x.eur<0&&!x.giro?'pos':''}">${x.eur<0&&!x.giro?'+\u00a0':''}${euro(Math.abs(x.eur))}</b></button>`}).join('')+'</div>':'<p>Nessun movimento in questo giorno.</p>'}
     <div class="azioni"><button class="btn chiaro" data-act="chiudi">Chiudi</button><button class="btn" data-act="giorno-nuova" data-data="${iso}">+ Spesa in questo giorno</button></div>
   </div></div>`;
 }

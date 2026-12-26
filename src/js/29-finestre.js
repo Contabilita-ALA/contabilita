@@ -68,11 +68,11 @@ function finRiepMov(){
   }catch(e){prima=dopo=null}
   const nm=MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1), d=prima!=null&&dopo!=null?dopo-prima:0;
   const conto0=S.conti.find(c=>c.id===conto), verso0=giro?S.conti.find(c=>c.id===x.verso):null;
-  const riga=`<div class="fin2-pr"><b>${esc(det||(giro?'GIROCONTO':'—'))}</b><b class="${b.tipo==='entrata'?'pos':''}">${b.tipo==='entrata'?'+ ':''}${numIt(v)}</b>
+  const riga=`<div class="fin2-pr"><b>${esc(det||(giro?'GIROCONTO':'—'))}</b><b class="${b.tipo==='entrata'?'pos':''}">${b.tipo==='entrata'?'+\u00a0':''}${numIt(v)}</b>
     <small>${+data.slice(8,10)} ${MESI3[m-1]} · ${giro?esc((conto0||{}).nome||'')+' → '+esc((verso0||{}).nome||''):esc(nomeCat(cat)||'')+' · '+esc((conto0||{}).nome||'')}</small></div>`;
   box.innerHTML=`<span class="fin2-cap">${nm} ${a}</span>
     ${prima==null?'':Math.abs(d)<0.005&&!(v>0)?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl>`:Math.abs(d)<0.005?`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd></dl><p class="fin2-nota">${giro?'Un giroconto':'Questo movimento'} non tocca il budget del mese${giro&&puoMese(x)?': se li metti da parte scegli «'+(versoSalv(x)?'accantonamento libero':'soldi del mese')+'»':''}.</p>`
-      :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${giro?(d<0?'questo giroconto':'questi soldi arrivati'):d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'− ':'+ '}${euro(Math.abs(d))}</dd>
+      :`<dl class="fin2-rc"><dt>Puoi ancora spendere</dt><dd>${euro(prima)}</dd><dt>${giro?(d<0?'questo giroconto':'questi soldi arrivati'):d<0?'questa spesa':'questa entrata'}</dt><dd class="${d<0?'neg':'pos'}">${d<0?'−\u00a0':'+\u00a0'}${euro(Math.abs(d))}</dd>
         <dt class="t">Dopo</dt><dd class="t ${dopo<-0.005?'neg':''}">${euro(dopo)}</dd></dl>`}
     ${riga}`;
 }

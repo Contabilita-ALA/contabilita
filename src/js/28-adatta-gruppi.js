@@ -7,7 +7,7 @@ function adattaGruppi(pag){
   const chiave=pag==='anno'?'annoChiusi':'prevChiusi', ridisegna=pag==='anno'?renderAnno:renderPrevisione;
   if(ADATTA_FATTO[pag]||document.body.classList.contains('mob'))return;
   ADATTA_FATTO[pag]=true;
-  const sfora=()=>document.scrollingElement.scrollHeight>innerHeight;
+  const sfora=()=>document.scrollingElement.scrollHeight>innerHeight/(GZ||1);
   if(!sfora())return;
   const righe=g=>S.categorie.filter(c=>c.gruppo===g.id).length;
   const ordine=S.gruppi.slice().sort((x,y)=>righe(y)-righe(x));

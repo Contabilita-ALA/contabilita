@@ -1,7 +1,7 @@
 /* ===== Panoramica (revisione 18/12/2026) =====
    Filetto scuro in testa a ogni sezione, niente riquadri; una cifra principale per blocco; tutto in una schermata. */
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.pa{display:flex;flex-direction:column;height:calc(100vh - var(--ba-h) - var(--avviso-h,0px));padding:24px 24px 16px;box-sizing:border-box;min-height:620px}
+.pa{display:flex;flex-direction:column;height:calc(calc(100vh*var(--vhk,1)) - var(--ba-h) - var(--avviso-h,0px));padding:24px 24px 16px;box-sizing:border-box;min-height:620px}
 .pa-testa{display:flex;align-items:baseline;gap:16px;margin-bottom:16px}
 .pa-testa h1{margin:0;font:800 var(--f-titolo)/1.2 var(--font-titoli);letter-spacing:-.4px;text-transform:none;font-variant-caps:normal}
 .pa-testa span{color:var(--grigio);font-size:var(--f-medio)}

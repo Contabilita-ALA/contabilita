@@ -9,7 +9,7 @@ window.addEventListener('resize',()=>{if(UI.pagina==='fatturare')requestAnimatio
 // la colonna dell'anno e il I trimestre dell'anno dopo (stima dalla Previsione).
 function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (Paolo 6/12): con 'incassato' le fatture non ancora incassate non contano; le spese restano sempre intere (pagate + previste), come deciso il 19/11
   const a=S.anno, N=a+1, o=new Date(), oQ=o.getFullYear()===a?Math.ceil((o.getMonth()+1)/3):(o.getFullYear()>a?5:0);
-  const nf=v=>numIt(Math.round(v)).replace(/,00$/,''), eu=v=>(v<-0.5?'− ':'')+'€ '+nf(Math.abs(v));
+  const nf=v=>numIt(Math.round(v)).replace(/,00$/,''), eu=v=>(v<-0.5?'−\u00a0':'')+'€\u00a0'+nf(Math.abs(v));
   const fis=['inarcassa','tasse stato'];
   const Q=[1,2,3,4].map(q=>{const r=trimB(a,q), d=datiTrim(a,q), mesi=[q*3-2,q*3-1,q*3];
     const fisc=S.movimenti.filter(x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data))&&fis.includes(x.cat));
@@ -22,7 +22,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
   const L=[['Incassato','fatture incassate nel trimestre'],['Accantonamento','da spostare sul Revolut'],['Netto','= stipendio del trimestre dopo'],['Spese','fisse + variabili, da Unicredit'],['Avanza / manca','stipendio − spese'],['Tasse e Inarcassa','pagamenti del trimestre']];
   const mesiTxt=ms=>ms.map(m=>MESI3[m-1]).join(', ');
   const spese=(f,v)=>{const t=Math.max(f+v,1);return `<div class="v">${eu(f+v)}</div><div class="t4-bar"><i style="width:${f/t*100}%;background:var(--azzurro)"></i><i style="width:${v/t*100}%;background:var(--lavanda)"></i></div><div class="s">fisse ${eu(f)} · variabili ${eu(v)}</div>`};
-  const avz=(v,stip)=>v==null?`<div class="v">—</div><div class="s">manca lo stipendio del trimestre prima</div>`:`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+ ':''}${eu(v)}</span></div><div class="s">stipendio ${eu(stip/3)} al mese</div>`;
+  const avz=(v,stip)=>v==null?`<div class="v">—</div><div class="s">manca lo stipendio del trimestre prima</div>`:`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':''}${eu(v)}</span></div><div class="s">stipendio ${eu(stip/3)} al mese</div>`;
   let h='<div></div>'+Q.map(x=>`<div class="t4-h ${x.stato}"><b>${ROMANI[x.q-1]} trimestre</b><small>${MESI3[x.q*3-3]}–${MESI3[x.q*3-1]} · ${x.stato==='chiuso'?'chiuso':x.stato==='corso'?'in corso':'da venire'}</small></div>`).join('')
     +`<div class="t4-h anno"><b>Anno ${a}</b><small>totale</small></div><div class="t4-h fut" title="Stima dalla Previsione ${N}"><b>I trim ${N}</b><small>gen–mar · stima</small></div>`;
   L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
@@ -41,7 +41,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
     if(i===1)c=`<div class="v">${eu(sm(x=>x.d.accant))}</div><div class="s">spostati ${eu(sm(x=>x.d.spostato))}</div>`;
     if(i===2)c=`<div class="v">${eu(sm(x=>x.r.netto))}</div><div class="s">${eu(sm(x=>x.r.netto)/12)} al mese</div>`;
     if(i===3)c=`<div class="v">${eu(sm(x=>x.r.fis+x.r.vari))}</div><div class="s">${eu(sm(x=>x.r.fis+x.r.vari)/12)} al mese</div>`;
-    if(i===4){const ok=Q.filter(x=>x.r.avanzo!=null), v=ok.reduce((t,x)=>t+x.r.avanzo,0);c=`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+ ':''}${eu(v)}</span></div><div class="s">${ok.filter(x=>x.r.avanzo>=0).length} su ${ok.length} in attivo</div>`}
+    if(i===4){const ok=Q.filter(x=>x.r.avanzo!=null), v=ok.reduce((t,x)=>t+x.r.avanzo,0);c=`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':''}${eu(v)}</span></div><div class="s">${ok.filter(x=>x.r.avanzo>=0).length} su ${ok.length} in attivo</div>`}
     if(i===5)c=`<div class="v">${eu(sm(x=>x.fisc.reduce((t,m)=>t+m.eur,0)))}</div><div class="s">${sm(x=>x.fisc.length)} pagamenti</div>`;
     h+=`<div class="t4-c anno${last}">${c}</div>`;
     // I trimestre dell'anno dopo

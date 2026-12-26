@@ -4,7 +4,7 @@ function renderCalendario(){
   if(0) UI.calM=o.getFullYear()===S.anno?oggi.slice(0,7):`${S.anno}-01`;
   const a=+UI.calM.slice(0,4), m=+UI.calM.slice(5,7), mm=String(m).padStart(2,'0');
   const giorni=new Date(a,m,0).getDate(), primo=(new Date(a,m-1,1).getDay()+6)%7, fest=festivi(a);
-  const e0=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,'');
+  const e0=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,'');
   const mPrec=m===1?`${a-1}-12`:`${a}-${String(m-1).padStart(2,'0')}`, mSucc=m===12?`${a+1}-01`:`${a}-${String(m+1).padStart(2,'0')}`;
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
   const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}<button class="btn chiaro piccolo" data-cal-vai="${mPrec}">‹ ${nomeM(mPrec)}</button><button class="btn chiaro piccolo" data-cal-vai="${mSucc}">${nomeM(mSucc)} ›</button>`;
@@ -14,7 +14,7 @@ function renderCalendario(){
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
     const nome=x.tipo==='tas'?(x.m.cat==='inarcassa'?'Inarcassa':'F24'):x.tipo==='acc'||x.tipo==='accG'?'Revolut':x.tipo==='ent'?(x.m.fat?'fattura':'entrata'):'';
-    return `<i class="cl-p ${x.tipo==='accG'?'acc':x.tipo} ${x.ok?'fatto':'prev'}" style="--pc:${x.col}" title="${esc(x.det)} · ${euro(x.eur)}${x.ok?'':' · previsto'}">${ic}${nome?`<span>${nome}</span>`:''}<b>${x.tipo==='ent'?'+ ':''}${x.tipo==='acc'&&x.ok?'✓':e0(x.eur)}</b></i>`};
+    return `<i class="cl-p ${x.tipo==='accG'?'acc':x.tipo} ${x.ok?'fatto':'prev'}" style="--pc:${x.col}" title="${esc(x.det)} · ${euro(x.eur)}${x.ok?'':' · previsto'}">${ic}${nome?`<span>${nome}</span>`:''}<b>${x.tipo==='ent'?'+\u00a0':''}${x.tipo==='acc'&&x.ok?'✓':e0(x.eur)}</b></i>`};
   let g=['lun','mar','mer','gio','ven','sab','dom'].map(s=>`<div class="cl-gs">${s}</div>`).join('');
   for(let i=0;i<primo;i++) g+='<div class="cl-d vuoto"></div>';
   for(let d=1;d<=giorni;d++){
@@ -42,7 +42,7 @@ function renderCalendario(){
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
   const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
-    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+ ':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
+    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
   const grp=[];
@@ -87,7 +87,7 @@ document.addEventListener('click',e=>{
   const v=e.target.closest('[data-cal-vai]');if(v){UI.calM=v.dataset.calVai;salvaUI();renderCalendario();adattaTesti();return}
 });
 window.addEventListener('resize',()=>{if(UI.pagina==='calendario')requestAnimationFrame(fitCal)});
-function tbtRighe(a,q){const e=v=>'€ '+numIt(Math.round(v)).replace(/,00$/,''), T=((S.impostazioni.tetto||{})[a])||{base:null,m:{}}, n=v=>v!=null?numIt(v).replace(/,00$/,''):'';
+function tbtRighe(a,q){const e=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,''), T=((S.impostazioni.tetto||{})[a])||{base:null,m:{}}, n=v=>v!=null?numIt(v).replace(/,00$/,''):'';
   return `<div class="tbr h"><span></span><span>stipendio − fisse</span><span>budget del mese</span><span></span></div>`+[q*3-2,q*3-1,q*3].map(m=>{const P=budStip(a,m), d=P.T!=null&&P.completo?P.T-Math.max(0,P.base):null;
     return `<div class="tbr"><b>${MESI[m-1]}</b><span>${P.completo?`${e(P.stip)} − ${e(P.fisse)} = <b>${e(P.base)}</b>`:'manca il trim. prima'}</span><span class="dp-eur">€<input data-tetto-m="${a}-${m}" value="${n(T.m&&T.m[m]!=null?T.m[m]:null)}" placeholder="${n(T.base)||'—'}" inputmode="decimal"></span>
     <span class="esito ${d==null?'':d>0.5?(P.troppo?'no':'r'):'v'}"${P.troppo?` title="Risparmio dell'anno finora: ${e(Math.max(0,P.risp))}"`:''}>${d==null?'':d>0.5?e(d)+' dai risparmi':d<-0.5?'metti via '+e(-d):'pari'}</span></div>`}).join('')}

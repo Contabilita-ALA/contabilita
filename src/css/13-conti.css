@@ -23,7 +23,7 @@
 .tq.co .lo-due{flex:1 1 0;min-height:0}
 /* titoli di riquadro come gli altri (maiuscoletto): Quanto metti da parte nella pagina Conti */
 /* ---- Conto cointestato, impianto fisso (Paolo 18/12) ---- */
-.co5{display:flex;flex-direction:column;gap:10px;height:calc(100vh - var(--top-h,58px) - var(--avviso-h,0px) - 40px);min-height:600px}
+.co5{display:flex;flex-direction:column;gap:10px;height:calc(calc(100vh*var(--vhk,1)) - var(--top-h,58px) - var(--avviso-h,0px) - 40px);min-height:600px}
 .co5>.tq-kpi{flex:none}
 .co5-mm{flex:none;display:flex;flex-direction:column}
 .co5-tw{overflow:hidden}
@@ -53,7 +53,7 @@
 .co5-sotto>section,.co5-sotto .lo-due>section{min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .co5-sotto .co-dove .co-graf{flex:1;min-height:0}
 .co5-fin{max-width:520px;width:520px}
-.co5-fin .co-mvs{max-height:50vh;overflow:auto}
+.co5-fin .co-mvs{max-height:calc(50vh*var(--vhk,1));overflow:auto}
 .co5-t{margin:-4px 0 10px;color:var(--grigio)}.co5-t .pos{color:var(--verde)}.co5-t .neg{color:var(--rosso)}
 .co-mat th,.co-mat tr.h td{background:none;color:var(--inchiostro);text-transform:none;letter-spacing:0;position:static;border:0}
 .co-mat tr.h td{color:var(--grigio);text-transform:uppercase;letter-spacing:.4px;border-left:1px solid var(--div);border-bottom:1.5px solid var(--grigio-chiaro)}
@@ -61,7 +61,7 @@
 .co-mat tr:not(.h):not(.g):hover th,.co-mat tr:not(.h):not(.g):hover td:not(.tot){background:var(--grigino)}
 .cr5 .t4-h{justify-content:space-between;gap:2px}
 /* 18/12 Trimestri e Conti: in ogni riga cifre ed etichetta partono dalla stessa linea, anche se le note sotto hanno lunghezze diverse */
-.t4-c,.t4-l{justify-content:flex-start;padding-top:clamp(10px,2.6vh,28px)}
+.t4-c,.t4-l{justify-content:flex-start;padding-top:clamp(10px,calc(2.6vh*var(--vhk,1)),28px)}
 .t4-c.cr5-mm{justify-content:center;padding-top:8px}
 .cr5 .t4-c,.cr5 .t4-l{padding-top:12px}
 .t4-l b{line-height:28px}

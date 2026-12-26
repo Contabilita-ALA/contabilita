@@ -1,7 +1,7 @@
 /* ===== Previsione: finestre di modifica delle celle, stesso stile delle finestre Movimento/Fattura (Paolo 20/12) ===== */
-.finestra.pvf{width:640px;max-width:calc(100vw - 40px);padding:0;border:0;border-radius:20px;overflow:hidden;
+.finestra.pvf{width:640px;max-width:calc(calc(100vw*var(--vwk,1)) - 40px);padding:0;border:0;border-radius:20px;overflow:hidden;
   box-shadow:0 24px 64px rgba(34,64,59,.28),0 0 0 1px rgba(34,64,59,.08)}
-.finestra.pvf.pv-fin-ent{width:740px;max-width:calc(100vw - 40px)}
+.finestra.pvf.pv-fin-ent{width:740px;max-width:calc(calc(100vw*var(--vwk,1)) - 40px)}
 .finestra.pvf.pm-fin{width:600px}
 .pvf>*{margin-left:24px;margin-right:24px}
 .pvf .fin-x{position:absolute;top:16px;right:16px;margin:0}
@@ -13,7 +13,7 @@
 /* testata delle colonne e righe sulla stessa griglia */
 .pvf-hh{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;padding:0 4px 6px;font:600 11px var(--font);letter-spacing:.02em;color:var(--grigio);border-bottom:1px solid var(--grigino)}
 .pvf-hh span:last-child{text-align:right;padding-right:4px}
-.pvf .ap-lista{border:0;max-height:min(46vh,420px)}
+.pvf .ap-lista{border:0;max-height:min(calc(46vh*var(--vhk,1)),420px)}
 .pvf .ap-r.pv-r{grid-template-columns:72px 22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--grigino);font-size:var(--f-testo)}
 .pvf .ap-r.pv-r:hover{background:color-mix(in srgb,var(--panna) 55%,transparent)}
 .pvf .pv-r .ap-t{padding-left:0!important;line-height:1.3}

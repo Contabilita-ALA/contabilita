@@ -25,7 +25,7 @@ function numIt(x){ // 1234.5 -> "1.234,50"
   i=i.replace(/\B(?=(\d{3})+(?!\d))/g,'.');
   return (neg?'−':'')+i+','+d;
 }
-const euro=x=>'€ '+numIt(x);
+const euro=x=>'€\u00a0'+numIt(x);
 function euroH(x,cls){return `<span class="${x<0?'neg':''} ${cls||''}">${euro(x)}</span>`}
 function parseNum(s){
   s=String(s??'').trim().replace(/€|\s/g,'').replace('−','-');

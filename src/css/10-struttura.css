@@ -7,7 +7,7 @@
 kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid currentColor;border-radius:4px;padding:0 4px;min-width:16px;text-align:center;display:inline-block}
 
 /* barra laterale */
-.bl{background:#355b56;color:#eef3ee;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px 12px;z-index:30}
+.bl{background:#355b56;color:#eef3ee;position:sticky;top:0;height:calc(100vh*var(--vhk,1));display:flex;flex-direction:column;padding:16px 12px 12px;z-index:30}
 .bl-marchio{font:800 20px/32px var(--font-titoli);color:#fff;letter-spacing:-.2px;padding:0 8px 16px}
 .bl-corpo{flex:1;overflow:auto;scrollbar-width:none}
 .bl-gr{font-size:var(--f-mini);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a9c2ba;padding:16px 8px 4px}
@@ -40,7 +40,7 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 .ba-seg button{border:0;background:transparent;border-radius:4px;padding:0 12px;font-size:var(--f-piccolo);font-weight:600;color:var(--grigio);white-space:nowrap}
 .ba-seg button:hover{color:var(--inchiostro)}
 .ba-seg button.on{background:var(--inchiostro);color:#fff}
-.ba-cerca{display:flex;align-items:center;gap:8px;height:32px;width:min(320px,24vw);margin-left:8px;padding:0 8px 0 10px;border:1px solid var(--grigio-chiaro);border-radius:var(--r-ctl);background:var(--carta);color:var(--grigio)!important;font-size:var(--f-piccolo)!important;text-align:left}
+.ba-cerca{display:flex;align-items:center;gap:8px;height:32px;width:min(320px,calc(24vw*var(--vwk,1)));margin-left:8px;padding:0 8px 0 10px;border:1px solid var(--grigio-chiaro);border-radius:var(--r-ctl);background:var(--carta);color:var(--grigio)!important;font-size:var(--f-piccolo)!important;text-align:left}
 .ba-cerca svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
 .ba-cerca span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ba-cerca:hover{border-color:var(--grigio)}
@@ -62,12 +62,12 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 /* tavolozza dei comandi */
 #comandi:empty{display:none}
 .cm-velo{position:fixed;inset:0;background:rgba(34,64,59,.18);z-index:90}
-.cm{position:fixed;left:50%;top:12vh;transform:translateX(-50%);width:min(640px,92vw);background:var(--carta);border-radius:var(--r-fin);box-shadow:var(--ombra-f);z-index:91;overflow:hidden}
+.cm{position:fixed;left:50%;top:calc(12vh*var(--vhk,1));transform:translateX(-50%);width:min(640px,calc(92vw*var(--vwk,1)));background:var(--carta);border-radius:var(--r-fin);box-shadow:var(--ombra-f);z-index:91;overflow:hidden}
 .cm-campo{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-bottom:1px solid var(--grigio-chiaro)}
 .cm-campo svg{width:16px;height:16px;stroke:var(--grigio);fill:none;stroke-width:1.6;flex:none}
 .cm-campo input{flex:1;border:0;background:transparent;font:500 var(--f-medio) var(--font);color:var(--inchiostro);outline:0}
 .cm-campo kbd{color:var(--grigio)}
-.cm-lista{max-height:min(420px,60vh);overflow:auto;padding:4px}
+.cm-lista{max-height:min(420px,calc(60vh*var(--vhk,1)));overflow:auto;padding:4px}
 .cm-gr{font-size:var(--f-mini);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grigio);padding:10px 12px 4px}
 .cm-v{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:4px 12px;border:0;background:transparent;border-radius:var(--r-ctl);text-align:left;font:inherit;color:var(--inchiostro);cursor:pointer}
 .cm-v.on,.cm-v:hover{background:var(--grigino)}
@@ -77,7 +77,7 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 .cm-v kbd{color:var(--grigio)}
 .cm-vuoto{padding:24px 16px;color:var(--grigio)}
 .cm-piede{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--grigio-chiaro);font-size:var(--f-mini);color:var(--grigio)}
-.sc-fin{width:min(440px,92vw)}
+.sc-fin{width:min(440px,calc(92vw*var(--vwk,1)))}
 .sc-r{display:flex;justify-content:space-between;align-items:center;height:32px;border-bottom:1px solid var(--grigino);font-size:var(--f-testo)}
 .sc-r kbd{color:var(--grigio)}
 /* mesi sotto Movimenti: griglia 4 x 3 allineata al testo delle voci (rientro = icona + spazio) */
