@@ -256,7 +256,11 @@ function salvaFattura(){
   if(fc)b.conto=fc.value||b.conto;if($('#f-rip'))b.rip=$('#f-rip').checked;
   if(!(b.prest>0)){toast('Scrivi l\'importo della prestazione');return}
   if(!b.dataInc){toast('Manca la data');return}
-  modifica(()=>{
+  modifica(()=>scriviFattura(b));
+  toast(b.id?'Fattura aggiornata':'Fattura salvata: incasso aggiunto in Movimenti',true);chiudi();
+}
+// scrive fattura + incasso (+ rimborso spese non imponibili) nell'archivio: la usano la finestra e la riga veloce della pagina Fatture
+function scriviFattura(b){
     const rec={n:b.n,data:b.data,tipo:b.tipo,rif:b.rif,prest:r2(b.prest),nonImp:r2(b.nonImp),rip:b.rip};
     let f;
     if(b.id){f=S.fatture.find(x=>x.id===b.id);Object.assign(f,rec)}else{f={id:nuovoId(),...rec};S.fatture.push(f)}
@@ -271,8 +275,7 @@ function salvaFattura(){
       if(!r){r={id:nuovoId(),fat:f.id,fatParte:'rimborso',nota:'',rip:false};S.movimenti.push(r)}
       Object.assign(r,{det:('RIMBORSO SPESE '+nomeTipo(f.tipo).toUpperCase()+' '+f.rif).trim(),data:b.dataInc,ok:b.incassata,eur:-f.nonImp,cat:'spese per attività',conto:b.conto,rip:b.rip});
     }else if(r) S.movimenti=S.movimenti.filter(x=>x!==r);
-  });
-  toast(b.id?'Fattura aggiornata':'Fattura salvata: incasso aggiunto in Movimenti',true);chiudi();
+    return f;
 }
 
 

@@ -111,10 +111,10 @@ function renderFatture(){
     return `<div class="ft-r ${x.inc?'':'prev'} ${x.fut?'fut':''} ${aperta?'aperta':''}" data-fat-apri="${f.id}" title="Clicca per il dettaglio dei calcoli">
       <span class="ft-n">${f.n}</span><span class="ft-s">${stato}</span>
       <span><i class="ft-tipo" style="--c:${coloreTipo(f.tipo)}">${esc(nomeTipo(f.tipo))}</i></span>
-      <span class="ft-c">${esc(f.rif||'—')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span></div>${det}`}).join('');
-  const tab=`<div class="ft-tab"><div class="ft-r h"><span>n.</span><span>data</span><span>tipo</span><span>cliente</span><span class="n">prestazione</span><span class="n" title="volume d'affari = prestazione + bollo">volume</span><span class="n" title="contributo integrativo Inarcassa 4%">integr. 4%</span><span class="n">lordo</span><span class="n" title="da accantonare per tasse e Inarcassa">accanton.</span><span class="n" title="lordo meno accantonamento">netto</span></div>
+      <span class="ft-c">${esc(f.rif||'—')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span><button type="button" class="ft-x" data-fat-x="${f.id}" title="Elimina la fattura n. ${f.n} e il suo incasso (poi puoi annullare)" aria-label="Elimina">✕</button></div>${det}`}).join('');
+  const tab=`<div class="ft-tab"><div class="ft-r h"><span>n.</span><span>data</span><span>tipo</span><span>cliente</span><span class="n">prestazione</span><span class="n" title="volume d'affari = prestazione + bollo">volume</span><span class="n" title="contributo integrativo Inarcassa 4%">integr. 4%</span><span class="n">lordo</span><span class="n" title="da accantonare per tasse e Inarcassa">accanton.</span><span class="n" title="lordo meno accantonamento">netto</span><span></span></div>
     <div class="ft-corpo">${righe||'<p class="vuoto">Nessuna fattura in questo anno.</p>'}</div>
-    <div class="ft-r tot"><span></span><span></span><span></span><span>${L.length} fatture</span><span class="n">${numIt(L.reduce((s,x)=>s+(+x.f.prest||0),0))}</span><span class="n">${numIt(vol)}</span><span class="n ft-i">${numIt(som(L,'integr'))}</span><span class="n">${numIt(lordo)}</span><span class="n ft-a">${numIt(acc)}</span><span class="n ft-nt">${numIt(netto)}</span></div></div>`;
+    <div class="ft-r tot"><span></span><span></span><span></span><span>${L.length} fatture</span><span class="n">${numIt(L.reduce((s,x)=>s+(+x.f.prest||0),0))}</span><span class="n">${numIt(vol)}</span><span class="n ft-i">${numIt(som(L,'integr'))}</span><span class="n">${numIt(lordo)}</span><span class="n ft-a">${numIt(acc)}</span><span class="n ft-nt">${numIt(netto)}</span><span></span></div></div>`;
   // mese per mese per tipo
   const perM=MESI3.map((n,i)=>{const r={n};tipiFat().forEach(([t])=>r[t]=L.filter(x=>meseDi(x.f.data)===i+1&&x.f.tipo===t).reduce((s,x)=>s+x.c.conBollo,0));r.tot=tipiFat().reduce((s,[t])=>s+r[t],0);return r});
   const maxM=Math.max(1,...perM.map(r=>r.tot)), oggiM=new Date().getFullYear()===a?new Date().getMonth()+1:0;
@@ -141,7 +141,7 @@ function renderFatture(){
     <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">una sola data per fattura e incasso · l'incasso si segna con la spunta</span></div>
     <div class="tq-kpi">${kpis}</div>
     <div class="ft-due">
-      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${tab}</section>
+      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${rigaNuovaFat(a)}${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
         <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab">${tipoH}${tipoR}</div></section>
@@ -150,7 +150,7 @@ function renderFatture(){
           <div id="fc-out"></div></section>
       </div>
     </div></div>`;
-  renderCalcFat();
+  renderCalcFat();preparaNuovaFat();
 }
 
 /* ---- Radames ---- */
