@@ -572,7 +572,7 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 .ft-x:hover,.ft-x:focus-visible{color:#fff !important;background:var(--rosso,#c4554d)}
 .ft-r.nuovo{animation:ft-nuovo 1.6s ease-out}
 @keyframes ft-nuovo{from{background:var(--giallo-ch)}to{background:transparent}}
-.ft-add{display:grid;grid-template-columns:auto 96px 100px minmax(110px,1fr) 100px 96px auto auto;gap:6px;align-items:center;margin:0 0 8px;padding:5px 6px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
+.ft-add{display:grid;grid-template-columns:auto 96px 100px minmax(110px,1fr) 100px auto auto;gap:6px;align-items:center;margin:0 0 8px;padding:5px 6px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
 .ft-add.riempito{background:var(--giallo-ch)}
 .ft-add input:not([type=checkbox]),.ft-add select{height:28px;border:1px solid var(--cella-bordo,var(--linea));background:var(--panna);border-radius:7px;padding:0 7px;font:inherit;font-size:var(--f-testo);min-width:0;width:100%}
 .ft-add input:focus,.ft-add select:focus{outline:2px solid var(--inchiostro);outline-offset:-1px;background:#fff}
