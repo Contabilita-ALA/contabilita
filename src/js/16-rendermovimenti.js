@@ -3,9 +3,9 @@ function renderMovimenti(){
   const catOpts=`<optgroup label="Riepiloghi della Home">${BOLLE.map(b=>`<option value="b:${b.id}">● ${esc(b.nome)}</option>`).join('')}</optgroup>`+S.gruppi.map(g=>`<option value="g:${g.id}">▸ ${esc(g.nome)} (gruppo)</option>`+S.categorie.filter(c=>c.gruppo===g.id).map(c=>`<option value="${esc(c.id)}">&nbsp;&nbsp;${esc(c.nome)}</option>`).join('')).join('')
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
+  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp(undefined,undefined,true)}</h1>
+  <div class="mov-col"><aside class="mov-lato" id="conti"></aside><div class="mov-dx">
   <div class="mov-testa" id="mov-testa">
-  <h1 class="tit-mov">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp(undefined,undefined,true)}</h1>
-  <div id="conti"></div>
   <div class="filtri">
     <select id="f-mese"><option value="">Tutti i mesi</option>${MESI.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}<optgroup label="Trimestri">${ROMANI.map((r,i)=>`<option value="q${i+1}">${r} trimestre</option>`).join('')}</optgroup></select>
     <select id="f-cat"><option value="">Tutte le categorie</option>${catOpts}</select>
@@ -25,6 +25,7 @@ function renderMovimenti(){
     <span style="--c:var(--salvia)">€ negativo = entrata</span>
   </div>
   <div class="totali" id="totali"></div>
+  </div></div>
   `;
   $('#f-mese').value=UI.mese;$('#f-cat').value=UI.cat;$('#f-conto').value=UI.conto;$('#f-stato').value=UI.stato;$('#f-nota').value=UI.nota;
   renderTabella();renderConti();renderMesi();preparaNuova();misuraTesta();
@@ -67,6 +68,7 @@ function misuraTesta(){
   if(top) r.setProperty('--top-h',top.offsetHeight+'px');
   const av=$('#avviso');if(av) r.setProperty('--avviso-h',av.offsetHeight+'px');
   if(te) r.setProperty('--testa-h',te.getBoundingClientRect().height+'px');
+  const ti=$('#mov-tit');if(ti) r.setProperty('--tit-h',ti.getBoundingClientRect().height+'px');
 }
 let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
 if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});

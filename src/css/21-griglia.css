@@ -49,4 +49,3 @@ body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height
 #main h1 .bd-stip>em{font:600 var(--f-piccolo) var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
 #main h1 .bd-stip>em:first-child{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.4px;color:var(--inchiostro)}
 .bd-stip>i{font:700 var(--f-testo) var(--font);color:var(--grigio)}.bd-stip [data-bolla-mov]{cursor:pointer}.bd-stip [data-bolla-mov]:hover{color:var(--inchiostro);text-decoration:underline}
-body:not(.mob) #main .mov-testa .info-mese.tgx.t7{margin-top:var(--g-spazio,12px)}

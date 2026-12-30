@@ -285,7 +285,9 @@ function infoMese(){
         cCo&&{id:cCo.id,cls:'coi',col:'var(--coi-forte)',label:'Cointestato',num:eN(coiV),sub:`tua metà <b>${eK(coiV*q)}</b>`,neg:coiV,coi:1,tip:`Conto cointestato ${quando}: ${euro(coiV)}, tua metà ${euro(coiV*q)}. Fuori dai totali. Clicca per vedere le sue voci nella lista.`}].filter(Boolean);
       // Variante A: una sola fila di riquadri bassi (titolo + cifra), barra sottile sul bordo in basso
       const st=(pag,prv,col)=>{const s=Math.max(pag+prv,0.01);return `<div class="tgx-bar"><i style="--b:${col};width:${Math.max(0,pag)/s*100}%"></i><i class="v" style="--b:${col};width:${Math.max(0,prv)/s*100}%"></i></div>`};
-      const tile=o=>`<div class="tgx-c ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col};flex:${o.fx||1}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="tgx-h"><span class="tgx-l">${o.label}</span>${o.pill||''}</div><div class="tgx-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="tgx-s">${o.sub||''}</div>${o.bar||`<div class="tgx-bar"><i style="--b:${o.col};width:100%"></i></div>`}</div>`;
+      // Paolo 30/12: riquadri in colonna a sinistra della lista (elenco: nome e riga piccola a sinistra, cifra a destra, pillola sotto)
+      const tile=o=>`<div class="mc-r ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="mc-h">${o.label}</div><div class="mc-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="mc-s">${o.sub||''}</div>${o.pill?`<div class="mc-p">${o.pill}</div>`:''}</div>`;
+      const tileRiga=o=>`<div class="tgx-c ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col};flex:${o.fx||1}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="tgx-h"><span class="tgx-l">${o.label}</span>${o.pill||''}</div><div class="tgx-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="tgx-s">${o.sub||''}</div>${o.bar||`<div class="tgx-bar"><i style="--b:${o.col};width:100%"></i></div>`}</div>`;
       const pillS=(cls,t)=>`<span class="im-st ${cls}">${t}</span>`;
       const tc=[
         tile({...conti[0],attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
@@ -297,9 +299,18 @@ function infoMese(){
         tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
         tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
-      const nC=(tc.match(/class="tgx-c /g)||[]).length, nM=(tm.match(/class="tgx-c /g)||[]).length;
-      return `<div class="info-mese tgx t7"><div class="tgx-g gc" style="--n:${nC}"><div class="tgx-r">${tc}</div></div>
-        <div class="tgx-g gm" style="--n:${nM}"><div class="tgx-r">${tm}</div></div></div>`;
+      // entrate, uscite e differenza di ogni conto nel periodo (pagati e previsti); i giroconti escono da un conto ed entrano nell'altro
+      const T={};for(const c of S.conti)T[c.id]={e:0,u:0};
+      for(const x of S.movimenti){if(annoDi(x.data)!==a||!mesiP.includes(meseDi(x.data)))continue;
+        if(x.giro){if(T[x.conto])T[x.conto].u+=x.eur;if(x.verso&&T[x.verso])T[x.verso].e+=x.eur;continue}
+        if(T[x.conto])x.eur<0?T[x.conto].e-=x.eur:T[x.conto].u+=x.eur}
+      if(cCo)T[cCo.id]={e:cAcc,u:cAdd};
+      const nomeC=c=>c===cUni?'Unicredit':c===carta?'Carte':c===cRev?'Revolut':c===cDep?'Deposito':c===cCo?'Cointestato':esc(c.nome);
+      const sg=(v,seg)=>Math.abs(v)<0.5?'–':seg+'\u00a0'+eK(Math.abs(v));
+      const pc=S.conti.filter(c=>T[c.id]).map(c=>{const t=T[c.id],d=t.e-t.u;
+        return `<div class="mc-cr${UI.conto===c.id?' sel':''}" style="--b:${c===cCo?'var(--coi-forte)':c===carta?'#8fc4a6':c.colore||'#ccc'}" ${c===cCo?'data-coi-mov="1"':`data-carte-mov="${c.id}"`} title="${esc(nomeC(c))}: entrate ${euro(t.e)}, uscite ${euro(t.u)}${c===cCo?' (versati e usciti dal cointestato)':''}, pagati e previsti. Clicca per vedere i suoi movimenti."><span>${nomeC(c)}</span><span class="e">${sg(t.e,'+')}</span><span class="u">${sg(t.u,'−')}</span><b class="${d<-0.5?'neg':''}">${Math.abs(d)<0.5?'0':sg(d,d>0?'+':'−')}</b></div>`}).join('');
+      return `<div class="info-mese mcol"><div class="mc-g">${tc}</div><div class="mc-g">${tm}</div>
+        <div class="mc-g mc-pc"><div class="mc-pt"><span>${mesiP.length===1?MESI[mF-1]:nomePeriodo(UI.mese)} per conto</span><em>entrate · uscite · differenza</em></div>${pc}</div></div>`;
     }
     return `<div class="info-mese tgm ${D.completo?'':'senza-stip'}">${cE}${cA}${cS}${cGr}${cCoi}</div>`;
   }
