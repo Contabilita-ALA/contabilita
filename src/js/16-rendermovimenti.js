@@ -98,7 +98,7 @@ function righeCoi(){ // movimenti del conto cointestato mostrati nella lista, fu
     .map(vistaCoi)
     .filter(r=>(!UI.stato||(UI.stato==='ok'?r.ok:!r.ok))&&(!UI.nota||r.nota===UI.nota)&&(!q||(r.det+' '+r.cat+' cointestato '+r.nota+' '+numIt(Math.abs(r.eur))).toLowerCase().includes(q)));
 }
-function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}}
+function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:!!c.rip}}
 function rigaCoiEdit(r,ON,OCC){
   const c=r.coi, nt=notaDi(r.nota), sig=esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO');
   return `<tr data-coi-id="${c.id}" class="coi-r ${r.ok?'':'prev'} ${nt&&nt.evidenzia?'div':''} ${SEL.has('c'+c.id)?'sel':''}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
@@ -110,7 +110,7 @@ function rigaCoiEdit(r,ON,OCC){
     <td class="c-cat" style="--g:var(--coi)"><select data-cf="cat">${sel(OCC,r.cat)}</select></td>
     <td><select class="sel-coi" data-cf="conto" title="Il cointestato resta fuori dai totali di questa pagina">${opzioniConto()}<option value="${idCoi()}" selected>${sig}</option></select></td>
     <td class="c-nota" style="width:140px${nt?';--g:'+nt.colore:''}"><select data-cf="nota">${sel(ON,r.nota)}</select></td>
-    <td class="c-chk"></td>
+    <td class="c-chk"><button class="tg tg-rip ${r.rip?'on':''}" data-coi-rip="${c.id}" title="${r.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!r.rip}">${SVG_RIP}</button></td>
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
 /* Paolo 1/12: uno "stacco" tra un gruppo e l'altro secondo l'ordine scelto (giorno, categoria, conto/carta, nota…), come sul telefono */

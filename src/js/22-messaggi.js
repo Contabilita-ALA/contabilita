@@ -105,6 +105,7 @@ document.addEventListener('click',e=>{
   const cpv=e.target.closest('#col-pop [data-col-v]');if(cpv){const inp=$('#col-pop')._inp;chiudiColori();scegliColore(inp,cpv.dataset.colV);return}
   if(e.target.closest('#col-pop [data-col-piu]')){const inp=$('#col-pop')._inp;chiudiColori();try{inp.showPicker()}catch(_){inp.click()}return}
   if($('#col-pop')&&!e.target.closest('#col-pop'))chiudiColori();
+  const crp=e.target.closest('[data-coi-rip]');if(crp){const c=S.cointestato.find(x=>x.id===+crp.dataset.coiRip);if(c)modifica(()=>c.rip=!c.rip);return}
   const cdl=e.target.closest('[data-coi-del]');if(cdl){const i=S.cointestato.findIndex(x=>x.id===+cdl.dataset.coiDel);if(i>=0)modifica(()=>S.cointestato.splice(i,1));return}
   const crv=e.target.closest('[data-carte-mov]');if(crv&&crv.dataset.carteMov){const id=crv.dataset.carteMov;Object.assign(UI,{pagina:'movimenti',conto:UI.conto===id?'':id,cat:'',nota:''});salvaUI();render();return}
   const cmv=e.target.closest('[data-coi-mov]');if(cmv){const id=idCoi();Object.assign(UI,{pagina:'movimenti',conto:UI.conto===id&&UI.pagina==='movimenti'?'':id,cat:'',nota:''});salvaUI();render();return}
