@@ -3,7 +3,7 @@
    sotto i prossimi pagamenti e le cose da fare. A destra: calendario del mese e la giornata scelta.
    Regole di Paolo: niente barre con la lineetta; incassato/previsto solo dal selettore in alto (qui conta quello scelto).
    Usa solo calcoli già esistenti (h3Dati, budStip, h3Anno, datiFatture, paMesi, calEventi): nessuna logica contabile nuova. */
-var PN_CAL=null, PN_GIORNO=null; // mese mostrato nel calendario e giorno scelto (solo per la sessione)
+var PN_CAL=null, PN_GIORNO=null, PD_PREV='sotto'; // PD_PREV: 'sotto' o 'lato' (dove sta il previsto, in piccolo) // mese mostrato nel calendario e giorno scelto (solo per la sessione)
 
 function renderPanoramica(){
   const X=h3Dati(), {a,m}=X, d=new Date(), nm=MESI[m-1], prev=pvBase()==='prev';
@@ -37,32 +37,37 @@ function renderPanoramica(){
       <strong class="pd-qq">Quanto posso ancora spendere?</strong><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
       <div class="pd-sts">${st('','1 · Dallo stipendio',dS-uS,`stipendio € ${n0(P.stip+rimb)} − fisse € ${n0(P.fisse)}`,uS,dS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
       ${st('ris','2 · Poi dai risparmi',ext-uR,'li tocchi quando lo stipendio è finito',uR,ext,ext<0.5&&uR>0.5?`fuori budget: € ${n0(uR)} presi dai risparmi`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:`€ ${n0(ext)}, non ancora toccati`)}</div></section>`;
-  const tl=(bg,att,tit,cifra,sub,neg)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></div>`;
+  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt pd-${PD_PREV}" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}${PD_PREV==='lato'&&pvs?pvs:''}</b>${PD_PREV!=='lato'&&pvs?pvs:''}<p class="pn-sub">${sub}</p></div>`;
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
   // colonna 2: il mese in corso
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
   const daP=mv(x=>!x.giro&&daUni(x)&&!x.ok&&x.eur>0&&['fisse','variabili'].includes(bollaMov(x))).reduce((s,x)=>s+x.eur,0);
-  const carta=X.conti.find(r=>r.carta);
+  const carta=X.corr?X.conti.find(r=>r.carta):(()=>{const C=contiVisibili().filter(c=>c.tipo==='carta');if(!C.length)return null; // Paolo 30/12: anche fuori dall'anno in corso
+    return {cifra:S.movimenti.filter(x=>!x.giro&&C.some(c=>c.id===x.conto)&&annoDi(x.data)===a&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0)}})();
+  // Paolo 30/12: in grande l'effettivo (fatto, incassato), accanto o sotto in piccolo il previsto
+  const okM=mv(x=>x.ok&&!x.giro&&daUni(x)&&x.eur>0&&((bollaMov(x)==='variabili'&&!diCoppia(x))||bollaMov(x)==='fisse')).reduce((s,x)=>s+x.eur,0);
+  const LFi=LF.filter(x=>x.inc), sFi=(L,k)=>L.reduce((s,x)=>s+x.c[k],0);
+  const pv=(eff,tot)=>Math.abs(tot-eff)<0.5?'':(PD_PREV==='lato'?`<small class="pd-pv"> / ${e0(tot)}</small>`:`<small class="pd-pv">previsti ${e0(tot)}</small>`);
   const k2=qb('pd-q2',X.corr?`Come sta andando ${nm}?`:`${nm[0].toUpperCase()+nm.slice(1)} ${a}`,[
-    tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}"`,'Entrate',e0(eM),!prev&&MM.eV>0.5?`+ € ${n0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui € ${n0(MM.eV)} attese`:'tutte incassate'),
-    tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(fisM+vl),'fisse + variabili'),
+    tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}: incassate e, in piccolo, comprese le attese"`,'Entrate',e0(MM.eP),MM.eV>0.5?'già incassate':'tutte incassate',0,pv(MM.eP,MM.eP+MM.eV)),
+    tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(okM),'fisse + variabili pagate',0,pv(okM,fisM+vl)),
     tl('cappuccino-ch',`data-pag="calendario" title="Spese di ${nm} segnate ma non ancora pagate"`,'Da pagare',e0(daP),daP>0.5?'segnate, non pagate':'niente in sospeso'),
     tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit"`,'Carte Unicredit',carta?e0(carta.cifra):'—',`escono a ${mProx}`)]);
   // colonna 3: l'anno
   const A3=h3Anno(X);
   const k3a=qb('pd-q3',`Come va il ${a}?`,[
-    tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(A3.vol),pvBase()==='prev'?'con le previste':'già incassate'),
-    tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(A3.netto),'tolte le tasse'),
+    tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(sFi(LFi,'conBollo')),'già incassato',0,pv(sFi(LFi,'conBollo'),sFi(LF,'conBollo'))),
+    tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(sFi(LFi,'netto')),'tolte le tasse',0,pv(sFi(LFi,'netto'),sFi(LF,'netto'))),
     tl('cappuccino-ch','data-pag="trimestre" title="Spostato sul Revolut per tasse e Inarcassa"','Accantonato',e0(A3.spo),`di € ${n0(A3.acc)} dovuti`),
     tl('giallo-ch','data-pag="trimestre" title="Stipendio − spese dei trimestri, finora"','Risparmio',e0(A3.ris),'stipendio − spese',A3.ris<-0.5)]);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
-  const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
+  const CR=(X.corr?X.conti.filter(r=>!r.carta):contiVisibili().filter(c=>c.tipo!=='carta').map(c=>({c,cifra:null}))).map(r=>({...r,k:chiave(r.c)})); // Paolo 30/12: nel 2027 le righe restano, senza la cifra di oggi
   const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
   const fineV=k=>D0&&k?D0.fine[k]:null;
   const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
       <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>12 mesi</span></div>
-      ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra<-0.5?'neg':''}">${e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
+      ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
       <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+\u00a0':'−\u00a0'}${e0(Math.abs(X.tuoi-ini))} da gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
   // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
   const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;

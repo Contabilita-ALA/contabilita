@@ -128,3 +128,7 @@ body.mob .pn{display:flex;flex-direction:column;height:auto}
 @media (max-height:760px){.pd-qt{padding:8px 11px}.pd-qt .pn-big{margin-top:3px}}
 .pd-q1.s1 .pd-st>small:not(.g){display:none}.pd-q1.s1 .pd-st{padding:7px 11px}.pd-q1.s1{gap:3px}.pd-q1.s2 .pd-st small.g{display:none}
 .pn.pd-s .pd-qt{padding:7px 10px}.pn.pd-s .pd-qt .pn-big{font-size:18px;margin-top:2px}.pn.pd-s .pd-qt .pn-sub{margin-top:1px;font-size:11px}.pn.pd-s .pd-qg{gap:6px}.pn.pd-s .pd-qb{gap:6px}
+/* 30/12 Paolo: effettivo in grande, previsto in piccolo (sotto o accanto dopo una /) */
+.pd-qt .pd-pv{font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pd-sotto .pd-pv{display:block;margin-top:1px}
+.pd-lato .pn-big .pd-pv{font-size:13px;letter-spacing:0}
