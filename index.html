@@ -4340,6 +4340,65 @@ body:not(.mob) .mov-testa{margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--
 body:not(.mob) .t4-c .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Annuario: la nota sotto l'anno prossimo va a capo invece di finire sotto la prima colonna */
 body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height:1.15}
+/* Paolo 30/12: testa Movimenti con 7 riquadri della stessa larghezza (5 conti + Entrate + Per attività) */
+.info-mese.tgx.t7{flex-wrap:nowrap}
+.info-mese.tgx.t7 .tgx-g{flex:var(--n,1) 1 0 !important;min-width:0}
+.info-mese.tgx.t7 .tgx-c{flex:1 1 0 !important;min-width:0;padding:8px 16px 11px}
+.info-mese.tgx.t7 .tgx-n b{font-size:calc(var(--f-cifra)*1.08)}
+/* Stipendio del mese dentro la pillola di Sfori/Restano */
+.bd-disp.bd-con{padding:4px 5px 4px 16px;gap:14px}
+.bd-stip{display:flex;align-items:baseline;gap:8px;white-space:nowrap;color:var(--inchiostro)}
+
+.bd-stip>b{font:700 var(--f-testo) var(--font)}
+.bd-disp.bd-con>b{order:2}
+#main h1 .bd-stip>em{font:600 var(--f-piccolo) var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
+#main h1 .bd-stip>em:first-child{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.4px;color:var(--inchiostro)}
+.bd-stip>i{font:700 var(--f-testo) var(--font);color:var(--grigio)}.bd-stip [data-bolla-mov]{cursor:pointer}.bd-stip [data-bolla-mov]:hover{color:var(--inchiostro);text-decoration:underline}
+
+/* Paolo 30/12: Movimenti con i riquadri dei conti in colonna a sinistra; filtri, riga Nuovo e lista a destra */
+body:not(.mob) #main h1.tit-mov{position:sticky;top:calc(var(--top-h,58px) / var(--mz,1));z-index:16;background:var(--panna);margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--g-margine)) / var(--mz,1)) 0;padding:16px var(--g-margine) 12px}
+.mov-col{display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:var(--g-spazio,12px);align-items:start}
+.mov-lato{position:sticky;top:calc(var(--lato-top,120px) / var(--mz,1));z-index:5}
+.mov-dx{min-width:0}
+body:not(.mob) .mov-dx .mov-testa{top:calc((var(--top-h,58px) + var(--tit-h,60px)) / var(--mz,1));margin:0;padding:0 0 8px}
+.mov-dx .tabwrap.mov-tab{overflow:clip}
+.mov-dx .mov-tab th{top:calc((var(--top-h,58px) + var(--tit-h,60px) + var(--testa-h,120px)) / var(--mz,1))}
+.mov-dx .mv-add-h{display:none}
+.info-mese.mcol{display:flex;flex-direction:column;gap:var(--g-spazio,12px);background:none;border:0;box-shadow:none;padding:0;margin:0}
+.mc-g{background:#fff;border-radius:var(--g-raggio,18px);overflow:hidden;box-shadow:var(--ombra-card,none)}
+.mc-r{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h n" "s p";column-gap:12px;row-gap:2px;align-items:baseline;padding:10px 18px 10px 24px;border-top:1px solid rgba(0,0,0,.08);cursor:pointer}
+.mc-r:first-child{border-top:0}
+.mc-r::before{content:"";position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--b)}
+.mc-r:hover{background:color-mix(in srgb,var(--b) 14%,#fff)}.mc-r.sel{background:color-mix(in srgb,var(--b) 30%,#fff)}
+.mc-h{grid-area:h;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.mc-n{grid-area:n;text-align:right}.mc-n b{font:700 var(--f-medio)/1.2 var(--font-titoli);white-space:nowrap}.mc-n b.neg{color:var(--rosso)}
+.mc-s{grid-area:s;font-size:var(--f-piccolo);color:var(--grigio);white-space:nowrap}.mc-s b{color:var(--inchiostro)}
+.mc-p{grid-area:p;text-align:right}.mc-p .im-st{display:inline-block;padding:1px 7px;font-size:var(--f-mini)}
+.mc-pc{padding:4px 0 8px}
+.mc-pt{display:flex;flex-direction:column;padding:10px 18px 6px}.mc-pt span{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.4px}.mc-pt em{font-style:normal;font-size:var(--f-mini);color:var(--grigio)}
+.mc-cr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 62px;gap:6px;align-items:baseline;padding:5px 16px 5px 24px;font-size:var(--f-piccolo);font-variant-numeric:tabular-nums;cursor:pointer}
+.mc-cr::before{content:"";position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--b)}
+.mc-cr:hover{background:color-mix(in srgb,var(--b) 14%,#fff)}.mc-cr.sel{background:color-mix(in srgb,var(--b) 30%,#fff)}
+.mc-cr>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-cr .e,.mc-cr .u,.mc-cr b{text-align:right;white-space:nowrap}.mc-cr .e{color:var(--verde)}.mc-cr .u{color:var(--grigio)}.mc-cr b.neg{color:var(--rosso)}
+/* la lista a destra è più stretta: colonne fisse più strette, il dettaglio prende il resto */
+.mov-dx table.mov{min-width:0}
+.mov-dx table.mov th:nth-child(1){width:52px}.mov-dx table.mov th:nth-child(2){width:74px}.mov-dx table.mov th:nth-child(3){width:auto}
+.mov-dx table.mov th:nth-child(4){width:40px}.mov-dx table.mov th:nth-child(5){width:100px}.mov-dx table.mov th:nth-child(6){width:19%}
+.mov-dx table.mov th:nth-child(7){width:12%}.mov-dx table.mov th:nth-child(8){width:104px}.mov-dx table.mov th:nth-child(9){width:40px}.mov-dx table.mov th:nth-child(10){width:62px}
+/* Stipendio del mese in cima alla colonna: stipendio − fisse − variabili = Sfori/Restano */
+.mc-st{padding:6px 0 0}
+.mc-sr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 18px;font-size:var(--f-piccolo);white-space:nowrap}
+.mc-sr.t{padding-top:8px;padding-bottom:6px}.mc-sr.t span{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.4px}.mc-sr.t b{font:700 var(--f-medio) var(--font-titoli)}
+.mc-sr span{color:var(--grigio)}.mc-sr span i{font-style:normal;display:inline-block;width:14px;font-weight:700}.mc-sr b{font-weight:700;font-variant-numeric:tabular-nums}
+.mc-sr[data-bolla-mov]{cursor:pointer}.mc-sr[data-bolla-mov]:hover{background:var(--panna)}.mc-sr.sel{background:var(--salvia-ch)}
+.mc-se{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px 18px;border-top:1px solid rgba(0,0,0,.08)}
+.mc-se>span{color:var(--grigio);font-weight:700;width:14px}
+.mc-se>b{flex:1;text-align:center;font:700 var(--f-testo) var(--font);color:#fff;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.mc-st.ok .mc-se{background:var(--salvia-ch)}.mc-st.ok .mc-se>b{background:var(--verde)}
+.mc-st.att .mc-se{background:var(--giallo-ch)}.mc-st.att .mc-se>b{background:var(--ambra)}
+.mc-st.no .mc-se{background:var(--corallo-ch)}.mc-st.no .mc-se>b{background:var(--rosso)}
+.mc-se .ps-q{font-style:normal;margin-left:6px;background:#fff;color:var(--rosso);border-radius:999px;padding:0 7px;font-size:var(--f-mini)}.mc-se.perche{cursor:pointer}
 
 </style>
 </head>
@@ -6689,9 +6748,9 @@ function renderMovimenti(){
   const catOpts=`<optgroup label="Riepiloghi della Home">${BOLLE.map(b=>`<option value="b:${b.id}">● ${esc(b.nome)}</option>`).join('')}</optgroup>`+S.gruppi.map(g=>`<option value="g:${g.id}">▸ ${esc(g.nome)} (gruppo)</option>`+S.categorie.filter(c=>c.gruppo===g.id).map(c=>`<option value="${esc(c.id)}">&nbsp;&nbsp;${esc(c.nome)}</option>`).join('')).join('')
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
+  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span></h1>
+  <div class="mov-col"><aside class="mov-lato" id="conti"></aside><div class="mov-dx">
   <div class="mov-testa" id="mov-testa">
-  <h1 class="tit-mov">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp()}</h1>
-  <div id="conti"></div>
   <div class="filtri">
     <select id="f-mese"><option value="">Tutti i mesi</option>${MESI.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}<optgroup label="Trimestri">${ROMANI.map((r,i)=>`<option value="q${i+1}">${r} trimestre</option>`).join('')}</optgroup></select>
     <select id="f-cat"><option value="">Tutte le categorie</option>${catOpts}</select>
@@ -6711,6 +6770,7 @@ function renderMovimenti(){
     <span style="--c:var(--salvia)">€ negativo = entrata</span>
   </div>
   <div class="totali" id="totali"></div>
+  </div></div>
   `;
   $('#f-mese').value=UI.mese;$('#f-cat').value=UI.cat;$('#f-conto').value=UI.conto;$('#f-stato').value=UI.stato;$('#f-nota').value=UI.nota;
   renderTabella();renderConti();renderMesi();preparaNuova();misuraTesta();
@@ -6753,6 +6813,10 @@ function misuraTesta(){
   if(top) r.setProperty('--top-h',top.offsetHeight+'px');
   const av=$('#avviso');if(av) r.setProperty('--avviso-h',av.offsetHeight+'px');
   if(te) r.setProperty('--testa-h',te.getBoundingClientRect().height+'px');
+  const ti=$('#mov-tit');if(ti) r.setProperty('--tit-h',ti.getBoundingClientRect().height+'px');
+  // colonna dei conti più alta dello schermo: scorre con la pagina finché si vede il fondo, poi resta ferma
+  const la=$('.mov-lato');if(la&&ti&&top){const g=typeof gzVis==='function'?gzVis()||1:1,h=la.getBoundingClientRect().height/g,t=top.offsetHeight+ti.getBoundingClientRect().height/g;
+    r.setProperty('--lato-top',Math.min(t,innerHeight/g-h-12)+'px')}
 }
 let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
 if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});
@@ -7083,7 +7147,8 @@ function coppiaMedia(a){ // variabili di coppia al mese, media dei mesi chiusi (
   let s=0;for(let k=1;k<=n;k++)s+=speseUni(aa,[k],'coppia').pag;return Math.max(0,s/n)}
 // Paolo 26/11: "al 85%" → "all'85%" (anche 8%, 11%, 80-89%)
 function alPerc(f){const n=Math.round(f*100);return (n===8||n===11||(n>=80&&n<=89)?"all'":'al ')+n+'%'}
-function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23/11): mese di oggi, sopra la colonna del mese
+function badgeDisp(aa,mm,conStip){ // conStip (Movimenti, Paolo 30/12): lo Stipendio del mese sta dentro la pillola, prima di Sfori/Restano
+ // Movimenti: anno e periodo guardati; Home (Paolo 23/11): mese di oggi, sopra la colonna del mese
   const a=aa??S.anno, mesi=mm||mesiSel(UI.mese)||[1,2,3,4,5,6,7,8,9,10,11,12];
   let bud=0,manca=0;const mesiB=[];for(const m of mesi){const n=nettoTrim(a,Math.ceil(m/3)-1);if(n==null)manca++;else{bud+=n/3;mesiB.push(m)}}
   if(!mesiB.length) return '';
@@ -7097,8 +7162,17 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const nomeBud=mesi.length===1?'Stipendio del mese':mesi.length===3?'Stipendio del trimestre':'Stipendi dell\'anno';
   // Paolo 25/12: quando sfori resta solo la pillola "Sfori di … perché?"; il conto (stipendio, giroconti, spese) è nella finestra che si apre al clic
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
-  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
-    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b>${pq?'':`<span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span>`}</span>`;
+  const tt=`Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}`;
+  if(conStip==='col'){ // Paolo 30/12: in cima alla colonna dei conti, il conto scritto in verticale
+    const sb=id=>mov.filter(x=>bollaMov(x)===id).reduce((t,x)=>t+x.eur,0),eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,''),fF=sb('fisse'),fV=sb('variabili');
+    return `<div class="mc-g mc-st ${cls}" title="${tt}"><div class="mc-sr t"><span>${nomeBud}</span><b>${euro(bud)}</b></div>
+      <div class="mc-sr${UI.cat==='b:fisse'?' sel':''}" data-bolla-mov="fisse"><span><i>−</i>fisse</span><b>${eK(fF)}</b></div>
+      <div class="mc-sr${UI.cat==='b:variabili'?' sel':''}" data-bolla-mov="variabili"><span><i>−</i>variabili</span><b>${eK(fV)}</b></div>
+      <div class="mc-se${pq?` perche" data-perche="${mesiB.join(',')}`:''}"><span>=</span><b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b></div></div>`}
+  return `<span class="bd-disp ${conStip?'bd-con ':''}${cls}${pq}" title="${tt}">
+    ${conStip?(()=>{const sb=id=>mov.filter(x=>bollaMov(x)===id).reduce((t,x)=>t+x.eur,0),eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,'');
+      const fF=sb('fisse'), fV=sb('variabili');
+      return `<span class="bd-stip"><em>${nomeBud}</em><b>${euro(bud)}</b><i>−</i><em data-bolla-mov="fisse" title="Fisse ${euro(fF)}">fisse</em><b>${eK(fF)}</b><i>−</i><em data-bolla-mov="variabili" title="Variabili ${euro(fV)}">variabili</em><b>${eK(fV)}</b><i>=</i></span>`})():''}<b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b>${pq||conStip?'':`<span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span>`}</span>`;
 }
 function infoMese(){
   const a=S.anno, m=mesiSel(UI.mese), B=sommeBolle(a,m);
@@ -7274,27 +7348,32 @@ function infoMese(){
         cCo&&{id:cCo.id,cls:'coi',col:'var(--coi-forte)',label:'Cointestato',num:eN(coiV),sub:`tua metà <b>${eK(coiV*q)}</b>`,neg:coiV,coi:1,tip:`Conto cointestato ${quando}: ${euro(coiV)}, tua metà ${euro(coiV*q)}. Fuori dai totali. Clicca per vedere le sue voci nella lista.`}].filter(Boolean);
       // Variante A: una sola fila di riquadri bassi (titolo + cifra), barra sottile sul bordo in basso
       const st=(pag,prv,col)=>{const s=Math.max(pag+prv,0.01);return `<div class="tgx-bar"><i style="--b:${col};width:${Math.max(0,pag)/s*100}%"></i><i class="v" style="--b:${col};width:${Math.max(0,prv)/s*100}%"></i></div>`};
-      const tile=o=>`<div class="tgx-c ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col};flex:${o.fx||1}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="tgx-h"><span class="tgx-l">${o.label}</span>${o.pill||''}</div><div class="tgx-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="tgx-s">${o.sub||''}</div>${o.bar||`<div class="tgx-bar"><i style="--b:${o.col};width:100%"></i></div>`}</div>`;
+      // Paolo 30/12: riquadri in colonna a sinistra della lista (elenco: nome e riga piccola a sinistra, cifra a destra, pillola sotto)
+      const tile=o=>`<div class="mc-r ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="mc-h">${o.label}</div><div class="mc-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="mc-s">${o.sub||''}</div>${o.pill?`<div class="mc-p">${o.pill}</div>`:''}</div>`;
+      const tileRiga=o=>`<div class="tgx-c ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col};flex:${o.fx||1}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="tgx-h"><span class="tgx-l">${o.label}</span>${o.pill||''}</div><div class="tgx-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="tgx-s">${o.sub||''}</div>${o.bar||`<div class="tgx-bar"><i style="--b:${o.col};width:100%"></i></div>`}</div>`;
       const pillS=(cls,t)=>`<span class="im-st ${cls}">${t}</span>`;
       const tc=[
-        tile({...conti[0],fx:1.25,attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
-        carta&&tile({cls:'car',col:'#8fc4a6',fx:1.05,label:`Carte ${mesiP.length===1?MESI3[mF-1]:''}`,num:eN(cC.pag),sub:mesiP.length===1?`esce a ${MESI3[mF%12]}`:'',attr:`data-carte-mov="${carta.id}"`,sel:UI.conto===carta.id,
+        tile({...conti[0],attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
+        carta&&tile({cls:'car',col:'#8fc4a6',label:`Carte ${mesiP.length===1?MESI3[mF-1]:''}`,num:eN(cC.pag),sub:mesiP.length===1?`esce a ${MESI3[mF%12]}`:'',attr:`data-carte-mov="${carta.id}"`,sel:UI.conto===carta.id,
           pill:cC.prv>0.5?pillS('att','+\u00a0'+eK(cC.prv)):'',bar:st(cC.pag,cC.prv,'#8fc4a6'),tip:`Spese con le carte Unicredit: registrate ${euro(cC.pag)}${cC.prv>0.5?`, previste ${euro(cC.prv)}`:''}. Escono dal conto il mese dopo. Clicca per vederle.`}),
-        ...conti.slice(1).map(o=>tile({...o,fx:o.coi?1.15:1,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+\u00a0':'−\u00a0')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
+        ...conti.slice(1).map(o=>tile({...o,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+\u00a0':'−\u00a0')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
       const xE=B.entrate, xF=B.fiscali, tA2=xF.pag+xF.prv, fu2=speseUni(a,mesiP,'fiscali'), uF2=fu2.pag+fu2.prv, limA2=D.rev+uF2, dA2=limA2-tA2;
       const tm=[
         tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
-        tile({cls:'acc',col:'#bab8ac',fx:1.2,label:'Accantonare',num:eN(B.accPag),pill:`<span class="im-perc tg-perc">${perc}%</span>`,sub:B.accPrv>0.5?`+ ${eK(B.accPrv)} previsti`:'sulle entrate',bar:st(B.accPag,B.accPrv,'#bab8ac'),tip:`Il ${perc}% delle entrate incassate: ${euro(B.accPag)}; con le previste ${euro(acc)}. Da spostare sul Revolut.`}),
-        D.completo?(()=>{const F=FU,V=VU,bF=SP[0],bV=SP[1],tF=F.pag+F.prv,tV=V.pag+V.prv,tt=tF+tV,lim=D.bud,sc=Math.max(lim,tt,1),d=lim-tt,w=x=>Math.max(0,x)/sc*100;
-          return tile({cls:'stp',col:'#9ec3e6',fx:1.9,label:`Stipendio del ${perT}`,num:`${eN(tt)}<span class="tgx-di">di ${eK(lim)}</span>`,sub:`<span data-bolla-mov="fisse">fisse <b>${eK(tF)}</b></span> · <span data-bolla-mov="variabili">variabili <b>${eK(tV)}</b></span>`,
-            pill:d>=-0.5?pillS('ok','restano '+eK(d)):pillS('no','sfori '+eK(-d)),sel:UI.cat==='b:fisse'||UI.cat==='b:variabili',
-            bar:`<div class="tgx-bar"><i style="--b:${bF.colore};width:${w(F.pag)}%"></i><i class="v" style="--b:${bF.colore};width:${w(F.prv)}%"></i><i style="--b:${bV.colore};width:${w(V.pag)}%"></i><i class="v" style="--b:${bV.colore};width:${w(V.prv)}%"></i></div>`,
-            tip:`Stipendio = netto del trimestre precedente ÷ 3: ${euro(lim)}. Spese fisse ${euro(tF)} (da pagare ${euro(F.prv)}) e variabili ${euro(tV)} da Unicredit, pagate e previste.`})})()
-          :SP.slice(0,2).map(b=>{const x=B[b.id];return tile({col:b.colore,label:esc(b.nome),num:eN(x.pag+x.prv),bar:st(x.pag,x.prv,b.colore),attr:`data-bolla-mov="${b.id}"`,sel:UI.cat==='b:'+b.id,tip:esc(b.spiega)})}).join(''),
-        tile({cls:'att',col:bA.colore,fx:1.45,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
+        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
-      return `<div class="info-mese tgx"><div class="tgx-g gc"><div class="tgx-gh"><span>Conti</span><em>${quando}</em></div><div class="tgx-r">${tc}</div></div>
-        <div class="tgx-g gm"><div class="tgx-gh"><span>${mesiP.length===1?MESI[mF-1]:'Periodo'}</span><em>spese pagate <b>${eK(spPag)}</b>${spPrv>0.5?` · in tutto <b>${eK(spese)}</b>`:''}</em></div><div class="tgx-r">${tm}</div></div></div>`;
+      // entrate, uscite e differenza di ogni conto nel periodo (pagati e previsti); i giroconti escono da un conto ed entrano nell'altro
+      const T={};for(const c of S.conti)T[c.id]={e:0,u:0};
+      for(const x of S.movimenti){if(annoDi(x.data)!==a||!mesiP.includes(meseDi(x.data)))continue;
+        if(x.giro){if(T[x.conto])T[x.conto].u+=x.eur;if(x.verso&&T[x.verso])T[x.verso].e+=x.eur;continue}
+        if(T[x.conto])x.eur<0?T[x.conto].e-=x.eur:T[x.conto].u+=x.eur}
+      if(cCo)T[cCo.id]={e:cAcc,u:cAdd};
+      const nomeC=c=>c===cUni?'Unicredit':c===carta?'Carte':c===cRev?'Revolut':c===cDep?'Deposito':c===cCo?'Cointestato':esc(c.nome);
+      const sg=(v,seg)=>Math.abs(v)<0.5?'–':seg+'\u00a0'+eK(Math.abs(v));
+      const pc=S.conti.filter(c=>T[c.id]).map(c=>{const t=T[c.id],d=t.e-t.u;
+        return `<div class="mc-cr${UI.conto===c.id?' sel':''}" style="--b:${c===cCo?'var(--coi-forte)':c===carta?'#8fc4a6':c.colore||'#ccc'}" ${c===cCo?'data-coi-mov="1"':`data-carte-mov="${c.id}"`} title="${esc(nomeC(c))}: entrate ${euro(t.e)}, uscite ${euro(t.u)}${c===cCo?' (versati e usciti dal cointestato)':''}, pagati e previsti. Clicca per vedere i suoi movimenti."><span>${nomeC(c)}</span><span class="e">${sg(t.e,'+')}</span><span class="u">${sg(t.u,'−')}</span><b class="${d<-0.5?'neg':''}">${Math.abs(d)<0.5?'0':sg(d,d>0?'+':'−')}</b></div>`}).join('');
+      return `<div class="info-mese mcol">${badgeDisp(undefined,undefined,'col')}<div class="mc-g">${tc}</div><div class="mc-g">${tm}</div>
+        <div class="mc-g mc-pc"><div class="mc-pt"><span>${mesiP.length===1?MESI[mF-1]:nomePeriodo(UI.mese)} per conto</span><em>entrate · uscite · differenza</em></div>${pc}</div></div>`;
     }
     return `<div class="info-mese tgm ${D.completo?'':'senza-stip'}">${cE}${cA}${cS}${cGr}${cCoi}</div>`;
   }

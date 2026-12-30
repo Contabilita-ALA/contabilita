@@ -35,3 +35,17 @@ body:not(.mob) .mov-testa{margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--
 body:not(.mob) .t4-c .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Annuario: la nota sotto l'anno prossimo va a capo invece di finire sotto la prima colonna */
 body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height:1.15}
+/* Paolo 30/12: testa Movimenti con 7 riquadri della stessa larghezza (5 conti + Entrate + Per attività) */
+.info-mese.tgx.t7{flex-wrap:nowrap}
+.info-mese.tgx.t7 .tgx-g{flex:var(--n,1) 1 0 !important;min-width:0}
+.info-mese.tgx.t7 .tgx-c{flex:1 1 0 !important;min-width:0;padding:8px 16px 11px}
+.info-mese.tgx.t7 .tgx-n b{font-size:calc(var(--f-cifra)*1.08)}
+/* Stipendio del mese dentro la pillola di Sfori/Restano */
+.bd-disp.bd-con{padding:4px 5px 4px 16px;gap:14px}
+.bd-stip{display:flex;align-items:baseline;gap:8px;white-space:nowrap;color:var(--inchiostro)}
+
+.bd-stip>b{font:700 var(--f-testo) var(--font)}
+.bd-disp.bd-con>b{order:2}
+#main h1 .bd-stip>em{font:600 var(--f-piccolo) var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
+#main h1 .bd-stip>em:first-child{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.4px;color:var(--inchiostro)}
+.bd-stip>i{font:700 var(--f-testo) var(--font);color:var(--grigio)}.bd-stip [data-bolla-mov]{cursor:pointer}.bd-stip [data-bolla-mov]:hover{color:var(--inchiostro);text-decoration:underline}
