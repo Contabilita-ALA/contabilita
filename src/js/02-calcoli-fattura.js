@@ -51,6 +51,8 @@ function carica(){
   if(UI.cat==='b:rate')UI.cat='b:variabili';
 }
 function salva(){
+  let nr=0;try{nr=allineaRipetute()}catch(e){console.warn('ripetute',e)} // Paolo 30/12: le voci ↻ arrivano subito nell'anno dopo
+  if(nr)setTimeout(()=>toast(nr===1?'Ricopiata come prevista nell\'anno dopo (si ripete ogni anno)':`Ricopiate ${nr} voci come previste nell'anno dopo (si ripetono ogni anno)`,true),0);
   salvataggioOk=lsSet(CHIAVE,JSON.stringify(S));
   ultimoSalvataggio=new Date();
   renderSalvato();

@@ -41,7 +41,7 @@ function rigaCoi(r,ON,OCC){
     <td class="mv-c" data-ed="cat"><i class="sw" style="--c:var(--coi)"></i>${esc(r.cat.toLowerCase())}</td>
     <td class="mv-k" data-ed="conto" title="Il cointestato resta fuori dai totali di questa pagina">${sig}</td>
     <td class="mv-n" data-ed="nota">${r.nota?`<span class="mv-nota"${nt?` style="--c:${nt.colore}"`:''}>${esc(r.nota.toLowerCase())}</span>`:''}</td>
-    <td class="c-chk"></td>
+    <td class="c-chk"><button class="tg tg-rip ${r.rip?'on':''}" data-coi-rip="${c.id}" title="${r.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!r.rip}">${SVG_RIP}</button></td>
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
 // chiave di riga: numero per i movimenti, 'c'+id per le voci del cointestato

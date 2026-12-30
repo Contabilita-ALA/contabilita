@@ -178,7 +178,7 @@ const SVG_PREV='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="
 const SVG_RIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>';
 function btnStato(m){const e=m.eur<0&&!m.giro;
   return `<button class="tg tg-ok ${m.ok?'on':''}" data-tog="ok" title="${m.ok?(e?'Incassata':'Pagata')+' · clicca per segnarla come prevista':'Prevista · clicca quando '+(e?'la incassi':'la paghi')}" aria-pressed="${m.ok}">${m.ok?SVG_OK:SVG_PREV}</button>`}
-function btnRip(m){return `<button class="tg tg-rip ${m.rip?'on':''}" data-tog="rip" title="${m.rip?'Si ripete: verrà ricopiata nell\'anno nuovo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!m.rip}">${SVG_RIP}</button>`}
+function btnRip(m){return `<button class="tg tg-rip ${m.rip?'on':''}" data-tog="rip" title="${m.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!m.rip}">${SVG_RIP}</button>`}
 function chipAltri(m){
   if(m.giro)return '';
   if(m.altri){const r=rimborsatoDi(m.id), tutto=r>=m.eur-0.005;return `<button type="button" class="chip-alt ${tutto?'ok':''}" data-act="modifica" title="Anticipata per ${esc(m.altri)}: fuori dal budget. ${r>0.005?'Rimborsati '+euro(r)+' su '+euro(m.eur):'Nessun rimborso ancora segnato'}">per ${esc(m.altri)}${tutto?' ✓':''}</button>`}

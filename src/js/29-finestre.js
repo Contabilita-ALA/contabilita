@@ -25,7 +25,7 @@ function disegnaFinestraD(){
       <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
     </div>
-    <div class="fin2-op">${FIN_SW('m-ok',b.ok,b.tipo==='entrata'?'Incassata':'Pagata','Spenta = prevista')}${FIN_SW('m-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+    <div class="fin2-op">${FIN_SW('m-ok',b.ok,b.tipo==='entrata'?'Incassata':'Pagata','Spenta = prevista')}${FIN_SW('m-rip',b.rip,'Ogni anno','Si ricopia come prevista nell\'anno dopo')}</div>
     ${altri}
    </div>
    <div class="fin2-dx">
@@ -89,7 +89,7 @@ function disegnaFatturaD(){
       <label>Incasso sul conto<select id="f-conto">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
       <label title="Spese anticipate per il cliente: diritti, visure, Sister…">Spese non imponibili<input id="f-nonimp" inputmode="decimal" placeholder="0,00" value="${b.nonImp?numIt(b.nonImp):''}"></label>
     </div>
-    <div class="fin2-op">${FIN_SW('f-inc',b.incassata,'Incassata','Spenta = prevista: in Movimenti resta grigia')}${FIN_SW('f-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+    <div class="fin2-op">${FIN_SW('f-inc',b.incassata,'Incassata','Spenta = prevista: in Movimenti resta grigia')}${FIN_SW('f-rip',b.rip,'Ogni anno','Si ricopia come prevista nell\'anno dopo')}</div>
    </div>
    <div class="fin2-dx">
     <button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>

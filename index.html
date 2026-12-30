@@ -4561,6 +4561,8 @@ function carica(){
   if(UI.cat==='b:rate')UI.cat='b:variabili';
 }
 function salva(){
+  let nr=0;try{nr=allineaRipetute()}catch(e){console.warn('ripetute',e)} // Paolo 30/12: le voci ↻ arrivano subito nell'anno dopo
+  if(nr)setTimeout(()=>toast(nr===1?'Ricopiata come prevista nell\'anno dopo (si ripete ogni anno)':`Ricopiate ${nr} voci come previste nell'anno dopo (si ripetono ogni anno)`,true),0);
   salvataggioOk=lsSet(CHIAVE,JSON.stringify(S));
   ultimoSalvataggio=new Date();
   renderSalvato();
@@ -6657,7 +6659,7 @@ const SVG_PREV='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="
 const SVG_RIP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>';
 function btnStato(m){const e=m.eur<0&&!m.giro;
   return `<button class="tg tg-ok ${m.ok?'on':''}" data-tog="ok" title="${m.ok?(e?'Incassata':'Pagata')+' · clicca per segnarla come prevista':'Prevista · clicca quando '+(e?'la incassi':'la paghi')}" aria-pressed="${m.ok}">${m.ok?SVG_OK:SVG_PREV}</button>`}
-function btnRip(m){return `<button class="tg tg-rip ${m.rip?'on':''}" data-tog="rip" title="${m.rip?'Si ripete: verrà ricopiata nell\'anno nuovo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!m.rip}">${SVG_RIP}</button>`}
+function btnRip(m){return `<button class="tg tg-rip ${m.rip?'on':''}" data-tog="rip" title="${m.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!m.rip}">${SVG_RIP}</button>`}
 function chipAltri(m){
   if(m.giro)return '';
   if(m.altri){const r=rimborsatoDi(m.id), tutto=r>=m.eur-0.005;return `<button type="button" class="chip-alt ${tutto?'ok':''}" data-act="modifica" title="Anticipata per ${esc(m.altri)}: fuori dal budget. ${r>0.005?'Rimborsati '+euro(r)+' su '+euro(m.eur):'Nessun rimborso ancora segnato'}">per ${esc(m.altri)}${tutto?' ✓':''}</button>`}
@@ -6782,7 +6784,7 @@ function righeCoi(){ // movimenti del conto cointestato mostrati nella lista, fu
     .map(vistaCoi)
     .filter(r=>(!UI.stato||(UI.stato==='ok'?r.ok:!r.ok))&&(!UI.nota||r.nota===UI.nota)&&(!q||(r.det+' '+r.cat+' cointestato '+r.nota+' '+numIt(Math.abs(r.eur))).toLowerCase().includes(q)));
 }
-function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:false}}
+function vistaCoi(c){return {coi:c,id:'c'+c.id,data:c.data,det:String(c.ogg||c.cat||''),eur:r2((+c.add||0)-(+c.acc||0)),cat:String(c.cat||'').trim().toUpperCase(),conto:idCoi(),ok:okCoi(c),nota:c.nota||'',rip:!!c.rip}}
 function rigaCoiEdit(r,ON,OCC){
   const c=r.coi, nt=notaDi(r.nota), sig=esc((S.conti.find(k=>k.id===idCoi())||{}).sigla||'COINTESTATO');
   return `<tr data-coi-id="${c.id}" class="coi-r ${r.ok?'':'prev'} ${nt&&nt.evidenzia?'div':''} ${SEL.has('c'+c.id)?'sel':''}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
@@ -6794,7 +6796,7 @@ function rigaCoiEdit(r,ON,OCC){
     <td class="c-cat" style="--g:var(--coi)"><select data-cf="cat">${sel(OCC,r.cat)}</select></td>
     <td><select class="sel-coi" data-cf="conto" title="Il cointestato resta fuori dai totali di questa pagina">${opzioniConto()}<option value="${idCoi()}" selected>${sig}</option></select></td>
     <td class="c-nota" style="width:140px${nt?';--g:'+nt.colore:''}"><select data-cf="nota">${sel(ON,r.nota)}</select></td>
-    <td class="c-chk"></td>
+    <td class="c-chk"><button class="tg tg-rip ${r.rip?'on':''}" data-coi-rip="${c.id}" title="${r.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!r.rip}">${SVG_RIP}</button></td>
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
 /* Paolo 1/12: uno "stacco" tra un gruppo e l'altro secondo l'ordine scelto (giorno, categoria, conto/carta, nota…), come sul telefono */
@@ -7504,7 +7506,7 @@ function apriMovimento(m,tipo){
   disegnaFinestra();
 }
 function apriMovimentoCoi(c){
-  bozza={id:c.id,tipo:'coi',data:c.data,ok:okCoi(c),imp:+c.acc||+c.add,coiV:+c.acc?'acc':'add',cat:nomeCoi(c.cat),det:nomeCoi(c.ogg)};
+  bozza={id:c.id,tipo:'coi',data:c.data,ok:okCoi(c),rip:!!c.rip,imp:+c.acc||+c.add,coiV:+c.acc?'acc':'add',cat:nomeCoi(c.cat),det:nomeCoi(c.ogg)};
   disegnaFinestra();
 }
 function pickCat(v){ // scelta categoria a colori: il campo prende il colore della categoria, il pannello mostra tutte le categorie colorate per gruppo
@@ -7529,7 +7531,7 @@ function disegnaFinestra(){
       ${giro&&(versoSalv(b)||puoMese(b))?`<label class="largo">${nomeGiroSel(b)}<select id="m-per">${opzioniGiro(b)}</select><small class="aiuto">${versoSalv(b)?'In automatico un giroconto fatto a gennaio, aprile, luglio o ottobre vale per il trimestre appena finito; negli altri mesi per il trimestre in corso. ':''}${versoSalv(b)?'Accantonamento libero: senza trimestre, esce dal budget del mese.':'Soldi del mese: escono dal budget come una spesa.'}</small></label>`:''}
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
       ${b.tipo==='uscita'?campoAltri(b):b.tipo==='entrata'?campoRimb(b):''}
-      <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia quando crei l'anno nuovo)</label>
+      <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia come prevista nell'anno dopo)</label>
     </div>
     <div class="azioni">
       ${b.id?'<button class="btn chiaro" data-act="m-elimina" style="margin-right:auto">Elimina</button>':''}
@@ -7565,6 +7567,7 @@ function disegnaFinestraCoi(){
       <label class="spunta" style="align-self:end"><input type="checkbox" id="m-ok" ${b.ok?'checked':''}> Fatta (non solo prevista)</label>
       <label>Categoria<input id="c-cat" list="c-cats" value="${esc(b.cat||'')}" placeholder="es. Rata mutuo, Bonifico Paolo"><datalist id="c-cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
       <label>Dettaglio<input id="m-det" value="${esc(b.det||'')}" placeholder="se diverso dalla categoria"></label>
+      <label class="spunta largo"><input type="checkbox" id="m-rip" ${b.rip?'checked':''}> Si ripete ogni anno (si ricopia come prevista nell'anno dopo)</label>
       <p class="largo aiuto">Le voci del cointestato restano fuori dai tuoi conti: il tuo bonifico mensile lo segni come uscita da Unicredit (mutuo+risparmi) e qui come entrata.</p>
     </div>
     <div class="azioni">
@@ -7577,7 +7580,7 @@ function disegnaFinestraCoi(){
 }
 function leggiFinestra(){
   const b=bozza;
-  if(b.tipo==='coi'){b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=parseData($('#m-data').value)||'';b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();b.cat=$('#c-cat').value.trim();return}
+  if(b.tipo==='coi'){b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=parseData($('#m-data').value)||'';b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();b.cat=$('#c-cat').value.trim();b.rip=!!($('#m-rip')&&$('#m-rip').checked);return}
   b.imp=parseSomma($('#m-imp').value);if(isNaN(b.imp))b.imp='';b.data=parseData($('#m-data').value)||'';b.ok=$('#m-ok').checked;b.det=$('#m-det').value.trim();
   b.conto=$('#m-conto').value;b.nota=$('#m-nota').value;b.rip=$('#m-rip').checked;
   if($('#m-altri'))b.altri=$('#m-altri').value.trim();if($('#m-rimb')){const v=$('#m-rimb').value;b.rimb=v===''||v==='-'?v:+v}
@@ -7591,7 +7594,7 @@ function salvaFinestra(nuova){
   if(b.tipo==='giro'&&b.conto===b.verso){toast('Scegli due conti diversi');return}
   if(b.tipo==='coi'){
     if(!b.cat&&!b.det){toast('Scrivi almeno la categoria');return}
-    const rc={data:b.data,ok:b.ok,cat:(b.cat||b.det).toUpperCase(),ogg:(b.det||b.cat).toUpperCase(),add:b.coiV==='add'?r2(b.imp):0,acc:b.coiV==='acc'?r2(b.imp):0};
+    const rc={data:b.data,ok:b.ok,cat:(b.cat||b.det).toUpperCase(),ogg:(b.det||b.cat).toUpperCase(),add:b.coiV==='add'?r2(b.imp):0,acc:b.coiV==='acc'?r2(b.imp):0,rip:!!b.rip};
     modifica(()=>{if(b.id)Object.assign(S.cointestato.find(x=>x.id===b.id),rc);else S.cointestato.push({id:nuovoId(),...rc});if(annoDi(b.data)!==S.anno)S.anno=annoDi(b.data)});
     toast(b.id?'Voce del cointestato aggiornata':'Voce del cointestato aggiunta',true);
     if(nuova){const v=b.coiV,d=b.data;bozza=null;apriMovimento(null,'coi');bozza.data=d;bozza.coiV=v;disegnaFinestra()}else chiudi();
@@ -7694,7 +7697,7 @@ function scriviFattura(b){
 /* ---- Anno nuovo ---- */
 function apriNuovoAnno(anno){
   const prec=anno-1, P=saldiMensili(prec,false)[12];
-  const rip=S.movimenti.filter(m=>annoDi(m.data)===prec&&m.rip&&!m.fat).length, ripF=S.fatture.filter(f=>annoDi(f.data)===prec&&f.rip).length;
+  const rip=S.movimenti.filter(m=>annoDi(m.data)===prec&&m.rip&&!m.fat&&!m.auto&&!RIP_FISC.includes(m.cat)).length+S.cointestato.filter(c=>c.data&&annoDi(c.data)===prec&&c.rip).length, ripF=S.fatture.filter(f=>annoDi(f.data)===prec&&f.rip).length;
   const val={};S.conti.forEach(c=>val[c.id]=r2(P[c.id]||0));
   const perc=S.impostazioni.accantonamento[anno]??S.impostazioni.accantonamento[prec]??0.25;
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra larga" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
@@ -7723,20 +7726,12 @@ function creaAnno(anno){
   const pv=parseNum($('#ns-perc').value);if(isNaN(pv)){toast('Percentuale non valida');return}
   const nf={};for(const el of document.querySelectorAll('[data-nf]')){let v=parseNum(el.value);if(isNaN(v)||v<0){toast('Controlla '+el.closest('.campo').querySelector('.c-nome').textContent);el.focus();return}nf[el.dataset.nf]=el.dataset.pc?v/100:v}
   const nfOk=$('#nf-ok')&&$('#nf-ok').checked;
-  const sposta=iso=>{let d=(anno)+iso.slice(4);if(d.slice(5)==='02-29')d=anno+'-02-28';return d};
   modifica(()=>{
     S.impostazioni.saldiIniziali[anno]=si;
     S.impostazioni.accantonamento[anno]=pv/100;
     {const b=S.fiscale[anno]||{...(S.fiscale[prec]||{}),va:null,o:{}};delete b.vaPrev;S.fiscale[anno]={...b,...nf};if(nfOk)delete S.fiscale[anno].daAgg;else S.fiscale[anno].daAgg=true}
     S.fiscale[anno].autoPag=true;delete S.fiscale[anno].autoTolti;
-    for(const m of S.movimenti.filter(m=>annoDi(m.data)===prec&&m.rip&&!m.fat&&!m.auto&&!['inarcassa','tasse stato'].includes(m.cat)))
-      S.movimenti.push({...m,id:nuovoId(),data:sposta(m.data),ok:false});
-    for(const f of S.fatture.filter(f=>annoDi(f.data)===prec&&f.rip)){
-      const nf={...f,id:nuovoId(),data:sposta(f.data)};S.fatture.push(nf);
-      const c=calcFattura(nf);
-      S.movimenti.push({id:nuovoId(),data:nf.data,det:(nomeTipo(nf.tipo).toUpperCase()+' '+(nf.rif||'')).trim(),ok:false,eur:-c.lordo,cat:catTipo(nf.tipo),conto:'CONTO',nota:'',rip:true,fat:nf.id});
-      if(nf.nonImp>0)S.movimenti.push({id:nuovoId(),data:nf.data,det:('RIMBORSO SPESE '+nomeTipo(nf.tipo).toUpperCase()+' '+(nf.rif||'')).trim(),ok:false,eur:-nf.nonImp,cat:'spese per attività',conto:'CONTO',nota:'',rip:true,fat:nf.id,fatParte:'rimborso'});
-    }
+    // le voci ↻ (movimenti, cointestato, fatture) le ricopia allineaRipetute() al salvataggio
     S.anno=anno;HM=null;
   });
   chiudi();toast(`Creato il ${anno}`,true);
@@ -8123,6 +8118,7 @@ document.addEventListener('click',e=>{
   const cpv=e.target.closest('#col-pop [data-col-v]');if(cpv){const inp=$('#col-pop')._inp;chiudiColori();scegliColore(inp,cpv.dataset.colV);return}
   if(e.target.closest('#col-pop [data-col-piu]')){const inp=$('#col-pop')._inp;chiudiColori();try{inp.showPicker()}catch(_){inp.click()}return}
   if($('#col-pop')&&!e.target.closest('#col-pop'))chiudiColori();
+  const crp=e.target.closest('[data-coi-rip]');if(crp){const c=S.cointestato.find(x=>x.id===+crp.dataset.coiRip);if(c)modifica(()=>c.rip=!c.rip);return}
   const cdl=e.target.closest('[data-coi-del]');if(cdl){const i=S.cointestato.findIndex(x=>x.id===+cdl.dataset.coiDel);if(i>=0)modifica(()=>S.cointestato.splice(i,1));return}
   const crv=e.target.closest('[data-carte-mov]');if(crv&&crv.dataset.carteMov){const id=crv.dataset.carteMov;Object.assign(UI,{pagina:'movimenti',conto:UI.conto===id?'':id,cat:'',nota:''});salvaUI();render();return}
   const cmv=e.target.closest('[data-coi-mov]');if(cmv){const id=idCoi();Object.assign(UI,{pagina:'movimenti',conto:UI.conto===id&&UI.pagina==='movimenti'?'':id,cat:'',nota:''});salvaUI();render();return}
@@ -8492,7 +8488,7 @@ function rigaCoi(r,ON,OCC){
     <td class="mv-c" data-ed="cat"><i class="sw" style="--c:var(--coi)"></i>${esc(r.cat.toLowerCase())}</td>
     <td class="mv-k" data-ed="conto" title="Il cointestato resta fuori dai totali di questa pagina">${sig}</td>
     <td class="mv-n" data-ed="nota">${r.nota?`<span class="mv-nota"${nt?` style="--c:${nt.colore}"`:''}>${esc(r.nota.toLowerCase())}</span>`:''}</td>
-    <td class="c-chk"></td>
+    <td class="c-chk"><button class="tg tg-rip ${r.rip?'on':''}" data-coi-rip="${c.id}" title="${r.rip?'Si ripete: è ricopiata come prevista nell\'anno dopo':'Non si ripete · clicca se torna ogni anno'}" aria-pressed="${!!r.rip}">${SVG_RIP}</button></td>
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
 // chiave di riga: numero per i movimenti, 'c'+id per le voci del cointestato
@@ -8859,7 +8855,7 @@ function disegnaFinestraD(){
       <label>Data<input id="m-data" value="${b.data?dataIt(b.data):''}" placeholder="gg/mm/aaaa" autocomplete="off"></label>
       <label>Nota<select id="m-nota">${sel(opzioniNota(),b.nota)}</select></label>
     </div>
-    <div class="fin2-op">${FIN_SW('m-ok',b.ok,b.tipo==='entrata'?'Incassata':'Pagata','Spenta = prevista')}${FIN_SW('m-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+    <div class="fin2-op">${FIN_SW('m-ok',b.ok,b.tipo==='entrata'?'Incassata':'Pagata','Spenta = prevista')}${FIN_SW('m-rip',b.rip,'Ogni anno','Si ricopia come prevista nell\'anno dopo')}</div>
     ${altri}
    </div>
    <div class="fin2-dx">
@@ -8923,7 +8919,7 @@ function disegnaFatturaD(){
       <label>Incasso sul conto<select id="f-conto">${contiMov().filter(c=>c.tipo!=='carta').map(c=>`<option value="${c.id}" ${c.id===b.conto?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
       <label title="Spese anticipate per il cliente: diritti, visure, Sister…">Spese non imponibili<input id="f-nonimp" inputmode="decimal" placeholder="0,00" value="${b.nonImp?numIt(b.nonImp):''}"></label>
     </div>
-    <div class="fin2-op">${FIN_SW('f-inc',b.incassata,'Incassata','Spenta = prevista: in Movimenti resta grigia')}${FIN_SW('f-rip',b.rip,'Ogni anno','Si ricopia quando crei l\'anno nuovo')}</div>
+    <div class="fin2-op">${FIN_SW('f-inc',b.incassata,'Incassata','Spenta = prevista: in Movimenti resta grigia')}${FIN_SW('f-rip',b.rip,'Ogni anno','Si ricopia come prevista nell\'anno dopo')}</div>
    </div>
    <div class="fin2-dx">
     <button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
@@ -9122,6 +9118,59 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='fa-prest'&&haSomma(e.target.value)){const t=parseSomma(e.target.value);if(!isNaN(t)){e.target.value=numIt(t);return}}
   faAggiungi();
 },true);
+
+/* ---- "Si ripete ogni anno" sempre allineato (Paolo 30/12) ----
+   Prima le voci ↻ si ricopiavano solo con "Crea il …": se l'anno dopo c'era già (o era nato da un movimento con data futura),
+   quelle segnate dopo non arrivavano mai. Ora a ogni salvataggio: una voce ↻ dell'anno Y finisce come prevista nell'anno Y+1,
+   se l'anno Y+1 c'è già e non è passato. Vale per movimenti, voci del cointestato e fatture.
+   r.ripC = id della copia (o true se la copia c'era già): la copia non si rifà se la elimini a mano.
+   Se togli ↻ dall'originale, la copia ancora prevista sparisce. */
+const RIP_FISC=['inarcassa','tasse stato'];
+const ripNorm=s=>String(s||'').trim().toUpperCase();
+const ripSposta=(iso,a)=>{let d=a+iso.slice(4);if(d.slice(5)==='02-29')d=a+'-02-28';return d};
+function ripAnniDest(){const oggi=+oggiISO().slice(0,4), A=new Set(anniDisponibili());return y=>A.has(y+1)&&y+1>=oggi}
+function allineaRipetute(){
+  if(!S||!S.movimenti)return 0;
+  const vale=ripAnniDest();let n=0;
+  // movimenti
+  const okMov=m=>!m.fat&&!m.auto&&!RIP_FISC.includes(m.cat)&&m.data;
+  for(const m of S.movimenti.slice()){
+    if(!okMov(m))continue;const y=annoDi(m.data);
+    if(!m.rip){if(m.ripC){const c=S.movimenti.find(x=>x.id===m.ripC);if(c&&!c.ok&&annoDi(c.data)===y+1)S.movimenti.splice(S.movimenti.indexOf(c),1);delete m.ripC}continue}
+    if(m.ripC||!vale(y))continue;
+    const gia=S.movimenti.find(x=>x!==m&&annoDi(x.data)===y+1&&meseDi(x.data)===meseDi(m.data)&&ripNorm(x.det)===ripNorm(m.det)&&x.conto===m.conto&&!!x.giro===!!m.giro&&(m.giro||x.cat===m.cat));
+    if(gia){m.ripC=gia.id;continue}
+    const c={...m,id:nuovoId(),data:ripSposta(m.data,y+1),ok:false};delete c.ripC;delete c.rimb;
+    if(c.per&&c.per.a)c.per={...c.per,a:c.per.a+1};
+    S.movimenti.push(c);m.ripC=c.id;n++;
+  }
+  // voci del cointestato
+  for(const v of (S.cointestato||[]).slice()){
+    if(!v.data)continue;const y=annoDi(v.data);
+    if(!v.rip){if(v.ripC){const c=S.cointestato.find(x=>x.id===v.ripC);if(c&&!okCoi(c)&&annoDi(c.data)===y+1)S.cointestato.splice(S.cointestato.indexOf(c),1);delete v.ripC}continue}
+    if(v.ripC||!vale(y))continue;
+    const gia=S.cointestato.find(x=>x!==v&&annoDi(x.data)===y+1&&meseDi(x.data)===meseDi(v.data)&&ripNorm(x.ogg)===ripNorm(v.ogg)&&ripNorm(x.cat)===ripNorm(v.cat));
+    if(gia){v.ripC=gia.id;continue}
+    const c={...v,id:nuovoId(),data:ripSposta(v.data,y+1),ok:false};delete c.ripC;
+    S.cointestato.push(c);v.ripC=c.id;n++;
+  }
+  // fatture (con il loro incasso previsto, sullo stesso conto dell'originale)
+  for(const f of (S.fatture||[]).slice()){
+    if(!f.data)continue;const y=annoDi(f.data);
+    if(!f.rip){if(f.ripC){const c=S.fatture.find(x=>x.id===f.ripC), mc=c&&S.movimenti.filter(x=>x.fat===c.id);
+      if(c&&annoDi(c.data)===y+1&&!mc.some(x=>x.ok)){S.fatture.splice(S.fatture.indexOf(c),1);S.movimenti=S.movimenti.filter(x=>x.fat!==c.id)}delete f.ripC}continue}
+    if(f.ripC||!vale(y))continue;
+    const gia=S.fatture.find(x=>x!==f&&annoDi(x.data)===y+1&&meseDi(x.data)===meseDi(f.data)&&x.tipo===f.tipo&&ripNorm(x.rif)===ripNorm(f.rif));
+    if(gia){f.ripC=gia.id;continue}
+    const mo=S.movimenti.find(x=>x.fat===f.id&&x.fatParte!=='rimborso'), conto=(mo&&mo.conto)||'CONTO';
+    const nf={...f,id:nuovoId(),data:ripSposta(f.data,y+1)};delete nf.ripC;S.fatture.push(nf);
+    const k=calcFattura(nf), dInc=mo&&mo.data?ripSposta(mo.data,annoDi(mo.data)+1):nf.data;
+    S.movimenti.push({id:nuovoId(),data:dInc,det:(nomeTipo(nf.tipo).toUpperCase()+' '+(nf.rif||'')).trim(),ok:false,eur:-k.lordo,cat:catTipo(nf.tipo),conto,nota:'',rip:true,fat:nf.id});
+    if(nf.nonImp>0)S.movimenti.push({id:nuovoId(),data:dInc,det:('RIMBORSO SPESE '+nomeTipo(nf.tipo).toUpperCase()+' '+(nf.rif||'')).trim(),ok:false,eur:-nf.nonImp,cat:'spese per attività',conto,nota:'',rip:true,fat:nf.id,fatParte:'rimborso'});
+    f.ripC=nf.id;n++;
+  }
+  return n;
+}
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
