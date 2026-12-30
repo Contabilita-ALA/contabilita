@@ -69,9 +69,10 @@ function misuraTesta(){
   const av=$('#avviso');if(av) r.setProperty('--avviso-h',av.offsetHeight+'px');
   if(te) r.setProperty('--testa-h',te.getBoundingClientRect().height+'px');
   const ti=$('#mov-tit');if(ti) r.setProperty('--tit-h',ti.getBoundingClientRect().height+'px');
-  // colonna dei conti più alta dello schermo: scorre con la pagina finché si vede il fondo, poi resta ferma
-  const la=$('.mov-lato');if(la&&ti&&top){const g=typeof gzVis==='function'?gzVis()||1:1,h=la.getBoundingClientRect().height/g,t=top.offsetHeight+ti.getBoundingClientRect().height/g;
-    r.setProperty('--lato-top',Math.min(t,innerHeight/g-h-12)+'px')}
+  // Paolo 30/12: Movimenti a misura di schermo; la colonna dei conti si rimpicciolisce per starci tutta, scorre solo la lista
+  const col=$('.mov-col');if(col){const g=typeof gzVis==='function'?gzVis()||1:1,y=(col.getBoundingClientRect().top+scrollY)/g;let H=Math.max(380,innerHeight/g-y-16);
+    col.style.setProperty('--col-h',H+'px');const ex=(document.documentElement.scrollHeight-innerHeight)/g;if(ex>0.5){H=Math.max(380,H-ex-1);col.style.setProperty('--col-h',H+'px')}const im=$('.mov-lato>.info-mese');
+    if(im){im.style.zoom=1;const h=im.getBoundingClientRect().height/g;im.style.zoom=h>H-2?Math.max(0.6,(H-2)/h).toFixed(3):1;const hz=im.getBoundingClientRect().height/g;if(hz>H)im.style.zoom=(im.style.zoom*H/hz*0.995).toFixed(3)}}
 }
 let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
 if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});

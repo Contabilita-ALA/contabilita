@@ -42,3 +42,12 @@ body:not(.mob) .mov-dx .mov-testa{top:calc((var(--top-h,58px) + var(--tit-h,60px
 .mc-st.att .mc-se{background:var(--giallo-ch)}.mc-st.att .mc-se>b{background:var(--ambra)}
 .mc-st.no .mc-se{background:var(--corallo-ch)}.mc-st.no .mc-se>b{background:var(--rosso)}
 .mc-se .ps-q{font-style:normal;margin-left:6px;background:#fff;color:var(--rosso);border-radius:999px;padding:0 7px;font-size:var(--f-mini)}.mc-se.perche{cursor:pointer}
+/* Paolo 30/12: pagina a misura di schermo; la colonna dei conti si rimpicciolisce per starci tutta, scorre solo la lista */
+body:not(.mob) #main h1.tit-mov{position:static}
+.mov-col{height:var(--col-h,auto)}
+.mov-lato{position:static;height:100%;overflow:hidden}
+.mov-dx{display:flex;flex-direction:column;height:100%;min-height:0}
+body:not(.mob) .mov-dx .mov-testa{position:static;flex:none}
+.mov-dx .tabwrap.mov-tab{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;border-radius:10px;scrollbar-width:thin}
+.mov-dx .mov-tab th{top:0}
+.mov-dx .legenda,.mov-dx .totali{flex:none}
