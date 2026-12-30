@@ -1,7 +1,7 @@
 /* Paolo 30/12: Movimenti con i riquadri dei conti in colonna a sinistra; filtri, riga Nuovo e lista a destra */
 body:not(.mob) #main h1.tit-mov{position:sticky;top:calc(var(--top-h,58px) / var(--mz,1));z-index:16;background:var(--panna);margin:calc(-16px / var(--mz,1)) calc(calc(-1 * var(--g-margine)) / var(--mz,1)) 0;padding:16px var(--g-margine) 12px}
 .mov-col{display:grid;grid-template-columns:290px minmax(0,1fr);column-gap:var(--g-spazio,12px);align-items:start}
-.mov-lato{position:sticky;top:calc((var(--top-h,58px) + var(--tit-h,60px)) / var(--mz,1));z-index:5}
+.mov-lato{position:sticky;top:calc(var(--lato-top,120px) / var(--mz,1));z-index:5}
 .mov-dx{min-width:0}
 body:not(.mob) .mov-dx .mov-testa{top:calc((var(--top-h,58px) + var(--tit-h,60px)) / var(--mz,1));margin:0;padding:0 0 8px}
 .mov-dx .tabwrap.mov-tab{overflow:clip}
@@ -29,3 +29,16 @@ body:not(.mob) .mov-dx .mov-testa{top:calc((var(--top-h,58px) + var(--tit-h,60px
 .mov-dx table.mov th:nth-child(1){width:52px}.mov-dx table.mov th:nth-child(2){width:74px}.mov-dx table.mov th:nth-child(3){width:auto}
 .mov-dx table.mov th:nth-child(4){width:40px}.mov-dx table.mov th:nth-child(5){width:100px}.mov-dx table.mov th:nth-child(6){width:19%}
 .mov-dx table.mov th:nth-child(7){width:12%}.mov-dx table.mov th:nth-child(8){width:104px}.mov-dx table.mov th:nth-child(9){width:40px}.mov-dx table.mov th:nth-child(10){width:62px}
+/* Stipendio del mese in cima alla colonna: stipendio − fisse − variabili = Sfori/Restano */
+.mc-st{padding:6px 0 0}
+.mc-sr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 18px;font-size:var(--f-piccolo);white-space:nowrap}
+.mc-sr.t{padding-top:8px;padding-bottom:6px}.mc-sr.t span{font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.4px}.mc-sr.t b{font:700 var(--f-medio) var(--font-titoli)}
+.mc-sr span{color:var(--grigio)}.mc-sr span i{font-style:normal;display:inline-block;width:14px;font-weight:700}.mc-sr b{font-weight:700;font-variant-numeric:tabular-nums}
+.mc-sr[data-bolla-mov]{cursor:pointer}.mc-sr[data-bolla-mov]:hover{background:var(--panna)}.mc-sr.sel{background:var(--salvia-ch)}
+.mc-se{display:flex;align-items:center;gap:10px;margin-top:6px;padding:10px 18px;border-top:1px solid rgba(0,0,0,.08)}
+.mc-se>span{color:var(--grigio);font-weight:700;width:14px}
+.mc-se>b{flex:1;text-align:center;font:700 var(--f-testo) var(--font);color:#fff;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.mc-st.ok .mc-se{background:var(--salvia-ch)}.mc-st.ok .mc-se>b{background:var(--verde)}
+.mc-st.att .mc-se{background:var(--giallo-ch)}.mc-st.att .mc-se>b{background:var(--ambra)}
+.mc-st.no .mc-se{background:var(--corallo-ch)}.mc-st.no .mc-se>b{background:var(--rosso)}
+.mc-se .ps-q{font-style:normal;margin-left:6px;background:#fff;color:var(--rosso);border-radius:999px;padding:0 7px;font-size:var(--f-mini)}.mc-se.perche{cursor:pointer}

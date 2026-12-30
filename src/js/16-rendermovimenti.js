@@ -3,7 +3,7 @@ function renderMovimenti(){
   const catOpts=`<optgroup label="Riepiloghi della Home">${BOLLE.map(b=>`<option value="b:${b.id}">● ${esc(b.nome)}</option>`).join('')}</optgroup>`+S.gruppi.map(g=>`<option value="g:${g.id}">▸ ${esc(g.nome)} (gruppo)</option>`+S.categorie.filter(c=>c.gruppo===g.id).map(c=>`<option value="${esc(c.id)}">&nbsp;&nbsp;${esc(c.nome)}</option>`).join('')).join('')
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
-  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp(undefined,undefined,true)}</h1>
+  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span></h1>
   <div class="mov-col"><aside class="mov-lato" id="conti"></aside><div class="mov-dx">
   <div class="mov-testa" id="mov-testa">
   <div class="filtri">
@@ -69,6 +69,9 @@ function misuraTesta(){
   const av=$('#avviso');if(av) r.setProperty('--avviso-h',av.offsetHeight+'px');
   if(te) r.setProperty('--testa-h',te.getBoundingClientRect().height+'px');
   const ti=$('#mov-tit');if(ti) r.setProperty('--tit-h',ti.getBoundingClientRect().height+'px');
+  // colonna dei conti più alta dello schermo: scorre con la pagina finché si vede il fondo, poi resta ferma
+  const la=$('.mov-lato');if(la&&ti&&top){const g=typeof gzVis==='function'?gzVis()||1:1,h=la.getBoundingClientRect().height/g,t=top.offsetHeight+ti.getBoundingClientRect().height/g;
+    r.setProperty('--lato-top',Math.min(t,innerHeight/g-h-12)+'px')}
 }
 let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
 if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});
