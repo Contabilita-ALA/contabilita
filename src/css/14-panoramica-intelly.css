@@ -131,4 +131,5 @@ body.mob .pn{display:flex;flex-direction:column;height:auto}
 /* 30/12 Paolo: effettivo in grande, previsto in piccolo (sotto o accanto dopo una /) */
 .pd-qt .pd-pv{font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pd-sotto .pd-pv{display:block;margin-top:1px}
-.pd-lato .pn-big .pd-pv{font-size:13px;letter-spacing:0}
+.pd-lato .pn-big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:0}
+.pd-lato .pn-big .pd-pv{font-size:13px;letter-spacing:0;line-height:1.2} /* se non ci sta accanto va sotto, da solo: niente numeri che sbordano */

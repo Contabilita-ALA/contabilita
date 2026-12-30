@@ -3,7 +3,7 @@
    sotto i prossimi pagamenti e le cose da fare. A destra: calendario del mese e la giornata scelta.
    Regole di Paolo: niente barre con la lineetta; incassato/previsto solo dal selettore in alto (qui conta quello scelto).
    Usa solo calcoli già esistenti (h3Dati, budStip, h3Anno, datiFatture, paMesi, calEventi): nessuna logica contabile nuova. */
-var PN_CAL=null, PN_GIORNO=null, PD_PREV='sotto'; // PD_PREV: 'sotto' o 'lato' (dove sta il previsto, in piccolo) // mese mostrato nel calendario e giorno scelto (solo per la sessione)
+var PN_CAL=null, PN_GIORNO=null, PD_PREV='lato'; // PD_PREV: 'sotto' o 'lato' (dove sta il previsto, in piccolo) // mese mostrato nel calendario e giorno scelto (solo per la sessione)
 
 function renderPanoramica(){
   const X=h3Dati(), {a,m}=X, d=new Date(), nm=MESI[m-1], prev=pvBase()==='prev';
@@ -47,7 +47,7 @@ function renderPanoramica(){
   // Paolo 30/12: in grande l'effettivo (fatto, incassato), accanto o sotto in piccolo il previsto
   const okM=mv(x=>x.ok&&!x.giro&&daUni(x)&&x.eur>0&&((bollaMov(x)==='variabili'&&!diCoppia(x))||bollaMov(x)==='fisse')).reduce((s,x)=>s+x.eur,0);
   const LFi=LF.filter(x=>x.inc), sFi=(L,k)=>L.reduce((s,x)=>s+x.c[k],0);
-  const pv=(eff,tot)=>Math.abs(tot-eff)<0.5?'':(PD_PREV==='lato'?`<small class="pd-pv"> / ${e0(tot)}</small>`:`<small class="pd-pv">previsti ${e0(tot)}</small>`);
+  const pv=(eff,tot)=>Math.abs(tot-eff)<0.5?'':(PD_PREV==='lato'?`<small class="pd-pv">/ ${e0(tot)}</small>`:`<small class="pd-pv">previsti ${e0(tot)}</small>`);
   const k2=qb('pd-q2',X.corr?`Come sta andando ${nm}?`:`${nm[0].toUpperCase()+nm.slice(1)} ${a}`,[
     tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}: incassate e, in piccolo, comprese le attese"`,'Entrate',e0(MM.eP),MM.eV>0.5?'già incassate':'tutte incassate',0,pv(MM.eP,MM.eP+MM.eV)),
     tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(okM),'fisse + variabili pagate',0,pv(okM,fisM+vl)),
