@@ -108,6 +108,10 @@ function badgeDisp(aa,mm,conStip){ // conStip (Movimenti, Paolo 30/12): lo Stipe
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
   return `<span class="bd-disp ${conStip?'bd-con ':''}${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
     ${conStip?(()=>{const sb=id=>mov.filter(x=>bollaMov(x)===id).reduce((t,x)=>t+x.eur,0),eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,'');
+      const V=window.STIP_V||'A', fF=sb('fisse'), fV=sb('variabili'), sp=fF+fV;
+      if(V==='B'){const sc=Math.max(bud,sp,1),w=x=>Math.max(0,x)/sc*100,cF=BOLLE.find(b=>b.id==='fisse').colore,cV=BOLLE.find(b=>b.id==='variabili').colore;
+        return `<span class="bd-stip v-b"><em>${nomeBud}</em><b>${euro(bud)}</b><span class="bd-bar" title="Fisse ${euro(fF)} · variabili ${euro(fV)} su uno stipendio di ${euro(bud)}"><i data-bolla-mov="fisse" style="background:${cF};width:${w(fF)}%"></i><i data-bolla-mov="variabili" style="background:${cV};width:${w(fV)}%"></i><s style="left:${w(bud)}%"></s></span><i>spese <b>${euro(sp)}</b></i></span>`}
+      if(V==='C') return `<span class="bd-stip v-c"><em>${nomeBud}</em><b>${euro(bud)}</b><i>−</i><em data-bolla-mov="fisse" title="Fisse ${euro(fF)}">fisse</em><b>${eK(fF)}</b><i>−</i><em data-bolla-mov="variabili" title="Variabili ${euro(fV)}">variabili</em><b>${eK(fV)}</b><i>=</i></span>`;
       return `<span class="bd-stip"><em>${nomeBud}</em><b>${euro(bud)}</b><i><span data-bolla-mov="fisse" class="${UI.cat==='b:fisse'?'sel':''}">fisse <b>${eK(sb('fisse'))}</b></span> · <span data-bolla-mov="variabili" class="${UI.cat==='b:variabili'?'sel':''}">variabili <b>${eK(sb('variabili'))}</b></span></i></span>`})():''}<b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b>${pq||conStip?'':`<span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span>`}</span>`;
 }
 function infoMese(){
@@ -297,8 +301,8 @@ function infoMese(){
         tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
       const nC=(tc.match(/class="tgx-c /g)||[]).length, nM=(tm.match(/class="tgx-c /g)||[]).length;
-      return `<div class="info-mese tgx t7"><div class="tgx-g gc" style="--n:${nC}"><div class="tgx-gh"><span>Conti</span><em>${quando}</em></div><div class="tgx-r">${tc}</div></div>
-        <div class="tgx-g gm" style="--n:${nM}"><div class="tgx-gh"><span>${mesiP.length===1?MESI[mF-1]:'Periodo'}</span><em>spese pagate <b>${eK(spPag)}</b>${spPrv>0.5?` · in tutto <b>${eK(spese)}</b>`:''}</em></div><div class="tgx-r">${tm}</div></div></div>`;
+      return `<div class="info-mese tgx t7"><div class="tgx-g gc" style="--n:${nC}"><div class="tgx-r">${tc}</div></div>
+        <div class="tgx-g gm" style="--n:${nM}"><div class="tgx-r">${tm}</div></div></div>`;
     }
     return `<div class="info-mese tgm ${D.completo?'':'senza-stip'}">${cE}${cA}${cS}${cGr}${cCoi}</div>`;
   }

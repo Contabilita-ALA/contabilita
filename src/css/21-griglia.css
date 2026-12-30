@@ -48,3 +48,9 @@ body:not(.mob) .r.hh .n.y.fut small{display:block;white-space:normal;line-height
 .bd-stip>i{font-style:normal;color:var(--grigio)}.bd-stip>i b{color:var(--inchiostro)}
 .bd-stip [data-bolla-mov]{cursor:pointer;border-radius:6px;padding:0 3px}.bd-stip [data-bolla-mov]:hover,.bd-stip [data-bolla-mov].sel{background:rgba(255,255,255,.7)}
 .bd-disp.bd-con>b{order:2}
+.bd-stip .bd-bar{position:relative;align-self:center;display:flex;width:150px;height:10px;border-radius:999px;background:rgba(255,255,255,.75);overflow:visible}
+.bd-stip .bd-bar i{display:block;height:100%;flex:none;cursor:pointer}.bd-stip .bd-bar i:first-child{border-radius:999px 0 0 999px}
+.bd-stip .bd-bar s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--inchiostro);border-radius:2px}
+#main h1 .bd-stip.v-c>em{font:600 var(--f-piccolo) var(--font);text-transform:none;letter-spacing:0;color:var(--grigio)}
+#main h1 .bd-stip.v-c>em:first-child{font:700 var(--f-mini) var(--font);text-transform:uppercase;letter-spacing:.4px;color:var(--inchiostro)}
+.bd-stip.v-c>i{font:700 var(--f-testo) var(--font);color:var(--grigio)}.bd-stip.v-c [data-bolla-mov]{cursor:pointer}
