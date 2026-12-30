@@ -867,7 +867,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .ft-tp{padding-bottom:0}
 .ft-tab{display:flex;flex-direction:column;min-height:0;flex:1;font-size:var(--f-piccolo)}
 .ft-corpo{flex:1;overflow-y:auto;min-height:0;margin:0 -12px;padding:0 12px}
-.ft-r{display:grid;grid-template-columns:24px 70px 76px minmax(0,1fr) 76px 76px 66px 78px 76px 76px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ft-r{display:grid;grid-template-columns:24px 70px 76px minmax(0,1fr) 76px 76px 66px 78px 76px 76px 18px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ft-r>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ft-r .n{text-align:right}
 .ft-r.h{cursor:default;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);border-bottom:1.5px solid var(--div)}
@@ -1427,6 +1427,22 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 @media (max-height:700px) and (min-width:1101px){.ft-pt .ft-ttab>.r>*{padding-top:1px;padding-bottom:1px}.ft-pt h3{margin-bottom:2px}.ft-calc .fc-az>span{display:none}.ft-calc .fc-az{position:absolute;right:12px;top:7px}.ft-calc{position:relative}.ft-calc h3{padding-right:72px}.fc-lungo{display:none}.ft-calc .fc-az .btn{padding:3px 10px;font-size:var(--f-piccolo)}}
 @media (max-width:1100px){.ft-due{grid-template-columns:minmax(0,1fr)}.ft-dx{grid-template-rows:none}.ft-tp{min-height:420px}}
 .rd4 .rd-qc-t{white-space:nowrap}.rd4 .rd-qc-v{display:flex;align-items:center;justify-content:space-between;width:100%}
+
+/* ✕ per eliminare dall'elenco e riga veloce Nuova (Paolo 30/12) */
+.ft-x{all:unset;box-sizing:border-box;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--grigio-chiaro);cursor:pointer;transition:color .15s,background .15s}
+.ft-r:hover .ft-x{color:var(--grigio)}
+.ft-x:hover,.ft-x:focus-visible{color:#fff !important;background:var(--rosso,#c4554d)}
+.ft-r.nuovo{animation:ft-nuovo 1.6s ease-out}
+@keyframes ft-nuovo{from{background:var(--giallo-ch)}to{background:transparent}}
+.ft-add{display:grid;grid-template-columns:auto 96px 100px minmax(110px,1fr) 100px auto auto;gap:6px;align-items:center;margin:0 0 8px;padding:5px 6px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
+.ft-add.riempito{background:var(--giallo-ch)}
+.ft-add input:not([type=checkbox]),.ft-add select{height:28px;border:1px solid var(--cella-bordo,var(--linea));background:var(--panna);border-radius:7px;padding:0 7px;font:inherit;font-size:var(--f-testo);min-width:0;width:100%}
+.ft-add input:focus,.ft-add select:focus{outline:2px solid var(--inchiostro);outline-offset:-1px;background:#fff}
+.ft-add #fa-rif{text-transform:uppercase}.ft-add #fa-rif::placeholder{text-transform:none}
+.ft-add .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ft-add .btn{height:28px;padding:0 12px}
+.ft-add-inc{display:inline-flex;align-items:center;gap:4px;font-size:var(--f-piccolo);color:var(--grigio);white-space:nowrap;cursor:pointer}
+.ft-add-inc input{margin:0;accent-color:var(--verde)}
 
 /* ---- testa Movimenti: griglia unica, stesse righe in ogni riquadro ---- */
 .info-mese.tgm{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,.85fr) minmax(0,.8fr) minmax(0,2.22fr) minmax(0,1.24fr) minmax(0,.92fr);grid-template-rows:auto auto auto auto;column-gap:0}
@@ -5281,10 +5297,10 @@ function renderFatture(){
     return `<div class="ft-r ${x.inc?'':'prev'} ${x.fut?'fut':''} ${aperta?'aperta':''}" data-fat-apri="${f.id}" title="Clicca per il dettaglio dei calcoli">
       <span class="ft-n">${f.n}</span><span class="ft-s">${stato}</span>
       <span><i class="ft-tipo" style="--c:${coloreTipo(f.tipo)}">${esc(nomeTipo(f.tipo))}</i></span>
-      <span class="ft-c">${esc(f.rif||'—')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span></div>${det}`}).join('');
-  const tab=`<div class="ft-tab"><div class="ft-r h"><span>n.</span><span>data</span><span>tipo</span><span>cliente</span><span class="n">prestazione</span><span class="n" title="volume d'affari = prestazione + bollo">volume</span><span class="n" title="contributo integrativo Inarcassa 4%">integr. 4%</span><span class="n">lordo</span><span class="n" title="da accantonare per tasse e Inarcassa">accanton.</span><span class="n" title="lordo meno accantonamento">netto</span></div>
+      <span class="ft-c">${esc(f.rif||'—')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span><button type="button" class="ft-x" data-fat-x="${f.id}" title="Elimina la fattura n. ${f.n} e il suo incasso (poi puoi annullare)" aria-label="Elimina">✕</button></div>${det}`}).join('');
+  const tab=`<div class="ft-tab"><div class="ft-r h"><span>n.</span><span>data</span><span>tipo</span><span>cliente</span><span class="n">prestazione</span><span class="n" title="volume d'affari = prestazione + bollo">volume</span><span class="n" title="contributo integrativo Inarcassa 4%">integr. 4%</span><span class="n">lordo</span><span class="n" title="da accantonare per tasse e Inarcassa">accanton.</span><span class="n" title="lordo meno accantonamento">netto</span><span></span></div>
     <div class="ft-corpo">${righe||'<p class="vuoto">Nessuna fattura in questo anno.</p>'}</div>
-    <div class="ft-r tot"><span></span><span></span><span></span><span>${L.length} fatture</span><span class="n">${numIt(L.reduce((s,x)=>s+(+x.f.prest||0),0))}</span><span class="n">${numIt(vol)}</span><span class="n ft-i">${numIt(som(L,'integr'))}</span><span class="n">${numIt(lordo)}</span><span class="n ft-a">${numIt(acc)}</span><span class="n ft-nt">${numIt(netto)}</span></div></div>`;
+    <div class="ft-r tot"><span></span><span></span><span></span><span>${L.length} fatture</span><span class="n">${numIt(L.reduce((s,x)=>s+(+x.f.prest||0),0))}</span><span class="n">${numIt(vol)}</span><span class="n ft-i">${numIt(som(L,'integr'))}</span><span class="n">${numIt(lordo)}</span><span class="n ft-a">${numIt(acc)}</span><span class="n ft-nt">${numIt(netto)}</span><span></span></div></div>`;
   // mese per mese per tipo
   const perM=MESI3.map((n,i)=>{const r={n};tipiFat().forEach(([t])=>r[t]=L.filter(x=>meseDi(x.f.data)===i+1&&x.f.tipo===t).reduce((s,x)=>s+x.c.conBollo,0));r.tot=tipiFat().reduce((s,[t])=>s+r[t],0);return r});
   const maxM=Math.max(1,...perM.map(r=>r.tot)), oggiM=new Date().getFullYear()===a?new Date().getMonth()+1:0;
@@ -5311,7 +5327,7 @@ function renderFatture(){
     <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">una sola data per fattura e incasso · l'incasso si segna con la spunta</span></div>
     <div class="tq-kpi">${kpis}</div>
     <div class="ft-due">
-      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${tab}</section>
+      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${rigaNuovaFat(a)}${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
         <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab">${tipoH}${tipoR}</div></section>
@@ -5320,7 +5336,7 @@ function renderFatture(){
           <div id="fc-out"></div></section>
       </div>
     </div></div>`;
-  renderCalcFat();
+  renderCalcFat();preparaNuovaFat();
 }
 
 /* ---- Radames ---- */
@@ -7644,7 +7660,11 @@ function salvaFattura(){
   if(fc)b.conto=fc.value||b.conto;if($('#f-rip'))b.rip=$('#f-rip').checked;
   if(!(b.prest>0)){toast('Scrivi l\'importo della prestazione');return}
   if(!b.dataInc){toast('Manca la data');return}
-  modifica(()=>{
+  modifica(()=>scriviFattura(b));
+  toast(b.id?'Fattura aggiornata':'Fattura salvata: incasso aggiunto in Movimenti',true);chiudi();
+}
+// scrive fattura + incasso (+ rimborso spese non imponibili) nell'archivio: la usano la finestra e la riga veloce della pagina Fatture
+function scriviFattura(b){
     const rec={n:b.n,data:b.data,tipo:b.tipo,rif:b.rif,prest:r2(b.prest),nonImp:r2(b.nonImp),rip:b.rip};
     let f;
     if(b.id){f=S.fatture.find(x=>x.id===b.id);Object.assign(f,rec)}else{f={id:nuovoId(),...rec};S.fatture.push(f)}
@@ -7659,8 +7679,7 @@ function salvaFattura(){
       if(!r){r={id:nuovoId(),fat:f.id,fatParte:'rimborso',nota:'',rip:false};S.movimenti.push(r)}
       Object.assign(r,{det:('RIMBORSO SPESE '+nomeTipo(f.tipo).toUpperCase()+' '+f.rif).trim(),data:b.dataInc,ok:b.incassata,eur:-f.nonImp,cat:'spese per attività',conto:b.conto,rip:b.rip});
     }else if(r) S.movimenti=S.movimenti.filter(x=>x!==r);
-  });
-  toast(b.id?'Fattura aggiornata':'Fattura salvata: incasso aggiunto in Movimenti',true);chiudi();
+    return f;
 }
 
 
@@ -8696,7 +8715,7 @@ addEventListener('resize',()=>{if(UI.pagina==='home'&&$('.pn')){pnGrafici(S.anno
 // Un solo componente per tutti i campi: si apre quando il campo prende il fuoco, scrivere a mano continua a funzionare.
 // Il giorno scelto viene scritto nel campo nello stesso formato che il campo già usa (gg/mm/aaaa, gg/mm/aa, gg/mm o, per i
 // campi di tipo date, aaaa-mm-gg) e il campo riceve un evento change: i salvataggi esistenti non cambiano.
-var SD_CAMPI='input[type="date"],#m-data,#f-dinc,.dp-d,input[data-f="data"],input[data-cf="data"],#ma-data,input[data-lo][data-k="data"],input[data-rad-al],input[data-rad-dal]';
+var SD_CAMPI='input[type="date"],#m-data,#f-dinc,.dp-d,input[data-f="data"],input[data-cf="data"],#ma-data,#fa-data,input[data-lo][data-k="data"],input[data-rad-al],input[data-rad-dal]';
 var SD={el:null,mese:null,box:null};
 
 function sdFormato(el){
@@ -9014,6 +9033,80 @@ function scalaGriglia(){
 // da misure sullo schermo (getBoundingClientRect) a misure di disegno (style.left/top, larghezze)
 function gzVis(){const b=document.body,w=b.offsetWidth;return w?b.getBoundingClientRect().width/w:1}
 addEventListener('resize',scalaGriglia);
+
+/* ====== Pagina Fatture: riga veloce per inserire e X per eliminare (Paolo 30/12) ======
+   In cima all'elenco una riga come quella dei Movimenti: data, tipo, cliente, prestazione, incassata (il conto è quello dell'ultima volta, altrimenti Unicredit).
+   Il cliente propone quelli già usati; sceglierne uno compila tipo e prestazione dell'ultima volta.
+   La fattura si scrive con le stesse regole della finestra (scriviFattura). La ✕ in fondo a ogni riga elimina
+   fattura e incasso subito, con "Annulla" nel messaggio. */
+let FA_DATA=null, FA_CONTO=null, _faSugg=null; // conto dell'incasso: quello dell'ultima fattura del cliente, altrimenti Unicredit (Paolo 30/12: niente campo conto nella riga)
+function rigaNuovaFat(a){
+  const oggi=oggiISO(), d=FA_DATA&&annoDi(FA_DATA)===a?FA_DATA:annoDi(oggi)===a?oggi:a+'-01-01';
+  const tipo=UI.faTipo&&tipiFat().some(([k])=>k===UI.faTipo)?UI.faTipo:(tipiFat()[0]||['APE'])[0];
+  return `<div class="ft-add" id="ft-add" data-no-adatta>
+    <span class="mv-add-t">Nuova</span>
+    <input id="fa-data" value="${dataIt(d)}" placeholder="gg/mm/aaaa" aria-label="Data" title="Data della fattura e dell'incasso">
+    <select id="fa-tipo" aria-label="Tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select>
+    <input id="fa-rif" list="fa-sugg" placeholder="Cliente" title="Scrivi il cliente o sceglilo tra quelli già usati: tipo e prestazione si compilano da soli" aria-label="Cliente" autocomplete="off">
+    <datalist id="fa-sugg"></datalist>
+    <input id="fa-prest" class="num" placeholder="prestazione" inputmode="decimal" aria-label="Prestazione" title="Importo della prestazione (senza bollo e integrativo): puoi scrivere una somma, es. 150+30">
+    <label class="ft-add-inc" title="Spenta = da incassare (in Movimenti resta grigia)"><input type="checkbox" id="fa-inc" ${d<=oggi?'checked':''}>incassata</label>
+    <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi</button>
+  </div>`;
+}
+function preparaNuovaFat(){
+  const dl=$('#fa-sugg');if(!dl)return;
+  FA_CONTO=null;_faSugg=new Map();
+  for(const f of [...S.fatture].sort((x,y)=>(x.data||'').localeCompare(y.data||''))){const k=(f.rif||'').trim().toUpperCase();if(k)_faSugg.set(k,f)} // resta l'ultima fattura di ogni cliente
+  dl.innerHTML=[..._faSugg.keys()].reverse().map(k=>`<option value="${esc(k)}">`).join('');
+}
+function faRiempi(){
+  const el=$('#fa-rif');if(!el||!_faSugg)return;const f=_faSugg.get(el.value.trim().toUpperCase());if(!f)return;
+  if(tipiFat().some(([k])=>k===f.tipo))$('#fa-tipo').value=f.tipo;
+  const p=$('#fa-prest');if(!p.value.trim()&&+f.prest>0)p.value=numIt(+f.prest);
+  const m=S.movimenti.find(x=>x.fat===f.id&&x.fatParte!=='rimborso');FA_CONTO=m&&S.conti.some(c=>c.id===m.conto)?m.conto:null;
+  $('#ft-add').classList.add('riempito');setTimeout(()=>{const a=$('#ft-add');if(a)a.classList.remove('riempito')},700);
+}
+function faAggiungi(){
+  const data=parseData($('#fa-data').value), rif=$('#fa-rif').value.trim().toUpperCase(), raw=$('#fa-prest').value.trim();
+  const prest=haSomma(raw)?parseSomma(raw):parseNum(raw), tipo=$('#fa-tipo').value, conto=FA_CONTO||'CONTO', inc=$('#fa-inc').checked;
+  if(!data){toast('Data non valida: usa gg/mm/aaaa');$('#fa-data').focus();return}
+  if(!rif){toast('Scrivi il cliente');$('#fa-rif').focus();return}
+  if(!(prest>0)){toast('Scrivi l\'importo della prestazione');$('#fa-prest').focus();return}
+  const a=annoDi(data), n=Math.max(0,...S.fatture.filter(x=>annoDi(x.data)===a).map(x=>+x.n||0))+1;
+  const b={id:null,n,data,dataInc:data,tipo,rif,prest,nonImp:0,rip:false,incassata:inc,conto};
+  UI.faTipo=tipo;salvaUI();FA_DATA=data;
+  let f=null;modifica(()=>{f=scriviFattura(b);if(a!==S.anno)S.anno=a});
+  toast(`Fattura aggiunta: ${nomeTipo(tipo)} ${rif} ${euro(prest)}${inc?'':' (da incassare)'}`,true);
+  const r=f&&document.querySelector(`[data-fat-apri="${f.id}"]`);if(r){r.classList.add('nuovo');r.scrollIntoView({block:'nearest'})}
+  const el=$('#fa-rif');if(el)el.focus();
+}
+function faElimina(id){
+  const f=S.fatture.find(x=>x.id===id);if(!f)return;
+  const st=($('.ft-corpo')||{}).scrollTop||0;
+  if(UI.fatAperta===id)UI.fatAperta=null;
+  modifica(()=>{S.fatture=S.fatture.filter(x=>x.id!==id);S.movimenti=S.movimenti.filter(x=>x.fat!==id)});
+  const c=$('.ft-corpo');if(c)c.scrollTop=st;
+  toast(`Eliminata la fattura ${nomeTipo(f.tipo)} ${f.rif||''} ${euro(+f.prest||0)}`.replace(/\s+/g,' '),true);
+}
+// la ✕ va letta prima del clic sulla riga (che apre il dettaglio)
+document.addEventListener('click',e=>{
+  const x=e.target.closest&&e.target.closest('[data-fat-x]');
+  if(x){e.preventDefault();e.stopPropagation();faElimina(+x.dataset.fatX);return}
+  const b=e.target.closest&&e.target.closest('[data-act="fa-aggiungi"]');
+  if(b){e.preventDefault();e.stopPropagation();faAggiungi()}
+},true);
+document.addEventListener('input',e=>{if(e.target.id==='fa-rif'&&e.inputType!=='insertText')faRiempi()});
+document.addEventListener('change',e=>{
+  if(e.target.id==='fa-rif')faRiempi();
+  if(e.target.id==='fa-data'){const d=parseData(e.target.value);if(d)$('#fa-inc').checked=d<=oggiISO()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#ft-add'))return;
+  e.preventDefault();e.stopPropagation();
+  if(e.target.id==='fa-prest'&&haSomma(e.target.value)){const t=parseSomma(e.target.value);if(!isNaN(t)){e.target.value=numIt(t);return}}
+  faAggiungi();
+},true);
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>

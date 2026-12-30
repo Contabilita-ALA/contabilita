@@ -5,7 +5,7 @@
 .ft-tp{padding-bottom:0}
 .ft-tab{display:flex;flex-direction:column;min-height:0;flex:1;font-size:var(--f-piccolo)}
 .ft-corpo{flex:1;overflow-y:auto;min-height:0;margin:0 -12px;padding:0 12px}
-.ft-r{display:grid;grid-template-columns:24px 70px 76px minmax(0,1fr) 76px 76px 66px 78px 76px 76px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ft-r{display:grid;grid-template-columns:24px 70px 76px minmax(0,1fr) 76px 76px 66px 78px 76px 76px 18px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ft-r>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ft-r .n{text-align:right}
 .ft-r.h{cursor:default;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);border-bottom:1.5px solid var(--div)}
@@ -565,3 +565,19 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 @media (max-height:700px) and (min-width:1101px){.ft-pt .ft-ttab>.r>*{padding-top:1px;padding-bottom:1px}.ft-pt h3{margin-bottom:2px}.ft-calc .fc-az>span{display:none}.ft-calc .fc-az{position:absolute;right:12px;top:7px}.ft-calc{position:relative}.ft-calc h3{padding-right:72px}.fc-lungo{display:none}.ft-calc .fc-az .btn{padding:3px 10px;font-size:var(--f-piccolo)}}
 @media (max-width:1100px){.ft-due{grid-template-columns:minmax(0,1fr)}.ft-dx{grid-template-rows:none}.ft-tp{min-height:420px}}
 .rd4 .rd-qc-t{white-space:nowrap}.rd4 .rd-qc-v{display:flex;align-items:center;justify-content:space-between;width:100%}
+
+/* ✕ per eliminare dall'elenco e riga veloce Nuova (Paolo 30/12) */
+.ft-x{all:unset;box-sizing:border-box;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:var(--grigio-chiaro);cursor:pointer;transition:color .15s,background .15s}
+.ft-r:hover .ft-x{color:var(--grigio)}
+.ft-x:hover,.ft-x:focus-visible{color:#fff !important;background:var(--rosso,#c4554d)}
+.ft-r.nuovo{animation:ft-nuovo 1.6s ease-out}
+@keyframes ft-nuovo{from{background:var(--giallo-ch)}to{background:transparent}}
+.ft-add{display:grid;grid-template-columns:auto 96px 100px minmax(110px,1fr) 100px auto auto;gap:6px;align-items:center;margin:0 0 8px;padding:5px 6px;background:var(--carta);border:1px solid var(--linea);border-radius:10px;transition:background .3s}
+.ft-add.riempito{background:var(--giallo-ch)}
+.ft-add input:not([type=checkbox]),.ft-add select{height:28px;border:1px solid var(--cella-bordo,var(--linea));background:var(--panna);border-radius:7px;padding:0 7px;font:inherit;font-size:var(--f-testo);min-width:0;width:100%}
+.ft-add input:focus,.ft-add select:focus{outline:2px solid var(--inchiostro);outline-offset:-1px;background:#fff}
+.ft-add #fa-rif{text-transform:uppercase}.ft-add #fa-rif::placeholder{text-transform:none}
+.ft-add .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ft-add .btn{height:28px;padding:0 12px}
+.ft-add-inc{display:inline-flex;align-items:center;gap:4px;font-size:var(--f-piccolo);color:var(--grigio);white-space:nowrap;cursor:pointer}
+.ft-add-inc input{margin:0;accent-color:var(--verde)}
