@@ -867,7 +867,7 @@ main:has(.tq){padding-top:12px;padding-bottom:12px}
 .ft-tp{padding-bottom:0}
 .ft-tab{display:flex;flex-direction:column;min-height:0;flex:1;font-size:var(--f-piccolo)}
 .ft-corpo{flex:1;overflow-y:auto;min-height:0;margin:0 -12px;padding:0 12px}
-.ft-r{display:grid;grid-template-columns:24px 70px 76px minmax(0,1fr) 76px 76px 66px 78px 76px 76px 18px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ft-r{display:grid;grid-template-columns:24px 56px 76px minmax(0,1fr) 72px 70px 62px 72px 70px 70px 18px;column-gap:8px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--linea);cursor:pointer;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ft-r>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ft-r .n{text-align:right}
 .ft-r.h{cursor:default;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);border-bottom:1.5px solid var(--div)}
@@ -1443,6 +1443,8 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 .ft-add .btn{height:28px;padding:0 12px}
 .ft-add-inc{display:inline-flex;align-items:center;gap:4px;font-size:var(--f-piccolo);color:var(--grigio);white-space:nowrap;cursor:pointer}
 .ft-add-inc input{margin:0;accent-color:var(--verde)}
+/* 30/12 Paolo: un cliente dal nome lungo va a capo dentro la sua cella, invece di far rimpicciolire tutta la pagina */
+.ft-r:not(.h):not(.tot)>.ft-c{white-space:normal;overflow-wrap:break-word;line-height:1.2;text-overflow:clip}
 
 /* ---- testa Movimenti: griglia unica, stesse righe in ogni riquadro ---- */
 .info-mese.tgm{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,.85fr) minmax(0,.8fr) minmax(0,2.22fr) minmax(0,1.24fr) minmax(0,.92fr);grid-template-rows:auto auto auto auto;column-gap:0}
@@ -5298,7 +5300,7 @@ function renderFatture(){
     return `<div class="ft-r ${x.inc?'':'prev'} ${x.fut?'fut':''} ${aperta?'aperta':''}" data-fat-apri="${f.id}" title="Clicca per il dettaglio dei calcoli">
       <span class="ft-n">${f.n}</span><span class="ft-s">${stato}</span>
       <span><i class="ft-tipo" style="--c:${coloreTipo(f.tipo)}">${esc(nomeTipo(f.tipo))}</i></span>
-      <span class="ft-c">${esc(f.rif||'—')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span><button type="button" class="ft-x" data-fat-x="${f.id}" title="Elimina la fattura n. ${f.n} e il suo incasso (poi puoi annullare)" aria-label="Elimina">✕</button></div>${det}`}).join('');
+      <span class="ft-c">${esc(f.rif||'—').replace(/\//g,'/<wbr>')}</span><span class="n">${numIt(+f.prest||0)}</span><span class="n ft-v">${numIt(c.conBollo)}</span><span class="n ft-i">${numIt(c.integr)}</span><span class="n ft-l">${numIt(c.lordo)}</span><span class="n ft-a">${numIt(c.accant)}</span><span class="n ft-nt">${numIt(c.netto)}</span><button type="button" class="ft-x" data-fat-x="${f.id}" title="Elimina la fattura n. ${f.n} e il suo incasso (poi puoi annullare)" aria-label="Elimina">✕</button></div>${det}`}).join('');
   const tab=`<div class="ft-tab"><div class="ft-r h"><span>n.</span><span>data</span><span>tipo</span><span>cliente</span><span class="n">prestazione</span><span class="n" title="volume d'affari = prestazione + bollo">volume</span><span class="n" title="contributo integrativo Inarcassa 4%">integr. 4%</span><span class="n">lordo</span><span class="n" title="da accantonare per tasse e Inarcassa">accanton.</span><span class="n" title="lordo meno accantonamento">netto</span><span></span></div>
     <div class="ft-corpo">${righe||'<p class="vuoto">Nessuna fattura in questo anno.</p>'}</div>
     <div class="ft-r tot"><span></span><span></span><span></span><span>${L.length} fatture</span><span class="n">${numIt(L.reduce((s,x)=>s+(+x.f.prest||0),0))}</span><span class="n">${numIt(vol)}</span><span class="n ft-i">${numIt(som(L,'integr'))}</span><span class="n">${numIt(lordo)}</span><span class="n ft-a">${numIt(acc)}</span><span class="n ft-nt">${numIt(netto)}</span><span></span></div></div>`;
