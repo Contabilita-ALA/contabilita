@@ -4003,6 +4003,25 @@ body.mob .pn{display:flex;flex-direction:column;height:auto}
 .pn-ct-t .pn-ct-n i{visibility:hidden}
 .pn-k>*{flex-shrink:0}
 .pn-rn{position:relative;padding-left:16px}.pn-rn>i{position:absolute;left:0;top:.42em;margin:0!important}
+/* Paolo 30/12: tre riquadri-domanda (quanto posso spendere · come sta andando il mese · come va l'anno) */
+.pn .pd-qq{display:block;margin:0;font:700 15px/1.25 var(--font-titoli);letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-q1{grid-column:1;grid-row:2/4;background:#1f2a26;color:#f4efe4;gap:6px}
+.pd-q1 .pd-qq{color:#f4efe4}.pd-q1 .pn-big.pn-hero{margin-top:2px;font-size:34px}.pd-q1 .pn-big.neg{color:#f19a8e}
+.pd-q1:hover{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.pd-sts{display:grid;gap:7px;margin-top:auto}
+.pd-st{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:baseline}
+.pd-st b{color:#f4efe4}.pd-st b.t{font-size:13.5px;font-weight:700;white-space:nowrap}.pd-st b.v{font:700 19px var(--font-titoli);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pd-st b.v.neg{color:#f19a8e}
+.pd-st small{font-size:11px;color:rgba(244,239,228,.68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.pd-st small.r{text-align:right}.pd-st small.g{grid-column:1/-1}
+.pd-st .tr{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}.pd-st .tr i{display:block;height:100%;background:#a8d5bf;border-radius:3px}
+.pd-st.ris .tr i{background:#e4b98a}
+.pd-qb{grid-row:2/4;gap:8px;padding-bottom:14px}.pd-q2{grid-column:2}.pd-q3{grid-column:3}
+.pd-qg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.pd-qt{border-radius:14px;padding:12px 14px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;cursor:pointer}
+.pd-qt:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--inchiostro) 22%,transparent)}
+.pd-qt h2{font-size:11px}.pd-qt .pn-big{font-size:22px;margin-top:6px}.pd-qt .pn-sub{font-size:11.5px;margin-top:3px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:1300px){.pd-qt{padding:10px 11px}.pd-qt .pn-big{font-size:19px}.pd-q1 .pn-big.pn-hero{font-size:28px}.pd-st b.v{font-size:16px}}
+@media (max-height:760px){.pd-qt{padding:8px 11px}.pd-qt .pn-big{margin-top:3px}}
+.pd-q1.s1 .pd-st>small:not(.g){display:none}.pd-q1.s1 .pd-st{padding:7px 11px}.pd-q1.s1{gap:3px}.pd-q1.s2 .pd-st small.g{display:none}
 
 /* ===== Selettore a calendario dei campi data (27-selettore-data.js) */
 input[type="date"]::-webkit-calendar-picker-indicator{display:none}
@@ -8569,24 +8588,36 @@ function renderPanoramica(){
       fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
     :`Stai guardando il ${a}.`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
-  // --- colonna 1, alta due righe: quanto puoi ancora spendere e il conto che lo spiega
-  // Paolo 25/12: i soldi del mese girati da Unicredit su altri conti hanno la loro riga (il budget resta quello scritto + i soldi arrivati)
-  const GU=giriUni(a,[m]), dm=GU.usc>0.5?[['Messi da parte',-GU.usc,'']]:[];
-  const conto=conT?[['Budget variabili',P.T+GU.usc,''],...dm,['Spese variabili',-P.sp,''],['Restano',resta,'t']]
-    :[['Stipendio del mese',P.stip+GU.usc,''],...dm,['Spese fisse',-P.fisse,''],['Spese variabili',-P.sp,''],['Restano',resta,'t']];
-  const k1=`<section class="pn-k pn-k1" data-tb-tet="${a}-${Math.ceil(m/3)}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
-      <h2>Puoi ancora spendere</h2><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
-      <dl class="pn-conto">${conto.map(([l,v,c],i)=>`<div class="${c}"><dt>${l}</dt><dd class="${v<-0.5&&c?'neg':''}">${v<-0.5?'−\u00a0':i&&!c&&v>0.5?'+\u00a0':''}€\u00a0${n0(v)}</dd></div>`).join('')}</dl></section>`;
-  // --- colonne 2 e 3: il mese in quattro riquadri con la stessa anatomia (etichetta, cifra, una riga)
-  const ks=(cls,att,et,cifra,neg,sub)=>`<section class="pn-k pn-ks ${cls}" ${att}><h2>${et}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></section>`;
-  const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), sM=MM.sP+MM.sV;
-  const carta=X.corr?X.conti.find(r=>r.carta):null;
-  const kE=ks('pn-kE',`data-bolla-mov="entrate" title="Entrate di ${nm}"`,`Entrate di ${nm}`,e0(eM),false,!prev&&MM.eV>0.5?`+ ${e0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui ${e0(MM.eV)} attese`:'tutte incassate');
-  const kS=ks('pn-kS',`data-sez="movimenti" title="Spese fisse e variabili di ${nm}, fatte e previste"`,`Spese di ${nm}`,e0(sM),false,carta?`<b>di cui ${e0(carta.cifra)} di Carte Unicredit</b>`:'fisse e variabili');
-  const FM=LF.filter(x=>meseDi(x.dataInc||x.f.data)===m&&(x.inc||prev)), fM=FM.reduce((s,x)=>s+x.c.conBollo,0), nM=FM.reduce((s,x)=>s+x.c.netto,0), fAtt=prev?0:LF.filter(x=>!x.inc&&meseDi(x.dataInc||x.f.data)===m).reduce((s,x)=>s+x.c.conBollo,0);
-  const kF=ks('pn-kF','data-pag="fatture" title="Fatture del mese, per data d\'incasso"',`Fatturato di ${nm}`,e0(fM),false,`<b>netto ${e0(nM)}</b>${fAtt>0.5?` · + ${e0(fAtt)} attese`:''}`);
-  const q=Math.ceil(m/3), qp=q===1?`IV trim ${a-1}`:`${ROMANI[q-2]} trim`;
-  const kT=ks('pn-kT','data-sez="trimestre" title="Stipendio del mese: netto del trimestre prima ÷ 3, come in Trimestri"','Stipendio del mese',e0(P.stip+GU.usc),false,`netto del ${qp} ÷ 3${GU.ent>0.5?` · <b>+ ${e0(GU.ent)} da altri conti</b>`:''}${GU.usc>0.5?` · <b>− ${e0(GU.usc)} messi da parte</b>`:''}`);
+  // --- Paolo 30/12: tre riquadri-domanda. Spese sempre al lordo: rimborsi e regali (importi negativi nelle variabili) alzano il budget
+  //     invece di comparire come spese col segno +, così un regalo girato sul Revolut non compare due volte. Stessi totali di budStip.
+  const GU=giriUni(a,[m]), q=Math.ceil(m/3), mProx=MESI[m%12];
+  const isVar=x=>!x.giro&&daUni(x)&&bollaMov(x)==='variabili'&&!diCoppia(x), mv=f=>S.movimenti.filter(x=>annoDi(x.data)===a&&meseDi(x.data)===m&&f(x));
+  const vl=mv(x=>isVar(x)&&x.eur>0).reduce((s,x)=>s+x.eur,0), rimb=vl-P.sp; // P.sp = variabili al netto dei rimborsi
+  const Tb=(conT?P.T:P.base)+rimb, baseL=P.base+rimb, dS=Math.min(Tb,Math.max(0,baseL)), ext=Math.max(0,Tb-Math.max(0,baseL));
+  const uS=Math.min(vl,dS), uR=Math.max(0,vl-dS), pc=(u,c)=>c>0?Math.min(100,u/c*100):u>0?100:0;
+  const st=(cls,tit,v,sx,u,cap,giu)=>`<div class="pd-st ${cls}"><b class="t">${tit}</b><b class="v ${v<-0.5?'neg':''}">${e0(v)}</b><small>${sx}</small><small class="r">restano</small><span class="tr"><i style="width:${pc(u,cap)}%"></i></span><small class="g">${giu}</small></div>`;
+  const k1=`<section class="pn-k pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
+      <strong class="pd-qq">Quanto posso ancora spendere?</strong><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
+      <div class="pd-sts">${st('','1 · Dallo stipendio',dS-uS,`stipendio € ${n0(P.stip+rimb)} − fisse € ${n0(P.fisse)}`,uS,dS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
+      ${st('ris','2 · Poi dai risparmi',ext-uR,'li tocchi quando lo stipendio è finito',uR,ext,ext<0.5&&uR>0.5?`fuori budget: € ${n0(uR)} presi dai risparmi`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:`€ ${n0(ext)}, non ancora toccati`)}</div></section>`;
+  const tl=(bg,att,tit,cifra,sub,neg)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b><p class="pn-sub">${sub}</p></div>`;
+  const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
+  // colonna 2: il mese in corso
+  const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
+  const daP=mv(x=>!x.giro&&daUni(x)&&!x.ok&&x.eur>0&&['fisse','variabili'].includes(bollaMov(x))).reduce((s,x)=>s+x.eur,0);
+  const carta=X.conti.find(r=>r.carta);
+  const k2=qb('pd-q2',X.corr?`Come sta andando ${nm}?`:`${nm[0].toUpperCase()+nm.slice(1)} ${a}`,[
+    tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}"`,'Entrate',e0(eM),!prev&&MM.eV>0.5?`+ € ${n0(MM.eV)} attese`:prev&&MM.eV>0.5?`di cui € ${n0(MM.eV)} attese`:'tutte incassate'),
+    tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(fisM+vl),'fisse + variabili'),
+    tl('cappuccino-ch',`data-pag="calendario" title="Spese di ${nm} segnate ma non ancora pagate"`,'Da pagare',e0(daP),daP>0.5?'segnate, non pagate':'niente in sospeso'),
+    tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit"`,'Carte Unicredit',carta?e0(carta.cifra):'—',`escono a ${mProx}`)]);
+  // colonna 3: l'anno
+  const A3=h3Anno(X);
+  const k3a=qb('pd-q3',`Come va il ${a}?`,[
+    tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(A3.vol),A3.sTxt),
+    tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(A3.netto),'tolto accantonamento'),
+    tl('cappuccino-ch','data-pag="trimestre" title="Spostato sul Revolut per tasse e Inarcassa"','Accantonato',e0(A3.spo),`di € ${n0(A3.acc)} dovuti`),
+    tl('giallo-ch','data-pag="trimestre" title="Stipendio − spese dei trimestri, finora"','Risparmio',e0(A3.ris),'stipendio − spese',A3.ris<-0.5)]);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
   const CR=X.conti.filter(r=>!r.carta).map(r=>({...r,k:chiave(r.c)}));
@@ -8605,7 +8636,7 @@ function renderPanoramica(){
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${kE}${kS}${kF}${kT}${k3}${pros}
+    ${k1}${k2}${k3a}${k3}${pros}
     <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
@@ -8655,7 +8686,9 @@ function pnColonne(el,v,cur,tit){ // colonne a passo fisso; con valori negativi 
   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"><line x1="0" x2="${W}" y1="${base.toFixed(1)}" y2="${base.toFixed(1)}" class="b"/>${v.map((x,i)=>{
     const h=Math.abs(x.v)<0.005?0:Math.max(2,Math.abs(x.v)/tot*H), y=x.v>=0?base-h:base, cx=i*step+(step-w)/2;
     return `<rect x="${cx.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" class="${x.v<0?'neg':''} ${x.fut?'p':''} ${i===cur?'o':''}"><title>${tit(i,x)}</title></rect><rect x="${(i*step).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" class="hit"><title>${tit(i,x)}</title></rect>`}).join('')}</svg>`}
-function pnAdatta(){document.querySelectorAll('.pn .pn-lista').forEach(L=>{const r=[...L.children];r.forEach(x=>x.hidden=false);const lim=L.getBoundingClientRect().bottom+0.5;
+function pnAdatta(){const q1=document.querySelector('.pd-q1');if(q1){q1.classList.remove('s1','s2'); // Paolo 30/12: se il riquadro è basso, prima via le righe di spiegazione, poi quelle sotto le barre
+    if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s1');if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s2')}
+  document.querySelectorAll('.pn .pn-lista').forEach(L=>{const r=[...L.children];r.forEach(x=>x.hidden=false);const lim=L.getBoundingClientRect().bottom+0.5;
   for(let i=r.length-1;i>0&&r[i].getBoundingClientRect().bottom>lim;i--)r[i].hidden=true})}
 addEventListener('resize',()=>{if(UI.pagina==='home'&&$('.pn')){pnGrafici(S.anno,new Date().getMonth()+1,h3Dati());pnAdatta()}});
 
