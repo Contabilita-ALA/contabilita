@@ -109,7 +109,11 @@ function badgeDisp(aa,mm,conStip){ // conStip (Movimenti, Paolo 30/12): lo Stipe
   const tt=`Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}`;
   if(conStip==='col'){ // Paolo 30/12: in cima alla colonna dei conti, il conto scritto in verticale
     const sb=id=>mov.filter(x=>bollaMov(x)===id).reduce((t,x)=>t+x.eur,0),eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,''),fF=sb('fisse'),fV=sb('variabili');
-    return `<div class="mc-g mc-st ${cls}" title="${tt}"><div class="mc-sr t"><span>${nomeBud}</span><b>${euro(bud)}</b></div>
+    // Paolo 30/12: da dove viene lo stipendio (netto del trimestre prima ÷ 3, + giroconti arrivati su Unicredit, − soldi del mese messi da parte)
+    const G=giriUni(a,mesiB), tP=Math.ceil(mesiB[0]/3)-1, unTrim=mesiB.every(m=>Math.ceil(m/3)-1===tP);
+    const orig=unTrim?`netto ${tP>0?ROMANI[tP-1]:'IV'} trim${tP>0?'':' '+(a-1)} ÷ 3`:'dai netti dei trimestri';
+    const da=(G.ent>0.5||G.usc>0.5)?`<div class="mc-so"><div><span>${orig}</span><b>${eK(bud-agg)}</b></div>${G.ent>0.5?`<div><span><i>+</i>${daChiAgg(a,mesiB)}</span><b>${eK(G.ent)}</b></div>`:''}${G.usc>0.5?`<div><span><i>−</i>${versoChi(a,mesiB)}</span><b>${eK(G.usc)}</b></div>`:''}</div>`:'';
+    return `<div class="mc-g mc-st ${cls}" title="${tt}"><div class="mc-sr t"><span>${nomeBud}</span><b>${euro(bud)}</b></div>${da}
       <div class="mc-sr${UI.cat==='b:fisse'?' sel':''}" data-bolla-mov="fisse"><span><i>−</i>fisse</span><b>${eK(fF)}</b></div>
       <div class="mc-sr${UI.cat==='b:variabili'?' sel':''}" data-bolla-mov="variabili"><span><i>−</i>variabili</span><b>${eK(fV)}</b></div>
       <div class="mc-se${pq?` perche" data-perche="${mesiB.join(',')}`:''}"><span>=</span><b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b></div></div>`}
