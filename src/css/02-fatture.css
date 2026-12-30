@@ -581,3 +581,5 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 .ft-add .btn{height:28px;padding:0 12px}
 .ft-add-inc{display:inline-flex;align-items:center;gap:4px;font-size:var(--f-piccolo);color:var(--grigio);white-space:nowrap;cursor:pointer}
 .ft-add-inc input{margin:0;accent-color:var(--verde)}
+/* 30/12 Paolo: un cliente dal nome lungo va a capo dentro la sua cella, invece di far rimpicciolire tutta la pagina */
+.ft-r:not(.h):not(.tot)>.ft-c{white-space:normal;overflow-wrap:break-word;line-height:1.2;text-overflow:clip}
