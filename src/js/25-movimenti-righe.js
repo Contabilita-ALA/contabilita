@@ -6,6 +6,7 @@ var MOV_ED=null; // id del movimento aperto in modifica (non salvato)
 var MA_DATA=null; // ultima data usata nell'inserimento rapido (resta finché la pagina è aperta)
 
 function rigaMov(m,OC,OK,ON){
+  if(m.spec) return rigaSpec(m);
   if(m.id===MOV_ED) return rigaMovEdit(m,OC||opzioniCat(),OK||opzioniConto(),ON||opzioniNota()).replace('class="','class="mv-ed ');
   const f=m.fat?S.fatture.find(x=>x.id===m.fat):null, nt=notaDi(m.nota);
   const cls='mv-r '+(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
@@ -28,6 +29,36 @@ function rigaMov(m,OC,OK,ON){
     <td class="c-chk">${btnRip(m)}</td>
     <td class="c-act"><button data-act="modifica" title="Apri nella finestra">✎</button><button data-act="elimina" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
+/* Paolo 30/12: il giroconto compare in ciascun conto coinvolto. Nel conto che lo riceve è una riga "specchio":
+   stessa voce, vista come entrata (importo negativo in verde, "REVOLUT ← CONTO"). Non è un secondo movimento:
+   saldi, totali e budget restano quelli di prima; un clic apre la finestra del giroconto. */
+function giriNeiConti(righe){
+  const perConto=!UI.conto&&(UI.ord||{c:'data'}).c==='conto', out=[];
+  for(const m of righe){
+    if(!m.giro||m.coi||!m.verso||m.verso===m.conto){out.push(m);continue}
+    const sp={...m,spec:m,conto:m.verso,verso:m.conto};
+    if(UI.conto&&m.verso===UI.conto)out.push(sp);
+    else{out.push(m);if(perConto)out.push(sp)}
+  }
+  return out;
+}
+function rigaSpec(s){
+  const m=s.spec, nt=notaDi(m.nota), sig=id=>esc((S.conti.find(k=>k.id===id)||{}).sigla||id||'');
+  const nome=id=>esc((S.conti.find(k=>k.id===id)||{}).nome||id||'');
+  const tit=`Giroconto da ${nome(m.conto)} a ${nome(m.verso)}: qui è visto dal conto che lo riceve. Clicca per modificarlo`;
+  const cls='mv-r mv-spec '+(m.ok?'':'prev ')+(nt&&nt.evidenzia?'div ':'')+(SEL.has(m.id)?'sel ':'');
+  return `<tr data-id="${m.id}" data-spec="1" class="${cls}" title="${tit}" ${nt&&nt.evidenzia?`style="--riga:${nt.colore};--riga-forte:${scurisci(nt.colore,.3)}"`:''}>
+    <td class="c-mese" data-sel-riga title="Clicca per selezionare e vedere la somma (Maiusc+clic per un intervallo, oppure Ctrl+clic su qualsiasi punto della riga)"><i class="sel-q"></i>${MESI3[meseDi(m.data)-1]}</td>
+    <td class="mv-d num" data-ed="data">${dataIt(m.data).slice(0,5)}</td>
+    <td class="mv-t" data-ed="det"><span class="mv-det">${esc(m.det)||'<span class="mv-vuoto">senza dettaglio</span>'}</span></td>
+    <td class="c-chk">${btnStato(m)}</td>
+    <td class="mv-e num entrata" data-ed="eur">${numIt(-m.eur)}</td>
+    <td class="mv-c giro" data-ed="conto"><span class="mv-giro">Giroconto</span><span class="mv-per">in entrata</span></td>
+    <td class="mv-k" data-ed="conto">${sig(m.verso)} <span class="mv-fr">←</span> ${sig(m.conto)}</td>
+    <td class="mv-n" data-ed="nota">${m.nota?`<span class="mv-nota"${nt?` style="--c:${nt.colore}"`:''}>${esc(m.nota.toLowerCase())}</span>`:''}</td>
+    <td class="c-chk">${btnRip(m)}</td>
+    <td class="c-act"><button data-act="modifica" title="Apri nella finestra">✎</button><button data-act="elimina" title="Elimina il giroconto (si può annullare)">✕</button></td></tr>`;
+}
 const opzCoi=()=>catCoi().map(k=>`<option value="${esc(k)}">${esc(k.toLowerCase())}</option>`).join('');
 function rigaCoi(r,ON,OCC){
   if(r.id===MOV_ED) return rigaCoiEdit(r,ON||opzioniNota(),OCC||opzCoi()).replace('class="','class="mv-ed ');
@@ -45,7 +76,7 @@ function rigaCoi(r,ON,OCC){
     <td class="c-act"><button data-coi-mod="${c.id}" title="Apri nella finestra">✎</button><button data-coi-del="${c.id}" title="Elimina (si può annullare)">✕</button></td></tr>`;
 }
 // chiave di riga: numero per i movimenti, 'c'+id per le voci del cointestato
-function trMov(k){return typeof k==='string'?document.querySelector(`#tb tr[data-coi-id="${k.slice(1)}"]`):document.querySelector(`#tb tr[data-id="${k}"]`)}
+function trMov(k){return typeof k==='string'?document.querySelector(`#tb tr[data-coi-id="${k.slice(1)}"]`):document.querySelector(`#tb tr[data-id="${k}"]:not([data-spec])`)}
 function sostituisciRiga(k){
   const tr=trMov(k);if(!tr)return null;
   const coi=typeof k==='string', o=coi?S.cointestato.find(x=>'c'+x.id===k):S.movimenti.find(x=>x.id===k);

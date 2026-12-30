@@ -238,10 +238,10 @@ function riga(o){const tag=o.att?'button':'div';
 const card=(righe,vuoto)=>`<div class="mb-card">${righe||`<p class="mb-nota">${vuoto||'Niente.'}</p>`}</div>`;
 
 /* ---------- MOVIMENTI ---------- */
-function movRiga(x,conData){const ent=!x.giro&&x.eur<0, giro=x.giro, b=bollaMov(x);
+function movRiga(x,conData){const giro=x.giro, gEnt=giro&&MU.conto&&x.verso===MU.conto, ent=(!x.giro&&x.eur<0)||gEnt, b=bollaMov(x); // Paolo 30/12: nel conto che lo riceve il giroconto è un'entrata
   return riga({att:`data-mb-mov="${x.id}"`,cls:x.ok?'':'prv',col:giro?'var(--grigino)':coloreCat(x.cat)||'#ccc',ic:giro?'netto':ent?'entrate':b==='fisse'?'fisse':b==='fiscali'?'fiscali':'variabili',
-    t:esc(x.det||nomeCat(x.cat)),s:(conData?giornoIt(x.data)+' · ':'')+(giro?`${esc(nomeConto(x.conto))} → ${esc(nomeConto(x.verso))}`:`${esc(nomeCat(x.cat))} · ${esc(nomeConto(x.conto))}`),
-    v:(ent?'+ ':giro?'':'− ')+euro(Math.abs(x.eur)),vc:ent?'pos':'',vs:x.ok?'':(ent?'da incassare':'prevista')})}
+    t:esc(x.det||nomeCat(x.cat)),s:(conData?giornoIt(x.data)+' · ':'')+(giro?(gEnt?`${esc(nomeConto(x.verso))} ← ${esc(nomeConto(x.conto))}`:`${esc(nomeConto(x.conto))} → ${esc(nomeConto(x.verso))}`):`${esc(nomeCat(x.cat))} · ${esc(nomeConto(x.conto))}`),
+    v:(ent?'+ ':giro&&!MU.conto?'':'− ')+euro(Math.abs(x.eur)),vc:ent?'pos':'',vs:x.ok?'':(ent&&!giro?'da incassare':'prevista')})}
 function movLista(L){
   const prv=L.filter(x=>!x.ok).sort((p,q)=>p.data.localeCompare(q.data)), fatti=L.filter(x=>x.ok).sort((p,q)=>q.data.localeCompare(p.data));
   const perGiorno=L2=>{let gg='';const P=[];for(const x of L2){if(x.data!==gg){gg=x.data;P.push(`<div class="mb-d">${x.data===oggiISO()?'oggi':giornoIt(x.data)}</div>`)}P.push(movRiga(x))}return P.join('')};
