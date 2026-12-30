@@ -4,7 +4,7 @@ function renderMovimenti(){
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
   <div class="mov-testa" id="mov-testa">
-  <h1 class="tit-mov">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp()}</h1>
+  <h1 class="tit-mov">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span>${badgeDisp(undefined,undefined,true)}</h1>
   <div id="conti"></div>
   <div class="filtri">
     <select id="f-mese"><option value="">Tutti i mesi</option>${MESI.map((n,i)=>`<option value="${i+1}">${n}</option>`).join('')}<optgroup label="Trimestri">${ROMANI.map((r,i)=>`<option value="q${i+1}">${r} trimestre</option>`).join('')}</optgroup></select>

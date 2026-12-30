@@ -91,7 +91,8 @@ function coppiaMedia(a){ // variabili di coppia al mese, media dei mesi chiusi (
   let s=0;for(let k=1;k<=n;k++)s+=speseUni(aa,[k],'coppia').pag;return Math.max(0,s/n)}
 // Paolo 26/11: "al 85%" → "all'85%" (anche 8%, 11%, 80-89%)
 function alPerc(f){const n=Math.round(f*100);return (n===8||n===11||(n>=80&&n<=89)?"all'":'al ')+n+'%'}
-function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23/11): mese di oggi, sopra la colonna del mese
+function badgeDisp(aa,mm,conStip){ // conStip (Movimenti, Paolo 30/12): lo Stipendio del mese sta dentro la pillola, prima di Sfori/Restano
+ // Movimenti: anno e periodo guardati; Home (Paolo 23/11): mese di oggi, sopra la colonna del mese
   const a=aa??S.anno, mesi=mm||mesiSel(UI.mese)||[1,2,3,4,5,6,7,8,9,10,11,12];
   let bud=0,manca=0;const mesiB=[];for(const m of mesi){const n=nettoTrim(a,Math.ceil(m/3)-1);if(n==null)manca++;else{bud+=n/3;mesiB.push(m)}}
   if(!mesiB.length) return '';
@@ -105,8 +106,9 @@ function badgeDisp(aa,mm){ // Movimenti: anno e periodo guardati; Home (Paolo 23
   const nomeBud=mesi.length===1?'Stipendio del mese':mesi.length===3?'Stipendio del trimestre':'Stipendi dell\'anno';
   // Paolo 25/12: quando sfori resta solo la pillola "Sfori di … perché?"; il conto (stipendio, giroconti, spese) è nella finestra che si apre al clic
   const pq=resta<0&&mesiB.length<=3?` perche" data-perche="${mesiB.join(',')}`:'';
-  return `<span class="bd-disp ${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
-    <b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b>${pq?'':`<span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span>`}</span>`;
+  return `<span class="bd-disp ${conStip?'bd-con ':''}${cls}${pq}" title="Stipendio = netto del trimestre precedente ÷ 3 (entrate su Unicredit − accantonamento − attività pagata da Unicredit).${giriUni(a,mesiB).ent>0.5?' Più '+euro(giriUni(a,mesiB).ent)+' che hai girato su Unicredit dagli altri tuoi conti in questo periodo.':''}${giriUni(a,mesiB).usc>0.5?' Meno '+euro(giriUni(a,mesiB).usc)+' che hai messo da parte da Unicredit (accantonamento libero o soldi del mese, senza trimestre).':''} Spese = fisse e variabili uscite da Unicredit: pagate ${euro(pag)} + ancora da pagare ${euro(prv)} (solo le spese segnate come previste nei Movimenti, non il budget). Usato = quanto dello stipendio hai già pagato. Mese al = parte del mese già passata.${manca?' Per '+manca+' mesi manca il trimestre precedente: sono esclusi dal conto.':''}">
+    ${conStip?(()=>{const sb=id=>mov.filter(x=>bollaMov(x)===id).reduce((t,x)=>t+x.eur,0),eK=x=>(x<-0.5?'−\u00a0':'')+numIt(Math.abs(Math.round(x))).replace(/,00$/,'');
+      return `<span class="bd-stip"><em>${nomeBud}</em><b>${euro(bud)}</b><i><span data-bolla-mov="fisse" class="${UI.cat==='b:fisse'?'sel':''}">fisse <b>${eK(sb('fisse'))}</b></span> · <span data-bolla-mov="variabili" class="${UI.cat==='b:variabili'?'sel':''}">variabili <b>${eK(sb('variabili'))}</b></span></i></span>`})():''}<b>${stato}${pq?' <i class="ps-q">perché?</i>':''}</b>${pq||conStip?'':`<span><i class="bd-a">stipendio${manca?' '+MESI[mesiB[0]-1].slice(0,3).toLowerCase()+'–'+MESI[mesiB[mesiB.length-1]-1].slice(0,3).toLowerCase():''} ${euro(bud-agg)}${testoGiri(a,mesiB)} − spese ${euro(pag+prv)}</i>${inCorso?` <i class="bd-a">· usato ${Math.round(usato*100)}%, ${mesi.length===1?'mese':'periodo'} ${alPerc(tempo)}</i>`:''}</span>`}</span>`;
 }
 function infoMese(){
   const a=S.anno, m=mesiSel(UI.mese), B=sommeBolle(a,m);
@@ -285,24 +287,18 @@ function infoMese(){
       const tile=o=>`<div class="tgx-c ${o.cls||''}${o.sel?' sel':''}" style="--b:${o.col};flex:${o.fx||1}" ${o.attr||''} title="${esc(o.tip||'')}"><div class="tgx-h"><span class="tgx-l">${o.label}</span>${o.pill||''}</div><div class="tgx-n"><b class="${o.ncls||''}">${o.num}</b></div><div class="tgx-s">${o.sub||''}</div>${o.bar||`<div class="tgx-bar"><i style="--b:${o.col};width:100%"></i></div>`}</div>`;
       const pillS=(cls,t)=>`<span class="im-st ${cls}">${t}</span>`;
       const tc=[
-        tile({...conti[0],fx:1.25,attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
-        carta&&tile({cls:'car',col:'#8fc4a6',fx:1.05,label:`Carte ${mesiP.length===1?MESI3[mF-1]:''}`,num:eN(cC.pag),sub:mesiP.length===1?`esce a ${MESI3[mF%12]}`:'',attr:`data-carte-mov="${carta.id}"`,sel:UI.conto===carta.id,
+        tile({...conti[0],attr:`data-carte-mov="${conti[0].id}"`,sel:UI.conto===conti[0].id,ncls:neg(uni)}),
+        carta&&tile({cls:'car',col:'#8fc4a6',label:`Carte ${mesiP.length===1?MESI3[mF-1]:''}`,num:eN(cC.pag),sub:mesiP.length===1?`esce a ${MESI3[mF%12]}`:'',attr:`data-carte-mov="${carta.id}"`,sel:UI.conto===carta.id,
           pill:cC.prv>0.5?pillS('att','+\u00a0'+eK(cC.prv)):'',bar:st(cC.pag,cC.prv,'#8fc4a6'),tip:`Spese con le carte Unicredit: registrate ${euro(cC.pag)}${cC.prv>0.5?`, previste ${euro(cC.prv)}`:''}. Escono dal conto il mese dopo. Clicca per vederle.`}),
-        ...conti.slice(1).map(o=>tile({...o,fx:o.coi?1.15:1,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+\u00a0':'−\u00a0')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
+        ...conti.slice(1).map(o=>tile({...o,attr:o.coi?'data-coi-mov="1"':`data-carte-mov="${o.id}"`,sel:UI.conto===o.id,ncls:neg(o.neg),pill:o.coi&&Math.abs(cR)>=0.5?pillS(cR>0?'ok':'no',(cR>0?'+\u00a0':'−\u00a0')+eK(Math.abs(cR))):''}))].filter(Boolean).join('');
       const xE=B.entrate, xF=B.fiscali, tA2=xF.pag+xF.prv, fu2=speseUni(a,mesiP,'fiscali'), uF2=fu2.pag+fu2.prv, limA2=D.rev+uF2, dA2=limA2-tA2;
       const tm=[
         tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
-        tile({cls:'acc',col:'#bab8ac',fx:1.2,label:'Accantonare',num:eN(B.accPag),pill:`<span class="im-perc tg-perc">${perc}%</span>`,sub:B.accPrv>0.5?`+ ${eK(B.accPrv)} previsti`:'sulle entrate',bar:st(B.accPag,B.accPrv,'#bab8ac'),tip:`Il ${perc}% delle entrate incassate: ${euro(B.accPag)}; con le previste ${euro(acc)}. Da spostare sul Revolut.`}),
-        D.completo?(()=>{const F=FU,V=VU,bF=SP[0],bV=SP[1],tF=F.pag+F.prv,tV=V.pag+V.prv,tt=tF+tV,lim=D.bud,sc=Math.max(lim,tt,1),d=lim-tt,w=x=>Math.max(0,x)/sc*100;
-          return tile({cls:'stp',col:'#9ec3e6',fx:1.9,label:`Stipendio del ${perT}`,num:`${eN(tt)}<span class="tgx-di">di ${eK(lim)}</span>`,sub:`<span data-bolla-mov="fisse">fisse <b>${eK(tF)}</b></span> · <span data-bolla-mov="variabili">variabili <b>${eK(tV)}</b></span>`,
-            pill:d>=-0.5?pillS('ok','restano '+eK(d)):pillS('no','sfori '+eK(-d)),sel:UI.cat==='b:fisse'||UI.cat==='b:variabili',
-            bar:`<div class="tgx-bar"><i style="--b:${bF.colore};width:${w(F.pag)}%"></i><i class="v" style="--b:${bF.colore};width:${w(F.prv)}%"></i><i style="--b:${bV.colore};width:${w(V.pag)}%"></i><i class="v" style="--b:${bV.colore};width:${w(V.prv)}%"></i></div>`,
-            tip:`Stipendio = netto del trimestre precedente ÷ 3: ${euro(lim)}. Spese fisse ${euro(tF)} (da pagare ${euro(F.prv)}) e variabili ${euro(tV)} da Unicredit, pagate e previste.`})})()
-          :SP.slice(0,2).map(b=>{const x=B[b.id];return tile({col:b.colore,label:esc(b.nome),num:eN(x.pag+x.prv),bar:st(x.pag,x.prv,b.colore),attr:`data-bolla-mov="${b.id}"`,sel:UI.cat==='b:'+b.id,tip:esc(b.spiega)})}).join(''),
-        tile({cls:'att',col:bA.colore,fx:1.45,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
+        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
-      return `<div class="info-mese tgx"><div class="tgx-g gc"><div class="tgx-gh"><span>Conti</span><em>${quando}</em></div><div class="tgx-r">${tc}</div></div>
-        <div class="tgx-g gm"><div class="tgx-gh"><span>${mesiP.length===1?MESI[mF-1]:'Periodo'}</span><em>spese pagate <b>${eK(spPag)}</b>${spPrv>0.5?` · in tutto <b>${eK(spese)}</b>`:''}</em></div><div class="tgx-r">${tm}</div></div></div>`;
+      const nC=(tc.match(/class="tgx-c /g)||[]).length, nM=(tm.match(/class="tgx-c /g)||[]).length;
+      return `<div class="info-mese tgx t7"><div class="tgx-g gc" style="--n:${nC}"><div class="tgx-gh"><span>Conti</span><em>${quando}</em></div><div class="tgx-r">${tc}</div></div>
+        <div class="tgx-g gm" style="--n:${nM}"><div class="tgx-gh"><span>${mesiP.length===1?MESI[mF-1]:'Periodo'}</span><em>spese pagate <b>${eK(spPag)}</b>${spPrv>0.5?` · in tutto <b>${eK(spese)}</b>`:''}</em></div><div class="tgx-r">${tm}</div></div></div>`;
     }
     return `<div class="info-mese tgm ${D.completo?'':'senza-stip'}">${cE}${cA}${cS}${cGr}${cCoi}</div>`;
   }
