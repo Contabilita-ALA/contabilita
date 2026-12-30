@@ -51,8 +51,8 @@ function renderPanoramica(){
   // colonna 3: l'anno
   const A3=h3Anno(X);
   const k3a=qb('pd-q3',`Come va il ${a}?`,[
-    tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(A3.vol),A3.sTxt),
-    tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(A3.netto),'tolto accantonamento'),
+    tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(A3.vol),pvBase()==='prev'?'con le previste':'già incassate'),
+    tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(A3.netto),'tolte le tasse'),
     tl('cappuccino-ch','data-pag="trimestre" title="Spostato sul Revolut per tasse e Inarcassa"','Accantonato',e0(A3.spo),`di € ${n0(A3.acc)} dovuti`),
     tl('giallo-ch','data-pag="trimestre" title="Stipendio − spese dei trimestri, finora"','Risparmio',e0(A3.ris),'stipendio − spese',A3.ris<-0.5)]);
   // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
@@ -125,6 +125,8 @@ function pnColonne(el,v,cur,tit){ // colonne a passo fisso; con valori negativi 
     return `<rect x="${cx.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r}" class="${x.v<0?'neg':''} ${x.fut?'p':''} ${i===cur?'o':''}"><title>${tit(i,x)}</title></rect><rect x="${(i*step).toFixed(1)}" y="0" width="${step.toFixed(1)}" height="${H}" class="hit"><title>${tit(i,x)}</title></rect>`}).join('')}</svg>`}
 function pnAdatta(){const q1=document.querySelector('.pd-q1');if(q1){q1.classList.remove('s1','s2'); // Paolo 30/12: se il riquadro è basso, prima via le righe di spiegazione, poi quelle sotto le barre
     if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s1');if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s2')}
+  const pn=document.querySelector('.pn');if(pn&&q1){pn.classList.remove('pd-s'); // tessere basse o strette: meno spazio interno e cifre più piccole
+    const fuori=()=>[...pn.querySelectorAll('.pd-qt,.pd-qt>*')].some(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);if(fuori())pn.classList.add('pd-s')}
   document.querySelectorAll('.pn .pn-lista').forEach(L=>{const r=[...L.children];r.forEach(x=>x.hidden=false);const lim=L.getBoundingClientRect().bottom+0.5;
   for(let i=r.length-1;i>0&&r[i].getBoundingClientRect().bottom>lim;i--)r[i].hidden=true})}
 addEventListener('resize',()=>{if(UI.pagina==='home'&&$('.pn')){pnGrafici(S.anno,new Date().getMonth()+1,h3Dati());pnAdatta()}});
