@@ -81,6 +81,7 @@ function renderCointestato(){
 function apriMeseCoi(m,voce){
   const D=datiCoi(S.anno), L=D.L.filter(c=>meseDi(c.data)===m&&(!voce||(nomeCoi(c.cat||c.ogg)||'Altro')===voce)), t=L.reduce((s,c)=>s+(+c.acc||0)-(+c.add||0),0);
   const lista=L.length?L.map(c=>{const v=(+c.acc||0)-(+c.add||0), prv=!okCoi(c);
+    if(c.virt)return `<div class="co-mv prv" title="Stimata dall'app: sparisce quando segni le voci del mese"><span class="tg tg-ok">${SVG_PREV}</span><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}<small>stimata come ${esc(MESI[m-1].toLowerCase())} ${S.anno-1}</small></span><b class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(v))}</b></div>`;
     return `<div class="co-mv ${prv?'prv':''}" data-coi-mod="${c.id}" title="Clicca per modificare"><button class="tg tg-ok ${prv?'':'on'}" data-coi-ok="${c.id}" title="${prv?'Prevista · clicca quando è fatta':'Fatta · clicca per segnarla come prevista'}">${prv?SVG_PREV:SVG_OK}</button><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}${nomeCoi(c.cat)!==nomeCoi(c.ogg)?`<small>${esc(nomeCoi(c.cat))}</small>`:''}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(v))}</b></div>`}).join(''):'<p class="co-vuoto">Nessun movimento.</p>';
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra co5-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${MESI[m-1].replace(/^./,x=>x.toUpperCase())} ${S.anno}${voce?' · '+esc(voce.toLowerCase()):''}</h3><p class="co5-t">${L.length} ${L.length===1?'voce':'voci'} · <b class="${t>=0?'pos':'neg'}">${t>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(t))}</b></p><div class="co-mvs">${lista}</div>
@@ -164,7 +165,7 @@ function datiDaFare(){
     else if(cop>0.5&&res<0.5)acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: coperto in altro modo`,sub:`${euro(cop)} non spostati da Unicredit${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res:0,cop:true})
     else if(res>=0.5)acc.push({st:'no',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: da spostare`,sub:`dovuti ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res,fare:true});
     else if(aa===a&&qq===oQ-1||(oQ===1&&aa===a-1))acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: spostato`,sub:`${euro(T.spostato)} sul Revolut`,res:0})}
-  const C=datiCoi(a), coiRit=C.L.filter(c=>!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
+  const C=datiCoi(a), coiRit=C.L.filter(c=>!c.virt&&!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>!c.virt&&meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
   const dep=S.conti.find(c=>c.id==='DEPOSITO'), D=dep?infoDeposito(dep,a):null;
   const n=acc.filter(x=>x.fare).length+coiRit.length+(D&&D.daAgg?1:0);
   return {acc,C,coiRit,coiMese,dep,D,n};
@@ -242,7 +243,9 @@ function datiConti(a){
   const tutti=x=>{const b=bollaMov(x);return b==='fisse'||b==='variabili'};
   const speseMesi=(ms,soloOk)=>S.movimenti.filter(x=>annoDi(x.data)===a&&ms.includes(meseDi(x.data))&&!x.giro&&(!soloOk||x.ok)&&daUni(x)&&tutti(x)).reduce((s,x)=>s+x.eur,0);
   const chiusi=[];for(let m=1;m<Math.min(13,mOra);m++)chiusi.push(m);
-  const mediaMese=chiusi.length?speseMesi(chiusi,true)/chiusi.length:null;
+  // Paolo 1/1/2027: a gennaio non ci sono mesi chiusi: si usa la media dell'anno prima, come se l'anno continuasse
+  const speseAnnoPrima=()=>S.movimenti.filter(x=>annoDi(x.data)===a-1&&!x.giro&&x.ok&&daUni(x)&&tutti(x)).reduce((s,x)=>s+x.eur,0);
+  const mediaMese=chiusi.length?speseMesi(chiusi,true)/chiusi.length:(mOra===1&&anniDisponibili().includes(a-1)?speseAnnoPrima()/12||null:null);
   // trimestri: stipendio (netto del trimestre prima) − spese = avanzo; messo sul deposito; risparmio del cointestato (tua metà)
   const qOra=mOra>=1?Math.ceil(mOra/3):0, depId=dep?dep.id:'DEPOSITO';
   const trimDi=x=>{const mm=(x.det||'').toUpperCase().match(/RISPARMIO\s+(IV|III|II|I)\s+TRIM(?:\S*)?(?:\s+(\d{4}))?/);if(!mm)return null;
