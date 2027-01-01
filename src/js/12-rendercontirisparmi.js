@@ -201,7 +201,7 @@ function fiscaleAnnoNuovo(){ // Paolo 1/1/2027: l'anno nuovo parte da solo con I
   S.fiscale[y]=b;return true;
 }
 function aggiornaAutoFisc(){ // allinea gli importi dei pagamenti automatici non ancora pagati; crea quelli nuovi (es. rate del conguaglio)
-  let cambiato=fiscaleAnnoNuovo();
+  let cambiato=fiscaleAnnoNuovo()||!S.attRev27; // attRev27: al salvataggio allineaRipetute sposta sul Revolut le spese per attività ↻ dal 2027
   for(const Y of Object.keys(S.fiscale||{}).map(Number)){
     const d=S.fiscale[Y]; if(!d.autoPag) continue;
     const L=pagamentiFisc(Y), tolti=d.autoTolti||[];
