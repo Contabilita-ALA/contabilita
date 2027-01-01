@@ -226,7 +226,7 @@ document.addEventListener('click',e=>{
 /* ---- Conti e risparmi (12/11/2026) ---- */
 function datiConti(a){
   const o=new Date(), mOra=o.getFullYear()===a?o.getMonth()+1:(o.getFullYear()>a?12:0);
-  const R=saldiMensili(a,true), P=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const R=saldiMensili(a,true), P=saldiMensili(a,false), si=saldiIni(a);
   const uni=S.conti.find(c=>c.tipo==='conto')||{id:'CONTO',nome:'Unicredit conto'};
   const carte=S.conti.filter(c=>c.tipo==='carta'&&(S.conti.some(x=>x.id===c.addebito)?c.addebito:uni.id)===uni.id);
   const rev=S.conti.find(c=>c.tipo==='salvadanaio'), dep=S.conti.find(c=>c.tipo==='deposito');

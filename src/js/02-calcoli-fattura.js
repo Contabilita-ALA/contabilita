@@ -73,8 +73,27 @@ function annulla(){
 // Scenario del tasto in alto: con "incassato" le fatture non ancora incassate non entrano nelle previsioni dei saldi
 function movScen(){return pvBase()==='prev'?S.movimenti:S.movimenti.filter(m=>!(m.fat&&!m.ok&&m.eur<0))}
 function conScen(fn){const s=S.movimenti;S.movimenti=movScen();try{return fn()}finally{S.movimenti=s}}
+/* Saldi al 1° gennaio (Paolo 1/1/2027: il nuovo anno parte in continuità con il precedente).
+   Un saldo scritto in Impostazioni vale sempre; se manca e c'è l'anno prima, si prende il saldo al 31/12 dell'anno prima
+   (calcolato ogni volta, così segue le correzioni al dicembre precedente finché non lo confermi o lo correggi). */
+let _siCache=null;
+function saldiIniAuto(anno){ // conti il cui saldo iniziale non è scritto e viene dal 31/12 dell'anno prima
+  const st=S.impostazioni.saldiIniziali[anno]||{};
+  if(!anniDisponibili().some(y=>y<anno))return [];
+  return S.conti.map(c=>c.id).filter(id=>st[id]==null||st[id]==='');
+}
+function saldiIni(anno){
+  const st=S.impostazioni.saldiIniziali[anno]||{}, auto=saldiIniAuto(anno);
+  if(!auto.length)return st;
+  if(!_siCache){_siCache=new Map();queueMicrotask(()=>{_siCache=null})} // vale per un disegno solo
+  const k=anno+'|'+pvBase();if(_siCache.has(k))return _siCache.get(k);
+  _siCache.set(k,st); // protezione da giri a vuoto
+  const P=saldiMensili(anno-1,false)[12]||{}, o={...st};
+  for(const id of auto)o[id]=r2(P[id]||0);
+  _siCache.set(k,o);return o;
+}
 function saldiMensili(anno,soloPagati){
-  const si=S.impostazioni.saldiIniziali[anno]||{};
+  const si=saldiIni(anno);
   const ids=S.conti.map(c=>c.id);
   const mov=(soloPagati?S.movimenti:movScen()).filter(m=>annoDi(m.data)===anno&&(!soloPagati||m.ok));
   const perMese=Array.from({length:13},()=>({}));

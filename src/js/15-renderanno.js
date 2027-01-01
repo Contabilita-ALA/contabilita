@@ -1,5 +1,5 @@
 function renderAnno(){
-  const a=S.anno, sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const a=S.anno, sm=saldiMensili(a,false), si=saldiIni(a);
   const oggi=new Date(), mOra=oggi.getFullYear()===a?oggi.getMonth()+1:(oggi.getFullYear()>a?13:0);
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], chiusi=UI.annoChiusi||{};
   const movAll=S.movimenti.filter(x=>annoDi(x.data)===a&&!x.giro);

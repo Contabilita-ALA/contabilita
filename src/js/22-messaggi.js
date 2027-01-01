@@ -266,7 +266,7 @@ document.addEventListener('change',e=>{
     if(el.value==='nuovo'){const anni=anniDisponibili();el.value=S.anno;apriNuovoAnno(anni[anni.length-1]+1);return}
     S.anno=+el.value;HM=null;salva();render();toast('Stai lavorando sul '+S.anno);return}
   if(el.dataset.saldo){const v=parseNum(el.value);if(isNaN(v)){toast('Importo non valido');return}
-    modifica(()=>{S.impostazioni.saldiIniziali[S.anno]=S.impostazioni.saldiIniziali[S.anno]||{};S.impostazioni.saldiIniziali[S.anno][el.dataset.saldo]=r2(v)},{ridisegna:false});el.value=numIt(v);toast('Saldo iniziale aggiornato',true);return}
+    const base=saldiIni(S.anno);modifica(()=>{const o=S.impostazioni.saldiIniziali[S.anno]={...base,...(S.impostazioni.saldiIniziali[S.anno]||{})};o[el.dataset.saldo]=r2(v)},{ridisegna:false});el.value=numIt(v);toast('Saldo iniziale aggiornato',true);return}
   if(el.dataset.trimprec){const k=el.dataset.trimprec, s=el.value.trim(), v=s===''?null:parseNum(s);if(v!=null&&isNaN(v)){toast('Importo non valido');return}
     modifica(()=>{S.impostazioni.trimPrec=S.impostazioni.trimPrec||{};const o=S.impostazioni.trimPrec[S.anno]=S.impostazioni.trimPrec[S.anno]||{};if(v==null)delete o[k];else o[k]=r2(v)});toast('Dati del IV trimestre '+(S.anno-1)+' aggiornati',true);return}
   if(id==='in-nome'){modifica(()=>S.impostazioni.nome=el.value.trim(),{ridisegna:false});toast('Nome aggiornato',true);return}

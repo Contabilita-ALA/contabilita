@@ -1,5 +1,5 @@
 function renderImpostazioni(){
-  const a=S.anno, si=S.impostazioni.saldiIniziali[a]||{};
+  const a=S.anno, si=saldiIni(a), siAuto=saldiIniAuto(a);
   const haPrec=anniDisponibili().includes(a-1), prec=haPrec?saldiMensili(a-1,false)[12]:null;
   const perc=S.impostazioni.accantonamento[a]??0.25;
   const ub=S.impostazioni.ultimoBackup, gg=ub?Math.floor((Date.now()-new Date(ub))/864e5):null, bkOk=gg!=null&&gg<=30;
@@ -8,8 +8,8 @@ function renderImpostazioni(){
   <div class="imp">
     <div class="scheda scheda-anno imp-anno"><h3><span class="etichetta e-anno" style="display:inline-flex;height:auto;margin:0"><span>Anno ${a}</span></span> Dati di partenza<small class="imp-sott">con questi dati si calcola tutto l'anno</small></h3>
       <div class="imp-2">
-        <div class="imp-sez"><h4>${ico('conto')} Saldi al 1° gennaio ${a}</h4>
-          <p>Controllali con gli estratti conto, centesimi compresi.</p>
+        <div class="imp-sez"><h4>${ico('conto')} Saldi al 1° gennaio ${a} ${siAuto.length?'<span class="fi-agg">ripresi dal '+(a-1)+'</span>':''}</h4>
+          <p>${siAuto.length?`Sono i saldi al 31/12/${a-1} calcolati dall'app: finché non li tocchi seguono i movimenti del ${a-1}. Controllali con gli estratti conto e correggi i centesimi.`:'Controllali con gli estratti conto, centesimi compresi.'}</p>
           ${campoSaldi(a,si,'data-saldo',prec)}
           <div class="campi-anno" style="margin-top:12px">
             <label class="campo col" style="--c:var(--grigio-chiaro)"><span class="c-nome"><i class="c-dot">${ico('salvadanaio')}</i>Accantonamento ${a}</span><span class="c-input"><input data-perc="${a}" value="${numIt(perc*100).replace(/,00$/,'')}" inputmode="decimal"><i>%</i></span><small>delle fatture lorde, sul Revolut</small></label>

@@ -187,7 +187,7 @@ function renderPrevisioneTab(D,vista){
 // Deposito: cresce con gli interessi; cointestato (tua metà): cresce della media mensile dell'anno in corso.
 // Paolo 20/12: restituisce le righe dei saldi per i blocchi conto per conto della Previsione.
 function pvConti(D,accM,rev,totE,n0,notaRev){
-  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=saldiIni(a);
   const conto=id=>S.conti.find(c=>c.id===id)||{};
   const uniId=(S.conti.find(c=>c.tipo==='conto')||{}).id||'CONTO', revC=S.conti.find(c=>c.tipo==='salvadanaio');
   const coi=S.conti.find(c=>c.tipo==='cointestato'), q=coi?(coi.quota??1):1, dep=S.conti.find(c=>c.id==='DEPOSITO');

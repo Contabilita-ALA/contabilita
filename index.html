@@ -4663,8 +4663,27 @@ function annulla(){
 // Scenario del tasto in alto: con "incassato" le fatture non ancora incassate non entrano nelle previsioni dei saldi
 function movScen(){return pvBase()==='prev'?S.movimenti:S.movimenti.filter(m=>!(m.fat&&!m.ok&&m.eur<0))}
 function conScen(fn){const s=S.movimenti;S.movimenti=movScen();try{return fn()}finally{S.movimenti=s}}
+/* Saldi al 1° gennaio (Paolo 1/1/2027: il nuovo anno parte in continuità con il precedente).
+   Un saldo scritto in Impostazioni vale sempre; se manca e c'è l'anno prima, si prende il saldo al 31/12 dell'anno prima
+   (calcolato ogni volta, così segue le correzioni al dicembre precedente finché non lo confermi o lo correggi). */
+let _siCache=null;
+function saldiIniAuto(anno){ // conti il cui saldo iniziale non è scritto e viene dal 31/12 dell'anno prima
+  const st=S.impostazioni.saldiIniziali[anno]||{};
+  if(!anniDisponibili().some(y=>y<anno))return [];
+  return S.conti.map(c=>c.id).filter(id=>st[id]==null||st[id]==='');
+}
+function saldiIni(anno){
+  const st=S.impostazioni.saldiIniziali[anno]||{}, auto=saldiIniAuto(anno);
+  if(!auto.length)return st;
+  if(!_siCache){_siCache=new Map();queueMicrotask(()=>{_siCache=null})} // vale per un disegno solo
+  const k=anno+'|'+pvBase();if(_siCache.has(k))return _siCache.get(k);
+  _siCache.set(k,st); // protezione da giri a vuoto
+  const P=saldiMensili(anno-1,false)[12]||{}, o={...st};
+  for(const id of auto)o[id]=r2(P[id]||0);
+  _siCache.set(k,o);return o;
+}
 function saldiMensili(anno,soloPagati){
-  const si=S.impostazioni.saldiIniziali[anno]||{};
+  const si=saldiIni(anno);
   const ids=S.conti.map(c=>c.id);
   const mov=(soloPagati?S.movimenti:movScen()).filter(m=>annoDi(m.data)===anno&&(!soloPagati||m.ok));
   const perMese=Array.from({length:13},()=>({}));
@@ -5533,7 +5552,7 @@ const okCoi=c=>c.ok!=null?!!c.ok:c.data<=oggiISO();
 function chiCoi(c){const s=(c.cat+' '+c.ogg).toUpperCase();return /AGNESE/.test(s)?'agnese':/PAOLO/.test(s)?'paolo':'altri'}
 function datiCoi(a){
   const coi=S.conti.find(c=>c.tipo==='cointestato')||{id:'COINTESTATO',quota:0.5}, q=coi.quota??0.5;
-  const ini=+((S.impostazioni.saldiIniziali[a]||{})[coi.id])||0, oggi=oggiISO();
+  const ini=+(saldiIni(a)[coi.id])||0, oggi=oggiISO();
   const L=S.cointestato.filter(c=>annoDi(c.data)===a).sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
   const mesi=[null];let s=ini;
   for(let m=1;m<=12;m++){const l=L.filter(c=>meseDi(c.data)===m);const acc=l.reduce((t,c)=>t+(+c.acc||0),0),add=l.reduce((t,c)=>t+(+c.add||0),0);s+=acc-add;
@@ -5846,7 +5865,7 @@ document.addEventListener('click',e=>{
 /* ---- Conti e risparmi (12/11/2026) ---- */
 function datiConti(a){
   const o=new Date(), mOra=o.getFullYear()===a?o.getMonth()+1:(o.getFullYear()>a?12:0);
-  const R=saldiMensili(a,true), P=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const R=saldiMensili(a,true), P=saldiMensili(a,false), si=saldiIni(a);
   const uni=S.conti.find(c=>c.tipo==='conto')||{id:'CONTO',nome:'Unicredit conto'};
   const carte=S.conti.filter(c=>c.tipo==='carta'&&(S.conti.some(x=>x.id===c.addebito)?c.addebito:uni.id)===uni.id);
   const rev=S.conti.find(c=>c.tipo==='salvadanaio'), dep=S.conti.find(c=>c.tipo==='deposito');
@@ -5962,7 +5981,7 @@ function renderContiRisparmi(){
 /* ---- Deposito: saldo aggiornato a mano una volta al mese, interessi automatici (Paolo 12/11) ---- */
 function catInteressi(){if(!S.categorie.some(c=>c.id==='interessi'))S.categorie.push({id:'interessi',nome:'interessi del deposito',gruppo:'entrate',colore:'#cbe6c7',bolla:''});return 'interessi'}
 function saldoContoAl(id,iso){ // saldo di un conto (non carta) alla fine del giorno iso, con i soli movimenti fatti
-  const a=annoDi(iso);let s=+((S.impostazioni.saldiIniziali[a]||{})[id])||0;
+  const a=annoDi(iso);let s=+(saldiIni(a)[id])||0;
   for(const x of S.movimenti){if(annoDi(x.data)!==a||x.data>iso||!x.ok)continue;
     if(x.giro){if(x.verso===id)s+=x.eur;if(x.conto===id)s-=x.eur}else if(x.conto===id)s-=x.eur}
   return r2(s);
@@ -6081,8 +6100,14 @@ function rinumeraFatture(){ // Paolo 26/11 + 30/11: numeri sempre consecutivi 1,
       prev=L.filter(x=>!x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||(+x.f.n||0)-(+y.f.n||0));
     [...inc,...prev].forEach((x,i)=>{if(x.f.n!==i+1){x.f.n=i+1;cambiato=true}})}
   return cambiato}
+function fiscaleAnnoNuovo(){ // Paolo 1/1/2027: l'anno nuovo parte da solo con Inarcassa e imposta dell'anno prima (da aggiornare), come farebbe "Crea il …"
+  const y=new Date().getFullYear(), p=y-1;
+  if(!S.fiscale||S.fiscale[y]||!S.fiscale[p]||!anniDisponibili().includes(y))return false;
+  const b={...S.fiscale[p],va:null,o:{},daAgg:true,autoPag:true};delete b.vaPrev;delete b.autoTolti;
+  S.fiscale[y]=b;return true;
+}
 function aggiornaAutoFisc(){ // allinea gli importi dei pagamenti automatici non ancora pagati; crea quelli nuovi (es. rate del conguaglio)
-  let cambiato=false;
+  let cambiato=fiscaleAnnoNuovo();
   for(const Y of Object.keys(S.fiscale||{}).map(Number)){
     const d=S.fiscale[Y]; if(!d.autoPag) continue;
     const L=pagamentiFisc(Y), tolti=d.autoTolti||[];
@@ -6486,7 +6511,7 @@ function renderPrevisioneTab(D,vista){
 // Deposito: cresce con gli interessi; cointestato (tua metà): cresce della media mensile dell'anno in corso.
 // Paolo 20/12: restituisce le righe dei saldi per i blocchi conto per conto della Previsione.
 function pvConti(D,accM,rev,totE,n0,notaRev){
-  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const a=D.a, N=D.N, M=[1,2,3,4,5,6,7,8,9,10,11,12], sm=saldiMensili(a,false), si=saldiIni(a);
   const conto=id=>S.conti.find(c=>c.id===id)||{};
   const uniId=(S.conti.find(c=>c.tipo==='conto')||{}).id||'CONTO', revC=S.conti.find(c=>c.tipo==='salvadanaio');
   const coi=S.conti.find(c=>c.tipo==='cointestato'), q=coi?(coi.quota??1):1, dep=S.conti.find(c=>c.id==='DEPOSITO');
@@ -6560,7 +6585,7 @@ function apriPopAnno(k,m){
   </div></div>`;
 }
 function renderAnno(){
-  const a=S.anno, sm=saldiMensili(a,false), si=S.impostazioni.saldiIniziali[a]||{};
+  const a=S.anno, sm=saldiMensili(a,false), si=saldiIni(a);
   const oggi=new Date(), mOra=oggi.getFullYear()===a?oggi.getMonth()+1:(oggi.getFullYear()>a?13:0);
   const M=[1,2,3,4,5,6,7,8,9,10,11,12], chiusi=UI.annoChiusi||{};
   const movAll=S.movimenti.filter(x=>annoDi(x.data)===a&&!x.giro);
@@ -7147,7 +7172,7 @@ function dispPeriodo(a,ms){ // quanto puoi davvero spendere nel periodo
   const sel=x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data));
   const fisseU=S.movimenti.filter(x=>sel(x)&&!x.giro&&daUni(x)&&bollaMov(x)==='fisse').reduce((s,x)=>s+x.eur,0);
   const k0=mesi[0]-1, prev=saldiMensili(a,false);
-  const revIni=k0<1?(+(S.impostazioni.saldiIniziali[a]||{}).REVOLUT||0):((prev[k0]||{}).REVOLUT||0);
+  const revIni=k0<1?(+saldiIni(a).REVOLUT||0):((prev[k0]||{}).REVOLUT||0);
   const revVers=S.movimenti.filter(x=>sel(x)&&x.giro&&x.verso==='REVOLUT').reduce((s,x)=>s+x.eur,0);
   return {bud,stip,agg,mesiB,completo:mesiB.length===mesi.length,fisseU,revIni,revVers,rev:revIni+revVers};
 }
@@ -7981,7 +8006,7 @@ function schedaTetto(a){
     ${riga(a)}${riga(a+1)}</div>`;
 }
 function renderImpostazioni(){
-  const a=S.anno, si=S.impostazioni.saldiIniziali[a]||{};
+  const a=S.anno, si=saldiIni(a), siAuto=saldiIniAuto(a);
   const haPrec=anniDisponibili().includes(a-1), prec=haPrec?saldiMensili(a-1,false)[12]:null;
   const perc=S.impostazioni.accantonamento[a]??0.25;
   const ub=S.impostazioni.ultimoBackup, gg=ub?Math.floor((Date.now()-new Date(ub))/864e5):null, bkOk=gg!=null&&gg<=30;
@@ -7990,8 +8015,8 @@ function renderImpostazioni(){
   <div class="imp">
     <div class="scheda scheda-anno imp-anno"><h3><span class="etichetta e-anno" style="display:inline-flex;height:auto;margin:0"><span>Anno ${a}</span></span> Dati di partenza<small class="imp-sott">con questi dati si calcola tutto l'anno</small></h3>
       <div class="imp-2">
-        <div class="imp-sez"><h4>${ico('conto')} Saldi al 1° gennaio ${a}</h4>
-          <p>Controllali con gli estratti conto, centesimi compresi.</p>
+        <div class="imp-sez"><h4>${ico('conto')} Saldi al 1° gennaio ${a} ${siAuto.length?'<span class="fi-agg">ripresi dal '+(a-1)+'</span>':''}</h4>
+          <p>${siAuto.length?`Sono i saldi al 31/12/${a-1} calcolati dall'app: finché non li tocchi seguono i movimenti del ${a-1}. Controllali con gli estratti conto e correggi i centesimi.`:'Controllali con gli estratti conto, centesimi compresi.'}</p>
           ${campoSaldi(a,si,'data-saldo',prec)}
           <div class="campi-anno" style="margin-top:12px">
             <label class="campo col" style="--c:var(--grigio-chiaro)"><span class="c-nome"><i class="c-dot">${ico('salvadanaio')}</i>Accantonamento ${a}</span><span class="c-input"><input data-perc="${a}" value="${numIt(perc*100).replace(/,00$/,'')}" inputmode="decimal"><i>%</i></span><small>delle fatture lorde, sul Revolut</small></label>
@@ -8386,7 +8411,7 @@ document.addEventListener('change',e=>{
     if(el.value==='nuovo'){const anni=anniDisponibili();el.value=S.anno;apriNuovoAnno(anni[anni.length-1]+1);return}
     S.anno=+el.value;HM=null;salva();render();toast('Stai lavorando sul '+S.anno);return}
   if(el.dataset.saldo){const v=parseNum(el.value);if(isNaN(v)){toast('Importo non valido');return}
-    modifica(()=>{S.impostazioni.saldiIniziali[S.anno]=S.impostazioni.saldiIniziali[S.anno]||{};S.impostazioni.saldiIniziali[S.anno][el.dataset.saldo]=r2(v)},{ridisegna:false});el.value=numIt(v);toast('Saldo iniziale aggiornato',true);return}
+    const base=saldiIni(S.anno);modifica(()=>{const o=S.impostazioni.saldiIniziali[S.anno]={...base,...(S.impostazioni.saldiIniziali[S.anno]||{})};o[el.dataset.saldo]=r2(v)},{ridisegna:false});el.value=numIt(v);toast('Saldo iniziale aggiornato',true);return}
   if(el.dataset.trimprec){const k=el.dataset.trimprec, s=el.value.trim(), v=s===''?null:parseNum(s);if(v!=null&&isNaN(v)){toast('Importo non valido');return}
     modifica(()=>{S.impostazioni.trimPrec=S.impostazioni.trimPrec||{};const o=S.impostazioni.trimPrec[S.anno]=S.impostazioni.trimPrec[S.anno]||{};if(v==null)delete o[k];else o[k]=r2(v)});toast('Dati del IV trimestre '+(S.anno-1)+' aggiornati',true);return}
   if(id==='in-nome'){modifica(()=>S.impostazioni.nome=el.value.trim(),{ridisegna:false});toast('Nome aggiornato',true);return}

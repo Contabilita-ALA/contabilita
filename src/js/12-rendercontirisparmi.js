@@ -75,7 +75,7 @@ function renderContiRisparmi(){
 /* ---- Deposito: saldo aggiornato a mano una volta al mese, interessi automatici (Paolo 12/11) ---- */
 function catInteressi(){if(!S.categorie.some(c=>c.id==='interessi'))S.categorie.push({id:'interessi',nome:'interessi del deposito',gruppo:'entrate',colore:'#cbe6c7',bolla:''});return 'interessi'}
 function saldoContoAl(id,iso){ // saldo di un conto (non carta) alla fine del giorno iso, con i soli movimenti fatti
-  const a=annoDi(iso);let s=+((S.impostazioni.saldiIniziali[a]||{})[id])||0;
+  const a=annoDi(iso);let s=+(saldiIni(a)[id])||0;
   for(const x of S.movimenti){if(annoDi(x.data)!==a||x.data>iso||!x.ok)continue;
     if(x.giro){if(x.verso===id)s+=x.eur;if(x.conto===id)s-=x.eur}else if(x.conto===id)s-=x.eur}
   return r2(s);
@@ -194,8 +194,14 @@ function rinumeraFatture(){ // Paolo 26/11 + 30/11: numeri sempre consecutivi 1,
       prev=L.filter(x=>!x.inc).sort((x,y)=>(x.dataInc||x.f.data).localeCompare(y.dataInc||y.f.data)||(+x.f.n||0)-(+y.f.n||0));
     [...inc,...prev].forEach((x,i)=>{if(x.f.n!==i+1){x.f.n=i+1;cambiato=true}})}
   return cambiato}
+function fiscaleAnnoNuovo(){ // Paolo 1/1/2027: l'anno nuovo parte da solo con Inarcassa e imposta dell'anno prima (da aggiornare), come farebbe "Crea il …"
+  const y=new Date().getFullYear(), p=y-1;
+  if(!S.fiscale||S.fiscale[y]||!S.fiscale[p]||!anniDisponibili().includes(y))return false;
+  const b={...S.fiscale[p],va:null,o:{},daAgg:true,autoPag:true};delete b.vaPrev;delete b.autoTolti;
+  S.fiscale[y]=b;return true;
+}
 function aggiornaAutoFisc(){ // allinea gli importi dei pagamenti automatici non ancora pagati; crea quelli nuovi (es. rate del conguaglio)
-  let cambiato=false;
+  let cambiato=fiscaleAnnoNuovo();
   for(const Y of Object.keys(S.fiscale||{}).map(Number)){
     const d=S.fiscale[Y]; if(!d.autoPag) continue;
     const L=pagamentiFisc(Y), tolti=d.autoTolti||[];

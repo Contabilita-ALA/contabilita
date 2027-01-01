@@ -69,7 +69,7 @@ function dispPeriodo(a,ms){ // quanto puoi davvero spendere nel periodo
   const sel=x=>annoDi(x.data)===a&&mesi.includes(meseDi(x.data));
   const fisseU=S.movimenti.filter(x=>sel(x)&&!x.giro&&daUni(x)&&bollaMov(x)==='fisse').reduce((s,x)=>s+x.eur,0);
   const k0=mesi[0]-1, prev=saldiMensili(a,false);
-  const revIni=k0<1?(+(S.impostazioni.saldiIniziali[a]||{}).REVOLUT||0):((prev[k0]||{}).REVOLUT||0);
+  const revIni=k0<1?(+saldiIni(a).REVOLUT||0):((prev[k0]||{}).REVOLUT||0);
   const revVers=S.movimenti.filter(x=>sel(x)&&x.giro&&x.verso==='REVOLUT').reduce((s,x)=>s+x.eur,0);
   return {bud,stip,agg,mesiB,completo:mesiB.length===mesi.length,fisseU,revIni,revVers,rev:revIni+revVers};
 }
