@@ -583,3 +583,5 @@ input.rd-lim.mano{border-color:var(--inchiostro)}.rd-g i{position:absolute;top:0
 .ft-add-inc input{margin:0;accent-color:var(--verde)}
 /* 30/12 Paolo: un cliente dal nome lungo va a capo dentro la sua cella, invece di far rimpicciolire tutta la pagina */
 .ft-r:not(.h):not(.tot)>.ft-c{white-space:normal;overflow-wrap:break-word;line-height:1.2;text-overflow:clip}
+/* Paolo 1/1/2027: spese variabili ipotetiche fino al limite (Anno, previsto) */
+.an-t tr.an-ipo th{font-style:italic;color:var(--grigio)}.an-t tr.an-ipo th small{font-weight:400}

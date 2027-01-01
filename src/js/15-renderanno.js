@@ -8,6 +8,9 @@ function renderAnno(){
   const n0=v=>numIt(Math.round(v)).replace(/,00$/,'');
   const cls=m=>m===mOra?'ora':(m>mOra?'fut':'');
   const conto=id=>S.conti.find(c=>c.id===id)||{};
+  // Paolo 1/1/2027: con "previsto" le spese variabili dei mesi da oggi in poi arrivano fino al limite del mese (tetto):
+  // si aggiunge la parte non ancora spesa, come ipotesi, e abbassa i saldi previsti dell'Unicredit e il totale
+  const ipo=annoIpoVar(a,mOra,fC&&fC!=='CONTO'?fC:''), ipoC=[0];for(let m=1;m<=12;m++)ipoC[m]=ipoC[m-1]+(ipo?ipo.v[m]:0);
   const coi=S.conti.find(c=>c.tipo==='cointestato'), q=coi?(coi.quota??1):1;
   // saldo a inizio mese = fine mese precedente (come "saldo iniziale" del foglio)
   const ini=(m,id)=>m===1?(+si[id]||0):(sm[m-1][id]||0);
@@ -18,23 +21,23 @@ function renderAnno(){
   const riga=(nome,vals,o={})=>`<tr class="${o.r||''}"${o.g?` data-an-g="${o.g}"`:''}><th class="${o.c||''}"${o.tit?` title="${esc(o.tit)}"`:''}>${o.dot?`<i class="an-dot" style="background:${o.dot}"></i>`:''}${nome}</th>${M.map(m=>cella(vals[m],m,{c:o.c,segno:o.segno,vai:o.vai,pop:o.pop,prv:o.prv?o.prv[m]:0,tit:o.tt})).join('')}<td class="tot ${o.c||''} ${o.segno&&o.tot<-0.5?'neg':''}"${o.pop&&o.tot?` data-an-pop="${o.pop}" data-m="0"`:''} title="${esc(o.titTot||(o.pop?'Clicca per vedere i movimenti dell\'anno':''))}">${o.tot==null?'':n0(o.tot)}</td><td class="med ${o.c||''}">${o.med==null?'':n0(o.med)}</td></tr>`;
   const arr=f=>[null,...M.map(f)];
   // ---- conti ----
-  const uni=arr(m=>ini(m,'CONTO')), add=arr(m=>sm[m].addebito), disp=arr(m=>uni[m]-add[m]);
-  const rev=arr(m=>ini(m,'REVOLUT')), dep=arr(m=>ini(m,'DEPOSITO')), cq=arr(m=>coi?ini(m,coi.id)*q:0), tot=arr(m=>iniTot(m));
+  const uni=arr(m=>ini(m,'CONTO')-ipoC[m-1]), add=arr(m=>sm[m].addebito), disp=arr(m=>uni[m]-add[m]);
+  const rev=arr(m=>ini(m,'REVOLUT')), dep=arr(m=>ini(m,'DEPOSITO')), cq=arr(m=>coi?ini(m,coi.id)*q:0), tot=arr(m=>iniTot(m)-ipoC[m-1]);
   const avg=v=>v.slice(1).reduce((s,x)=>s+x,0)/12;
-  const finDisp=fin('CONTO')-(sm[12].carte||0), sT0=v=>v.slice(1).reduce((s,x)=>s+x,0), nz0=v=>v.slice(1).some(x=>Math.abs(x)>=0.5);
+  const finDisp=fin('CONTO')-ipoC[12]-(sm[12].carte||0), sT0=v=>v.slice(1).reduce((s,x)=>s+x,0), nz0=v=>v.slice(1).some(x=>Math.abs(x)>=0.5);
   // Paolo 20/12: Anno come la Previsione, un blocco per conto; le righe dei saldi sono scure (pv-saldo)
   const RC={};
   // Paolo 18/12: niente righe di passaggio (carte, accantonati): una riga per conto, il calcolo nel suggerimento
   const accL=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&isAcc(x)), accM=arr(m=>accL.filter(x=>meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
   RC.uni=riga(`${esc(conto('CONTO').nome||'Unicredit conto')} <small>meno le carte</small>`,disp,{r:'pv-saldo',segno:1,tot:finDisp,
     tit:'Saldo del conto il 1° del mese meno le spese con le carte del mese prima, che vengono addebitate in questo mese. Passa su una cifra per il dettaglio',
-    tt:m=>`saldo ${euro(uni[m])} − carte del mese prima ${euro(add[m])}`,titTot:`Saldo a fine anno ${euro(fin('CONTO'))} − carte di dicembre ${euro(sm[12].carte||0)}`});
+    tt:m=>`saldo ${euro(uni[m])} − carte del mese prima ${euro(add[m])}${ipoC[m-1]>0.5?` · già tolte le variabili ipotetiche dei mesi prima (${euro(ipoC[m-1])})`:''}`,titTot:`Saldo a fine anno ${euro(fin('CONTO')-ipoC[12])} − carte di dicembre ${euro(sm[12].carte||0)}${ipoC[12]>0.5?` (già tolte le spese variabili ipotetiche fino al limite, ${euro(ipoC[12])})`:''}`});
   RC.rev=riga(esc(conto('REVOLUT').nome||'Revolut'),rev,{r:'pv-saldo',tot:fin('REVOLUT'),segno:1,pop:nz0(accM)?'acc':'',
     tit:'Saldo il 1° del mese. Clicca una cifra per vedere gli accantonamenti del mese',
     tt:m=>Math.abs(accM[m])>=0.5?`saldo a inizio mese · accantonati nel mese ${euro(accM[m])}`:'saldo a inizio mese',titTot:'Saldo a fine anno'});
   if(S.conti.some(c=>c.id==='DEPOSITO')) RC.dep=riga(esc(conto('DEPOSITO').nome),dep,{r:'pv-saldo',tot:fin('DEPOSITO'),segno:1,tt:'saldo a inizio mese',titTot:'Saldo a fine anno'});
   if(coi) RC.coi=riga(`${esc(coi.nome)} <small>tua metà</small>`,cq,{r:'pv-saldo',tot:fin(coi.id)*q,tit:'La tua quota del conto cointestato',segno:1,tt:'tua quota a inizio mese',titTot:'Tua quota a fine anno'});
-  RC.tot=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:patrimonio(sm[12]),tit:'Unicredit + Revolut + deposito + tua quota del cointestato, meno le carte da addebitare',titTot:'A fine anno'});
+  RC.tot=riga('Totale soldi tuoi',tot,{segno:1,r:'tot',tot:patrimonio(sm[12])-ipoC[12],tit:'Unicredit + Revolut + deposito + tua quota del cointestato, meno le carte da addebitare',titTot:'A fine anno'});
   let h='';
   // ---- sintesi ----
   const movF=movAll.filter(x=>!fC||x.conto===fC);
@@ -83,11 +86,15 @@ function renderAnno(){
   const blocchi=[];
   const gruppo=(g,sc)=>{
     const seg=g.tipo==='entrata'?-1:1, cats=S.categorie.filter(c=>c.gruppo===g.id&&c.bolla);
-    const L=cats.map(c=>({c,...perCat(c.id,seg)})), T=somma(L), chiuso=!!chiusi[g.id];
+    const L=cats.map(c=>({c,...perCat(c.id,seg)}));
+    if(ipo&&g.id===ipo.g&&nz(ipo.v)) L.push({ipo:1,v:ipo.v,p:ipo.v});
+    const T=somma(L), chiuso=!!chiusi[g.id];
     blocchi.push({g,T}); if(!L.some(o=>o.v.some(x=>x&&Math.abs(x)>=0.005))) return '';
     const col=`color-mix(in srgb,${g.colore||'#e2dccd'} 55%,#fff)`, tA=sT(T.v), mesiPassati=Math.max(1,Math.min(12,mOra-1));
     let s=`<tr class="an-gr ${chiuso?'chiuso':''}" data-an-g="${g.id}" style="--gc:${col}"><th title="Clicca per ${chiuso?'aprire':'chiudere'} il gruppo"><span class="an-fr">${chiuso?'▸':'▾'}</span>${esc(g.nome)}</th>${M.map(m=>cella(T.v[m],m,{c:g.tipo==='entrata'?'pos':'',vai:'g:'+g.id,prv:T.p[m],tit:g.nome,sc:sc?sc(m,T.v[m]):''})).join('')}<td class="tot ${g.tipo==='entrata'?'pos':''}">${n0(tA)}</td><td class="med">${n0(tA/12)}</td></tr>`;
     if(!chiuso) for(const o of L){const ta=sT(o.v);if(!o.v.some(x=>x&&Math.abs(x)>=0.005))continue;
+      if(o.ipo){s+=riga('fino al limite <small>ipotetiche</small>',o.v,{r:'an-c an-ipo',prv:o.p,tt:m=>`limite ${euro(ipo.lim[m])} − variabili già segnate ${euro(ipo.gia[m])}`,
+        tit:`Con "previsto": quanto manca per arrivare al limite delle spese variabili (${ipo.fonte}), dal mese di oggi in poi. Conta come spesa e abbassa i saldi previsti`,tot:ta,med:ta/12});continue}
       s+=riga(esc(nomeCat(o.c.id)),o.v,{r:'an-c',dot:o.c.colore||g.colore,vai:o.c.id,prv:o.p,tt:nomeCat(o.c.id),tot:ta,med:ta/12});}
     return s;
   };
@@ -135,6 +142,18 @@ function renderAnno(){
     <div class="an-wrap"><table class="an-t"><thead>${testa}</thead><tbody>${h}</tbody></table></div>
   </div>`;
 }
+
+// Paolo 1/1/2027: spese variabili ipotetiche per la pagina Anno con "previsto". Dal mese di oggi in poi (tutto l'anno se è futuro):
+// limite del mese (tetto delle variabili, o quello dell'anno prima se l'anno non ne ha) − variabili già segnate su Unicredit (senza coppia)
+function annoIpoVar(a,mOra,contoAltro){
+  if(pvBase()!=='prev'||contoAltro||mOra>12) return null;
+  const cv=S.categorie.find(c=>c.bolla==='variabili'&&c.id==='spese variabili')||S.categorie.find(c=>c.bolla==='variabili');if(!cv) return null;
+  const T0=(S.impostazioni.tetto||{})[a-1], base0=T0&&+T0.base>0?+T0.base:null, proprio=!!((S.impostazioni.tetto||{})[a]);
+  const v=[0],lim=[0],gia=[0];let c=0;
+  for(let m=1;m<=12;m++){const l=tettoMese(a,m)??(base0!=null?base0+aggiuntiUni(a,[m]):null), s=speseUni(a,[m],'tetto');
+    lim[m]=l||0;gia[m]=s.pag+s.prv;v[m]=m>=mOra&&l!=null?Math.max(0,Math.round((l-gia[m])*100)/100):0;if(l!=null)c++}
+  if(!c) return null;
+  return {g:cv.gruppo,v,lim,gia,fonte:proprio?'Impostazioni, anno '+a:'quello del '+(a-1)+', finché non lo scrivi per il '+a}}
 
 /* ---- Movimenti ---- */
 function gruppoDi(catid){const c=S.categorie.find(c=>c.id===catid);return c?S.gruppi.find(g=>g.id===c.gruppo):null}
