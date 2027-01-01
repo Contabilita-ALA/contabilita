@@ -55,7 +55,7 @@ function chiCoi(c){const s=(c.cat+' '+c.ogg).toUpperCase();return /AGNESE/.test(
 function datiCoi(a){
   const coi=S.conti.find(c=>c.tipo==='cointestato')||{id:'COINTESTATO',quota:0.5}, q=coi.quota??0.5;
   const ini=+(saldiIni(a)[coi.id])||0, oggi=oggiISO();
-  const L=S.cointestato.filter(c=>annoDi(c.data)===a).sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
+  const L=[...S.cointestato.filter(c=>annoDi(c.data)===a),...previstiAuto(a).coi.flatMap(x=>x?x.L:[])].sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
   const mesi=[null];let s=ini;
   for(let m=1;m<=12;m++){const l=L.filter(c=>meseDi(c.data)===m);const acc=l.reduce((t,c)=>t+(+c.acc||0),0),add=l.reduce((t,c)=>t+(+c.add||0),0);s+=acc-add;
     mesi.push({m,acc,add,cr:acc-add,saldo:s,prv:l.some(c=>!okCoi(c)),n:l.length})}

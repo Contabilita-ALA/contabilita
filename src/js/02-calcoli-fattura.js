@@ -95,8 +95,8 @@ function saldiIni(anno){
 /* Paolo 1/1/2027: nei mesi da oggi in poi le regole dell'anno valgono anche per il previsto, come quando i movimenti c'erano già:
    - l'accantonamento di ogni trimestre (dovuto − già spostato − coperto) va sul Revolut il mese dopo la fine del trimestre
      (I→aprile, II→luglio, III→ottobre, IV→gennaio dell'anno dopo);
-   - nei mesi senza voci nel cointestato (e con il tuo versamento mutuo+risparmi previsto): versamenti e spese come lo stesso mese dell'anno prima,
-     più la differenza del tuo versamento rispetto all'anno prima.
+   - nei mesi senza voci nel cointestato (e con il tuo versamento mutuo+risparmi previsto): le voci dello stesso mese dell'anno prima,
+     più la differenza del tuo versamento rispetto all'anno prima (voci previste con virt:true, anche nella pagina Cointestato).
    Non sono movimenti salvati: spariscono da soli quando segni il giroconto o le voci del cointestato. */
 let _apCache=null;
 function previstiAuto(anno){
@@ -122,11 +122,15 @@ function previstiAuto(anno){
       const vers=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
       if(vers<0.005)continue; // senza il tuo versamento previsto nel mese non si stima nulla
       const vers0=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno-1&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
-      const voci={};let add=0,acc0=0;
-      for(const c of (S.cointestato||[]))if(c.data&&annoDi(c.data)===anno-1&&meseDi(c.data)===m){acc0+=(+c.acc||0);if(+c.add){const kk=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();voci[kk]=(voci[kk]||0)+(+c.add);add+=(+c.add)}}
+      const mm=String(m).padStart(2,'0'), L=[];
+      for(const c of (S.cointestato||[]))if(c.data&&annoDi(c.data)===anno-1&&meseDi(c.data)===m&&(+c.acc||+c.add))
+        L.push({id:'prev-coi-'+c.id,data:ripSposta(c.data,anno),cat:c.cat,ogg:c.ogg,acc:+c.acc||0,add:+c.add||0,ok:false,virt:true});
       // versamenti come lo stesso mese dell'anno prima (le due metà); se il tuo cambia, la differenza va tutta nella tua metà (Paolo 24/11)
-      const acc=acc0>0.005?acc0+(vers-vers0)/q:vers/q;
-      out.coi[m]={acc:r2(acc),add:r2(add),voci};
+      const dv=L.some(c=>c.acc)?(vers-vers0)/q:vers/q;
+      if(Math.abs(dv)>=0.5)L.push({id:'prev-coi-v'+anno+mm,data:anno+'-'+mm+'-01',cat:'BONIFICO PAOLO',ogg:L.some(c=>c.acc)?'differenza del tuo versamento':'il tuo versamento, per le due metà',acc:r2(dv),add:0,ok:false,virt:true});
+      const voci={};let acc=0,add=0;
+      for(const c of L){acc+=c.acc;add+=c.add;if(c.add){const kk=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();voci[kk]=(voci[kk]||0)+c.add}}
+      out.coi[m]={acc:r2(acc),add:r2(add),voci,L};
     }
   }
   return out;

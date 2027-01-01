@@ -4535,7 +4535,7 @@ let annoVisto=null; // anno che si sta guardando su questo computer: non lo camb
 function annoLocale(){
   if(annoVisto!=null){S.anno=annoVisto;return}
   const y=new Date().getFullYear(); // all'apertura si parte sempre dall'anno corrente (Paolo 12/11)
-  try{if(anniDisponibili().includes(y))S.anno=y}catch(e){}
+  try{const A=anniDisponibili();if(A.includes(y)||A.includes(y-1))S.anno=y}catch(e){} // 1/1/2027: anche se il nuovo anno non ha ancora movimenti
 }
 function migra(){annoLocale();
   const MAPPA_TEMA={"#ffe599": "#b8d8c4", "#b6d7a8": "#8fb78f", "#a4c2f4": "#b4cccf", "#b4a7d6": "#c4916b", "#f9cb9c": "#f7d58a", "#a2c4c9": "#cbe6c7", "#d5a6bd": "#d9a7cf", "#ea9999": "#f3b2ab", "#f2b8b0": "#f5c1bc", "#e7e3da": "#e2dccd", "#fff2cc": "#dcece2", "#d9ead3": "#c7dbc7", "#c9daf8": "#dae6e7", "#d9d2e9": "#e2c8b5", "#fce5cd": "#fbeac5", "#d0e0e3": "#e5f2e3", "#ead1dc": "#ecd3e7", "#f4cccc": "#f9d8d5"};const _mt=o=>{if(o&&typeof o.colore==='string'){const k=o.colore.toLowerCase();if(MAPPA_TEMA[k])o.colore=MAPPA_TEMA[k]}};[S.categorie,S.gruppi,S.note,S.conti].forEach(a=>(a||[]).forEach(_mt));const CONTI_MENTA={"COINTESTATO": ["#f6da66", "#f3b2ab"], "CARTE": ["#c6beda", "#8fc4a6"], "CONTANTI": ["#f6da66", "#b8d8c4"], "REVOLUT": ["#f3c9a2", "#e6d6bd"], "DEPOSITO": ["#b3d3cc", "#d2bc9c"]};const CONTI_MENTA2={"REVOLUT":["#b4cccf","#e6d6bd"],"DEPOSITO":["#8fb1b6","#d2bc9c"]};(S.conti||[]).forEach(c=>{const x=CONTI_MENTA2[c.id];if(x&&typeof c.colore==="string"&&c.colore.toLowerCase()===x[0])c.colore=x[1]});(S.conti||[]).forEach(c=>{const x=CONTI_MENTA[c.id];if(x&&typeof c.colore==='string'&&c.colore.toLowerCase()===x[0])c.colore=x[1]});const MAPPA_MENTA3={"#f3a5bc":"#f7d58a","#f9d2de":"#fbeac5"};[S.categorie,S.gruppi,S.note,S.conti].forEach(a=>(a||[]).forEach(o=>{if(o&&typeof o.colore==="string"){const k=o.colore.toLowerCase();if(MAPPA_MENTA3[k])o.colore=MAPPA_MENTA3[k]}}));const MAPPA_MENTA={"#f6da66": "#b8d8c4", "#c3cf8f": "#8fb78f", "#b6caea": "#b4cccf", "#c6beda": "#c4916b", "#f3c9a2": "#f7d58a", "#b3d3cc": "#cbe6c7", "#f6bade": "#d9a7cf", "#f2a29a": "#f3b2ab", "#fbedb3": "#dcece2", "#e3e8c8": "#c7dbc7", "#dbe5f5": "#dae6e7", "#e3dfed": "#e2c8b5", "#f9e4d1": "#fbeac5", "#d9e9e6": "#e5f2e3", "#fbdcee": "#ecd3e7", "#f9d1cd": "#f9d8d5", "#f7f1e8": "#f5f0e7", "#f6f0e7": "#f5f0e7", "#fffcf0": "#f5f0e7", "#e6ddd1": "#ded7c9", "#e3e0d8": "#ded7c9", "#efe4d6": "#e9e2d4", "#d9d4ca": "#ded7c9", "#d9d5cc": "#ded7c9", "#d8d1c3": "#ded7c9", "#cfc5b6": "#bab8ac", "#cfc7bb": "#bab8ac", "#bdb7ab": "#bab8ac", "#a99ad8": "#8fc4a6", "#e4ddf6": "#d8eae0", "#f4b4a8": "#f5c1bc", "#e8e0d4": "#e2dccd", "#cfe6d3": "#cbe6c7", "#fcf4e4": "#f3ebdd", "#efe7dd": "#e9e2d4"};[S.categorie,S.gruppi,S.note,S.conti].forEach(a=>(a||[]).forEach(o=>{if(o&&typeof o.colore==='string'){const k=o.colore.toLowerCase();if(MAPPA_MENTA[k])o.colore=MAPPA_MENTA[k]}}));
@@ -4687,8 +4687,8 @@ function saldiIni(anno){
 /* Paolo 1/1/2027: nei mesi da oggi in poi le regole dell'anno valgono anche per il previsto, come quando i movimenti c'erano già:
    - l'accantonamento di ogni trimestre (dovuto − già spostato − coperto) va sul Revolut il mese dopo la fine del trimestre
      (I→aprile, II→luglio, III→ottobre, IV→gennaio dell'anno dopo);
-   - nei mesi senza voci nel cointestato (e con il tuo versamento mutuo+risparmi previsto): versamenti e spese come lo stesso mese dell'anno prima,
-     più la differenza del tuo versamento rispetto all'anno prima.
+   - nei mesi senza voci nel cointestato (e con il tuo versamento mutuo+risparmi previsto): le voci dello stesso mese dell'anno prima,
+     più la differenza del tuo versamento rispetto all'anno prima (voci previste con virt:true, anche nella pagina Cointestato).
    Non sono movimenti salvati: spariscono da soli quando segni il giroconto o le voci del cointestato. */
 let _apCache=null;
 function previstiAuto(anno){
@@ -4714,11 +4714,15 @@ function previstiAuto(anno){
       const vers=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
       if(vers<0.005)continue; // senza il tuo versamento previsto nel mese non si stima nulla
       const vers0=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno-1&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
-      const voci={};let add=0,acc0=0;
-      for(const c of (S.cointestato||[]))if(c.data&&annoDi(c.data)===anno-1&&meseDi(c.data)===m){acc0+=(+c.acc||0);if(+c.add){const kk=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();voci[kk]=(voci[kk]||0)+(+c.add);add+=(+c.add)}}
+      const mm=String(m).padStart(2,'0'), L=[];
+      for(const c of (S.cointestato||[]))if(c.data&&annoDi(c.data)===anno-1&&meseDi(c.data)===m&&(+c.acc||+c.add))
+        L.push({id:'prev-coi-'+c.id,data:ripSposta(c.data,anno),cat:c.cat,ogg:c.ogg,acc:+c.acc||0,add:+c.add||0,ok:false,virt:true});
       // versamenti come lo stesso mese dell'anno prima (le due metà); se il tuo cambia, la differenza va tutta nella tua metà (Paolo 24/11)
-      const acc=acc0>0.005?acc0+(vers-vers0)/q:vers/q;
-      out.coi[m]={acc:r2(acc),add:r2(add),voci};
+      const dv=L.some(c=>c.acc)?(vers-vers0)/q:vers/q;
+      if(Math.abs(dv)>=0.5)L.push({id:'prev-coi-v'+anno+mm,data:anno+'-'+mm+'-01',cat:'BONIFICO PAOLO',ogg:L.some(c=>c.acc)?'differenza del tuo versamento':'il tuo versamento, per le due metà',acc:r2(dv),add:0,ok:false,virt:true});
+      const voci={};let acc=0,add=0;
+      for(const c of L){acc+=c.acc;add+=c.add;if(c.add){const kk=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();voci[kk]=(voci[kk]||0)+c.add}}
+      out.coi[m]={acc:r2(acc),add:r2(add),voci,L};
     }
   }
   return out;
@@ -5596,7 +5600,7 @@ function chiCoi(c){const s=(c.cat+' '+c.ogg).toUpperCase();return /AGNESE/.test(
 function datiCoi(a){
   const coi=S.conti.find(c=>c.tipo==='cointestato')||{id:'COINTESTATO',quota:0.5}, q=coi.quota??0.5;
   const ini=+(saldiIni(a)[coi.id])||0, oggi=oggiISO();
-  const L=S.cointestato.filter(c=>annoDi(c.data)===a).sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
+  const L=[...S.cointestato.filter(c=>annoDi(c.data)===a),...previstiAuto(a).coi.flatMap(x=>x?x.L:[])].sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
   const mesi=[null];let s=ini;
   for(let m=1;m<=12;m++){const l=L.filter(c=>meseDi(c.data)===m);const acc=l.reduce((t,c)=>t+(+c.acc||0),0),add=l.reduce((t,c)=>t+(+c.add||0),0);s+=acc-add;
     mesi.push({m,acc,add,cr:acc-add,saldo:s,prv:l.some(c=>!okCoi(c)),n:l.length})}
@@ -5763,6 +5767,7 @@ function renderCointestato(){
 function apriMeseCoi(m,voce){
   const D=datiCoi(S.anno), L=D.L.filter(c=>meseDi(c.data)===m&&(!voce||(nomeCoi(c.cat||c.ogg)||'Altro')===voce)), t=L.reduce((s,c)=>s+(+c.acc||0)-(+c.add||0),0);
   const lista=L.length?L.map(c=>{const v=(+c.acc||0)-(+c.add||0), prv=!okCoi(c);
+    if(c.virt)return `<div class="co-mv prv" title="Stimata dall'app: sparisce quando segni le voci del mese"><span class="tg tg-ok">${SVG_PREV}</span><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}<small>stimata come ${esc(MESI[m-1].toLowerCase())} ${S.anno-1}</small></span><b class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(v))}</b></div>`;
     return `<div class="co-mv ${prv?'prv':''}" data-coi-mod="${c.id}" title="Clicca per modificare"><button class="tg tg-ok ${prv?'':'on'}" data-coi-ok="${c.id}" title="${prv?'Prevista · clicca quando è fatta':'Fatta · clicca per segnarla come prevista'}">${prv?SVG_PREV:SVG_OK}</button><span class="co-d">${dataIt(c.data).slice(0,5)}</span><span class="co-o">${esc(nomeCoi(c.ogg||c.cat))}${nomeCoi(c.cat)!==nomeCoi(c.ogg)?`<small>${esc(nomeCoi(c.cat))}</small>`:''}</span><b class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(v))}</b></div>`}).join(''):'<p class="co-vuoto">Nessun movimento.</p>';
   $('#modale').innerHTML=`<div class="velo" data-act="chiudi-velo"><div class="finestra co5-fin" role="dialog" aria-modal="true"><button type="button" class="fin-x" data-act="chiudi" title="Chiudi" aria-label="Chiudi">✕</button>
     <h3>${MESI[m-1].replace(/^./,x=>x.toUpperCase())} ${S.anno}${voce?' · '+esc(voce.toLowerCase()):''}</h3><p class="co5-t">${L.length} ${L.length===1?'voce':'voci'} · <b class="${t>=0?'pos':'neg'}">${t>=0?'+\u00a0':'−\u00a0'}${euro(Math.abs(t))}</b></p><div class="co-mvs">${lista}</div>
@@ -5846,7 +5851,7 @@ function datiDaFare(){
     else if(cop>0.5&&res<0.5)acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: coperto in altro modo`,sub:`${euro(cop)} non spostati da Unicredit${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res:0,cop:true})
     else if(res>=0.5)acc.push({st:'no',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: da spostare`,sub:`dovuti ${euro(T.accant)}${T.spostato>0.5?', già spostati '+euro(T.spostato):''}`,res,fare:true});
     else if(aa===a&&qq===oQ-1||(oQ===1&&aa===a-1))acc.push({st:'ok',a:aa,q:qq,tit:`${ROMANI[qq-1]} trim ${aa}: spostato`,sub:`${euro(T.spostato)} sul Revolut`,res:0})}
-  const C=datiCoi(a), coiRit=C.L.filter(c=>!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
+  const C=datiCoi(a), coiRit=C.L.filter(c=>!c.virt&&!okCoi(c)&&c.data<=oggi), coiMese=C.L.filter(c=>!c.virt&&meseDi(c.data)===o.getMonth()+1&&c.data>oggi);
   const dep=S.conti.find(c=>c.id==='DEPOSITO'), D=dep?infoDeposito(dep,a):null;
   const n=acc.filter(x=>x.fare).length+coiRit.length+(D&&D.daAgg?1:0);
   return {acc,C,coiRit,coiMese,dep,D,n};
@@ -5924,7 +5929,9 @@ function datiConti(a){
   const tutti=x=>{const b=bollaMov(x);return b==='fisse'||b==='variabili'};
   const speseMesi=(ms,soloOk)=>S.movimenti.filter(x=>annoDi(x.data)===a&&ms.includes(meseDi(x.data))&&!x.giro&&(!soloOk||x.ok)&&daUni(x)&&tutti(x)).reduce((s,x)=>s+x.eur,0);
   const chiusi=[];for(let m=1;m<Math.min(13,mOra);m++)chiusi.push(m);
-  const mediaMese=chiusi.length?speseMesi(chiusi,true)/chiusi.length:null;
+  // Paolo 1/1/2027: a gennaio non ci sono mesi chiusi: si usa la media dell'anno prima, come se l'anno continuasse
+  const speseAnnoPrima=()=>S.movimenti.filter(x=>annoDi(x.data)===a-1&&!x.giro&&x.ok&&daUni(x)&&tutti(x)).reduce((s,x)=>s+x.eur,0);
+  const mediaMese=chiusi.length?speseMesi(chiusi,true)/chiusi.length:(mOra===1&&anniDisponibili().includes(a-1)?speseAnnoPrima()/12||null:null);
   // trimestri: stipendio (netto del trimestre prima) − spese = avanzo; messo sul deposito; risparmio del cointestato (tua metà)
   const qOra=mOra>=1?Math.ceil(mOra/3):0, depId=dep?dep.id:'DEPOSITO';
   const trimDi=x=>{const mm=(x.det||'').toUpperCase().match(/RISPARMIO\s+(IV|III|II|I)\s+TRIM(?:\S*)?(?:\s+(\d{4}))?/);if(!mm)return null;
