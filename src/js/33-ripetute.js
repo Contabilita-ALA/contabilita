@@ -8,9 +8,14 @@ const RIP_FISC=['inarcassa','tasse stato'];
 const ripNorm=s=>String(s||'').trim().toUpperCase();
 const ripSposta=(iso,a)=>{let d=a+iso.slice(4);if(d.slice(5)==='02-29')d=a+'-02-28';return d};
 function ripAnniDest(){const oggi=+oggiISO().slice(0,4), A=new Set(anniDisponibili());return y=>A.has(y+1)&&y+1>=oggi}
+// Paolo 19/11/2026: dal 2027 tutte le spese per attività si pagano dal Revolut. Le copie ↻ previste di queste spese vanno sul Revolut
+// (anche quelle copiate prima di questa regola, una volta sola: se poi ne rimetti una su Unicredit, resta lì).
+function attSulRev(c){const rev=S.conti.find(x=>x.tipo==='salvadanaio'), cc=S.conti.find(x=>x.id===c.conto)||{};
+  return rev&&!c.giro&&!c.ok&&annoDi(c.data)>=2027&&bollaDi(c.cat)==='fiscali'&&(cc.tipo==='conto'||cc.tipo==='carta')&&c.eur>0?rev.id:null}
 function allineaRipetute(){
   if(!S||!S.movimenti)return 0;
   const vale=ripAnniDest();let n=0;
+  if(!S.attRev27){for(const m of S.movimenti){if(!m.ripC)continue;const c=S.movimenti.find(x=>x.id===m.ripC), r=c&&attSulRev(c);if(r)c.conto=r}S.attRev27=1}
   // movimenti
   const okMov=m=>!m.fat&&!m.auto&&!RIP_FISC.includes(m.cat)&&m.data;
   for(const m of S.movimenti.slice()){
@@ -20,6 +25,7 @@ function allineaRipetute(){
     const gia=S.movimenti.find(x=>x!==m&&annoDi(x.data)===y+1&&meseDi(x.data)===meseDi(m.data)&&ripNorm(x.det)===ripNorm(m.det)&&x.conto===m.conto&&!!x.giro===!!m.giro&&(m.giro||x.cat===m.cat));
     if(gia){m.ripC=gia.id;continue}
     const c={...m,id:nuovoId(),data:ripSposta(m.data,y+1),ok:false};delete c.ripC;delete c.rimb;
+    if(attSulRev(c))c.conto=attSulRev(c);
     if(c.per&&c.per.a)c.per={...c.per,a:c.per.a+1};
     S.movimenti.push(c);m.ripC=c.id;n++;
   }

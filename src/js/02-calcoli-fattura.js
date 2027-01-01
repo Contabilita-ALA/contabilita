@@ -92,10 +92,50 @@ function saldiIni(anno){
   for(const id of auto)o[id]=r2(P[id]||0);
   _siCache.set(k,o);return o;
 }
+/* Paolo 1/1/2027: nei mesi da oggi in poi le regole dell'anno valgono anche per il previsto, come quando i movimenti c'erano già:
+   - l'accantonamento di ogni trimestre (dovuto − già spostato − coperto) va sul Revolut il mese dopo la fine del trimestre
+     (I→aprile, II→luglio, III→ottobre, IV→gennaio dell'anno dopo);
+   - nei mesi senza voci nel cointestato (e con il tuo versamento mutuo+risparmi previsto): versamenti e spese come lo stesso mese dell'anno prima,
+     più la differenza del tuo versamento rispetto all'anno prima.
+   Non sono movimenti salvati: spariscono da soli quando segni il giroconto o le voci del cointestato. */
+let _apCache=null;
+function previstiAuto(anno){
+  if(!_apCache){_apCache=new Map();queueMicrotask(()=>{_apCache=null})}
+  const k=anno+'|'+pvBase();if(_apCache.has(k))return _apCache.get(k);
+  const out={giri:[],coi:Array(13).fill(null)};_apCache.set(k,out);
+  const o=new Date(), yO=o.getFullYear(), mO=o.getMonth()+1;
+  const vale=m=>anno>yO||(anno===yO&&m>=mO);
+  if(anno<yO)return out;
+  const revC=S.conti.find(c=>c.tipo==='salvadanaio'), uniC=S.conti.find(c=>c.tipo==='conto');
+  if(revC&&uniC){
+    const giro=(aq,q,m)=>{if(!vale(m))return;
+      const d=conScen(()=>datiTrim(aq,q));if(!d||d.a!==aq||d.q!==q)return;
+      const dov=r2(d.accant-d.spostato-d.coperto);if(dov<0.5)return;
+      out.giri.push({id:'prev-acc-'+aq+'-'+q,data:anno+'-'+String(m).padStart(2,'0')+'-01',det:'ACCANTONAMENTO '+ROM4[q-1]+' TRIM '+aq,
+        eur:dov,giro:true,conto:uniC.id,verso:revC.id,ok:false,virt:true,per:{a:aq,mesi:[q*3-2,q*3-1,q*3]}})};
+    giro(anno-1,4,1);giro(anno,1,4);giro(anno,2,7);giro(anno,3,10);
+  }
+  const coiC=S.conti.find(c=>c.tipo==='cointestato');
+  if(coiC){const q=coiC.quota||1;
+    for(let m=1;m<=12;m++){if(!vale(m))continue;
+      if((S.cointestato||[]).some(c=>c.data&&annoDi(c.data)===anno&&meseDi(c.data)===m))continue;
+      const vers=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
+      if(vers<0.005)continue; // senza il tuo versamento previsto nel mese non si stima nulla
+      const vers0=S.movimenti.filter(x=>!x.giro&&x.cat==='rata mutuo'&&annoDi(x.data)===anno-1&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0);
+      const voci={};let add=0,acc0=0;
+      for(const c of (S.cointestato||[]))if(c.data&&annoDi(c.data)===anno-1&&meseDi(c.data)===m){acc0+=(+c.acc||0);if(+c.add){const kk=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();voci[kk]=(voci[kk]||0)+(+c.add);add+=(+c.add)}}
+      // versamenti come lo stesso mese dell'anno prima (le due metà); se il tuo cambia, la differenza va tutta nella tua metà (Paolo 24/11)
+      const acc=acc0>0.005?acc0+(vers-vers0)/q:vers/q;
+      out.coi[m]={acc:r2(acc),add:r2(add),voci};
+    }
+  }
+  return out;
+}
 function saldiMensili(anno,soloPagati){
   const si=saldiIni(anno);
   const ids=S.conti.map(c=>c.id);
   const mov=(soloPagati?S.movimenti:movScen()).filter(m=>annoDi(m.data)===anno&&(!soloPagati||m.ok));
+  const AP=soloPagati?null:previstiAuto(anno);if(AP)mov.push(...AP.giri);
   const perMese=Array.from({length:13},()=>({}));
   const carte=S.conti.filter(c=>c.tipo==='carta'), coiC=S.conti.find(c=>c.tipo==='cointestato');
   const carteMese={};carte.forEach(c=>carteMese[c.id]=Array(13).fill(0));
@@ -110,6 +150,7 @@ function saldiMensili(anno,soloPagati){
   }
   const coi=Array(13).fill(0);
   for(const c of S.cointestato) if(annoDi(c.data)===anno) coi[meseDi(c.data)]+=(+c.acc||0)-(+c.add||0);
+  if(AP)AP.coi.forEach((x,k)=>{if(x)coi[k]+=x.acc-x.add});
   const saldo={};ids.forEach(id=>saldo[id]=+si[id]||0);
   const isCarta=new Set(carte.map(c=>c.id));
   const out=[null];

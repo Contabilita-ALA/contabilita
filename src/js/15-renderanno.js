@@ -66,7 +66,7 @@ function renderAnno(){
     gin:{nome:'Arrivati dagli altri tuoi conti',seg:1,giro:'in',L:m=>movG.filter(x=>inM(x,m)&&(x.giro?x.verso===fC:x.eur<0))},
     addC:{nome:'Addebito delle carte',seg:1,L:m=>S.movimenti.filter(x=>annoDi(x.data)===a&&!x.giro&&carteQui.some(c=>c.id===x.conto)&&(m?meseDi(x.data)===m-1:meseDi(x.data)<=11)),
       extra:m=>(!m||m===1)?carteQui.reduce((s,c)=>s+(+si[c.id]||0),0):0, spiega:m=>m?(m===1?'Spese con le carte di dicembre dell\'anno prima, addebitate a gennaio':'Spese con le carte di '+MESI[m-2]+', addebitate a '+MESI[m-1]):'Carte di dicembre dell\'anno prima + carte da gennaio a novembre (quelle di dicembre si addebitano l\'anno dopo)'},
-    acc:{nome:'Accantonamenti sul Revolut',seg:1,giro:'out',L:m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&isAcc(x)&&inM(x,m))},
+    acc:{nome:'Accantonamenti sul Revolut',seg:1,giro:'out',L:m=>[...S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&isAcc(x)&&inM(x,m)),...previstiAuto(a).giri.filter(x=>inM(x,m))]},
     gout:{nome:'Mandati agli altri tuoi conti',seg:1,giro:'out',L:m=>movG.filter(x=>inM(x,m)&&(x.giro?x.conto===fC:x.eur>0))}};
   const hPrima=h; // sezione "Il mese in sintesi" nascosta per ora (Paolo 11/11: fa confusione); il codice resta per una pagina futura
   h+=`<tr class="an-sez"><th colspan="15">Il mese in sintesi <span>${fC?'solo '+esc(cF.nome)+', compresi i giroconti con gli altri tuoi conti · ':''}dove va ogni euro che entra · pagati e previsti</span></th></tr>`;
@@ -100,13 +100,15 @@ function renderAnno(){
   };
   // Paolo 20/12: stessa struttura della Previsione, un blocco per conto secondo da dove escono i soldi
   const stacco='<tr class="pv-stacco"><td colspan="15"></td></tr>', gRev=S.gruppi.filter(g=>g.tipo==='fiscale'), gUni=S.gruppi.filter(g=>g.tipo!=='entrata'&&g.tipo!=='fiscale');
-  const accA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso==='REVOLUT'&&!dalMese(x)&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0));
+  const AP=previstiAuto(a), accV=arr(m=>AP.giri.filter(x=>meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0)); // Paolo 1/1/2027: accantonamento ancora da spostare, previsto
+  const accA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.verso==='REVOLUT'&&!dalMese(x)&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0)+accV[m]);
+  const accTt=m=>accV[m]>=0.5?`accantonamento · previsto ${euro(accV[m])} (${AP.giri.filter(x=>meseDi(x.data)===m).map(x=>nomePer(x.per)).join(', ')}, ancora da spostare)`:'accantonamento';
   const dmA=arr(m=>S.movimenti.filter(x=>annoDi(x.data)===a&&dalMese(x)&&meseDi(x.data)===m).reduce((s,x)=>s+x.eur,0)); // Paolo 25/12: soldi del mese girati su altri conti
   // Unicredit: entrate, − accantonamento spostato sul Revolut, = netto, spese di tutti i giorni
   h+=RC.uni;
   const entG=S.gruppi.filter(g=>g.tipo==='entrata');for(const g of entG) h+=gruppo(g);
   const entT=somma(blocchi.filter(b=>b.g.tipo==='entrata').map(b=>b.T)).v;
-  if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese',tt:'accantonamento',tot:-sT(accA),med:-sT(accA)/12});
+  if(nz(accA)) h+=riga('− accantonamento',arr(m=>-accA[m]),{c:'neg',pop:'acc',prv:accV,tit:'Giroconti verso il Revolut: l\'accantonamento spostato nel mese. Nei mesi da oggi in poi, quello dei trimestri non ancora spostato (previsto)',tt:accTt,tot:-sT(accA),med:-sT(accA)/12});
   const netA=arr(m=>entT[m]-accA[m]);
   h+=riga('= netto',netA,{r:'tot',c:'pos',segno:1,tit:'Entrate meno l\'accantonamento spostato sul Revolut',tot:sT(netA),med:sT(netA)/12});
   if(nz(dmA)) h+=riga('− messi da parte (accantonamento libero)',arr(m=>-dmA[m]),{c:'neg',tit:'Giroconti da Unicredit segnati come accantonamento libero o soldi del mese: escono dal budget del mese, senza trimestre',tt:'messi da parte',tot:-sT(dmA),med:-sT(dmA)/12});
@@ -120,12 +122,13 @@ function renderAnno(){
   if(nz(spC)) h+=riga('di cui Carte Unicredit',spC,{c:'neg',pop:'carte',prv:prC,tit:'Spese fatte nel mese con le carte (si addebitano sul conto il mese dopo). Clicca una cifra per vedere i movimenti',tt:'con le carte',tot:sT(spC),med:sT(spC)/12});
   // Revolut: + accantonamento, spese per attività, Inarcassa e tasse; in rosso i mesi in cui non basta
   h+=stacco+RC.rev;
-  if(nz(accA)) h+=riga('+ accantonamento',accA,{c:'pos',pop:'acc',tit:'Arrivato dall\'Unicredit con i giroconti',tt:'accantonamento',tot:sT(accA),med:sT(accA)/12});
+  if(nz(accA)) h+=riga('+ accantonamento',accA,{c:'pos',pop:'acc',prv:accV,tit:'Arrivato dall\'Unicredit con i giroconti. Nei mesi da oggi in poi, quello dei trimestri non ancora spostato (previsto)',tt:accTt,tot:sT(accA),med:sT(accA)/12});
   for(const g of gRev) h+=gruppo(g,(m,v)=>{const fin=rev[m]+accA[m]-v;return v>0.5&&fin<-0.5?`il Revolut non copre: mancano ${euro(-fin)}`:''});
   // altri conti
   if(RC.dep) h+=stacco+RC.dep;
   if(RC.coi){h+=stacco+RC.coi;
     const coiL=(S.cointestato||[]).filter(c=>annoDi(c.data)===a&&+c.add), V={};coiL.forEach(c=>{const k=(c.cat||c.ogg||'ALTRO').trim().toUpperCase();(V[k]=V[k]||arr(()=>0))[meseDi(c.data)]+=(+c.add)*q});
+    AP.coi.forEach((x,m)=>{if(x)for(const [k,v] of Object.entries(x.voci))(V[k]=V[k]||arr(()=>0))[m]+=v*q}); // Paolo 1/1/2027: mesi senza voci = spese come l'anno prima (previste)
     const vers=perCat('rata mutuo',1).v;
     if(nz(vers)) h+=riga(`+ versamento <small>voce ${esc(nomeCat('rata mutuo'))}</small>`,vers,{r:'pv-sub',c:'pos',vai:'rata mutuo',tt:'versamento',tot:sT(vers),med:sT(vers)/12});
     const ks=Object.keys(V).sort((x,y)=>sT(V[y])-sT(V[x]));

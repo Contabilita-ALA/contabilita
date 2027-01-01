@@ -246,6 +246,7 @@ function apriPopAnno(k,m){
     const L=P.L(m).sort((x,y)=>x.data<y.data?-1:x.data>y.data?1:x.id-y.id);
     righe=L.map(x=>{const v=P.giro?Math.abs(x.eur):P.seg*x.eur;tot+=v;
       const sub=x.giro?(P.giro==='in'?'da '+esc(nomeConto(x.conto)):'verso '+esc(nomeConto(x.verso))):esc(nomeCat(x.cat))+' · '+esc(nomeConto(x.conto));
+      if(x.virt)return `<div class="ap-r prv" title="Calcolato dall'app: sparisce quando segni il giroconto"><span class="ap-d">${dataB(x.data)}</span><span class="ap-t">${esc(x.det)}<small>${sub} · previsto, ancora da spostare</small></span><b>${euro(Math.abs(v))}</b></div>`;
       return `<button class="ap-r ${x.ok?'':'prv'}" data-vedi-mov="${x.id}" title="Clicca per aprire il movimento"><span class="ap-d">${dataB(x.data)}</span><span class="ap-t">${esc(x.det)}<small>${sub}${x.ok?'':' · previsto'}</small></span><b class="${v<0?'pos':''}">${v<0?'−\u00a0':''}${euro(Math.abs(v))}</b></button>`}).join('');
     if(P.extra){const e=P.extra(m); if(e>0.005){tot+=e;righe=`<div class="ap-r"><span class="ap-d">01/01</span><span class="ap-t">Carte di dicembre ${S.anno-1}<small>saldo iniziale delle carte, da Impostazioni</small></span><b>${euro(e)}</b></div>`+righe}}
     if(P.spiega) nota=P.spiega(m)+'.';
