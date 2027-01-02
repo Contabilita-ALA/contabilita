@@ -106,3 +106,8 @@ body:not(.mob) #top.ba-via{display:none}
 .bl-base button{flex:1;height:26px;border:0;border-radius:8px;background:none;color:#cfe0da;font:600 var(--f-piccolo) var(--font);cursor:pointer}
 .bl-base button.on{background:#eef3ee;color:#355b56}
 #main .cerca-t.stretto{width:34px;padding:0;justify-content:center}#main .cerca-t.stretto span,#main .cerca-t.stretto kbd{display:none}
+/* Paolo 2/1/2027: frecce ai lati del mese nel titolo (Movimenti, Calendario) */
+.tit-per{display:inline-flex;align-items:center;gap:4px;margin-left:12px}
+#main .tit-per>button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font:600 22px/1 var(--font);cursor:pointer;padding:0 0 3px;text-transform:none}
+#main .tit-per>button:hover{background:rgba(0,0,0,.07)}
+.tq-testa .tit-per{margin-left:4px}.tq-testa .tit-per .tq-mesi{margin:0}

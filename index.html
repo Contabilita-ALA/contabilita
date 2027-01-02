@@ -3705,6 +3705,11 @@ body:not(.mob) #top.ba-via{display:none}
 .bl-base button{flex:1;height:26px;border:0;border-radius:8px;background:none;color:#cfe0da;font:600 var(--f-piccolo) var(--font);cursor:pointer}
 .bl-base button.on{background:#eef3ee;color:#355b56}
 #main .cerca-t.stretto{width:34px;padding:0;justify-content:center}#main .cerca-t.stretto span,#main .cerca-t.stretto kbd{display:none}
+/* Paolo 2/1/2027: frecce ai lati del mese nel titolo (Movimenti, Calendario) */
+.tit-per{display:inline-flex;align-items:center;gap:4px;margin-left:12px}
+#main .tit-per>button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font:600 22px/1 var(--font);cursor:pointer;padding:0 0 3px;text-transform:none}
+#main .tit-per>button:hover{background:rgba(0,0,0,.07)}
+.tq-testa .tit-per{margin-left:4px}.tq-testa .tit-per .tq-mesi{margin:0}
 
 /* ===== Panoramica (revisione 18/12/2026) =====
    Filetto scuro in testa a ogni sezione, niente riquadri; una cifra principale per blocco; tutto in una schermata. */
@@ -5299,9 +5304,9 @@ function renderCalendario(){
   const e0=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,'');
   const mPrec=m===1?`${a-1}-12`:`${a}-${String(m-1).padStart(2,'0')}`, mSucc=m===12?`${a+1}-01`:`${a}-${String(m+1).padStart(2,'0')}`;
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
-  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}<button class="btn chiaro piccolo" data-cal-vai="${mPrec}">‹ ${nomeM(mPrec)}</button><button class="btn chiaro piccolo" data-cal-vai="${mSucc}">${nomeM(mSucc)} ›</button>`;
+  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}`; // Paolo 2/1/2027: ‹ › ai lati del mese nel titolo
   const stato=UI.calM===oggi.slice(0,7)?['in corso','corso']:UI.calM<oggi.slice(0,7)?['concluso','ok']:['in arrivo','fut'];
-  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tq-mesi">${MESI[m-1]} ${a}</span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
+  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tq-mesi">${MESI[m-1]} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
   // ---- sinistra: il mese ----
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
@@ -6944,7 +6949,7 @@ function renderMovimenti(){
   const catOpts=`<optgroup label="Riepiloghi della Home">${BOLLE.map(b=>`<option value="b:${b.id}">● ${esc(b.nome)}</option>`).join('')}</optgroup>`+S.gruppi.map(g=>`<option value="g:${g.id}">▸ ${esc(g.nome)} (gruppo)</option>`+S.categorie.filter(c=>c.gruppo===g.id).map(c=>`<option value="${esc(c.id)}">&nbsp;&nbsp;${esc(c.nome)}</option>`).join('')).join('')
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
-  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span></h1>
+  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-per"><button data-act="per-prec" title="Periodo precedente">‹</button><span class="tit-periodo">${nomePeriodo(UI.mese)}</span><button data-act="per-succ" title="Periodo successivo">›</button></span></h1>
   <div class="mov-col"><aside class="mov-lato" id="conti"></aside><div class="mov-dx">
   <div class="mov-testa" id="mov-testa">
   <div class="filtri">
