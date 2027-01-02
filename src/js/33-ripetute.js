@@ -56,3 +56,6 @@ function allineaRipetute(){
   }
   return n;
 }
+
+// primo avvio: qui in fondo, quando tutte le costanti dei file sono già dichiarate (Paolo 2/1/2027, pagina vuota nel 2027)
+carica();salva();render();

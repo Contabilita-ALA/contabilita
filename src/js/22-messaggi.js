@@ -301,4 +301,4 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.closest&&e.target.closest('.mov')&&e.target.tagName==='INPUT')e.target.blur();
 });
 
-carica();salva();render();
+// Paolo 2/1/2027: il primo avvio (carica, salva, render) è in fondo a 33-ripetute.js, dopo tutte le dichiarazioni: prima leggeva costanti non ancora pronte (ripSposta, RIP_FISC) e la pagina restava vuota

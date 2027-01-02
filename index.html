@@ -8674,7 +8674,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.closest&&e.target.closest('.mov')&&e.target.tagName==='INPUT')e.target.blur();
 });
 
-carica();salva();render();
+// Paolo 2/1/2027: il primo avvio (carica, salva, render) è in fondo a 33-ripetute.js, dopo tutte le dichiarazioni: prima leggeva costanti non ancora pronte (ripSposta, RIP_FISC) e la pagina restava vuota
 /* ===== Tavolozza dei comandi e scorciatoie da tastiera (revisione 18/12/2026) =====
    Ctrl+K / ⌘K o "/": cerca movimenti (testo o importo) e fatture, apre pagine e avvia azioni.
    N nuovo movimento · F nuova fattura · G poi lettera = vai alla voce · ← → periodo · ? elenco delle scorciatoie */
@@ -9607,6 +9607,9 @@ function allineaRipetute(){
   }
   return n;
 }
+
+// primo avvio: qui in fondo, quando tutte le costanti dei file sono già dichiarate (Paolo 2/1/2027, pagina vuota nel 2027)
+carica();salva();render();
 
 </script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyDKDCEyxwAcV7Ol_ycBRHO4qtFCVG9IL8g", "authDomain": "contabilita-4949c.firebaseapp.com", "projectId": "contabilita-4949c", "storageBucket": "contabilita-4949c.firebasestorage.app", "messagingSenderId": "1087110593347", "appId": "1:1087110593347:web:c101301bbd598af5934df6"};</script>
