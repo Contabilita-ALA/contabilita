@@ -8904,14 +8904,14 @@ function renderPanoramica(){
   const uS=Math.min(vl,dS), uR=Math.max(0,vl-dS), pc=(u,c)=>c>0?Math.min(100,u/c*100):u>0?100:0;
   const st=(cls,tit,v,sx,u,cap,giu)=>`<div class="pd-st ${cls}"><b class="t">${tit}</b><b class="v ${v<-0.5?'neg':''}">${e0(v)}</b><small>${sx}</small><small class="r">restano</small><span class="tr"><i style="width:${pc(u,cap)}%"></i></span><small class="g">${giu}</small></div>`;
   // Paolo 2/1/2027: anche il riquadro scuro a tessere centrate (nome, cifra, "di …", spiegazione), come gli altri riquadri
-  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small><p class="pn-sub">${sub}</p></div>`;
+  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small></div>`;
   const k1=`<section class="pn-p pd-qb pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <strong class="pd-qq">Quanto posso ancora spendere?</strong><div class="pd-qg">
-      ${dt('pd-dk-tot','Restano a '+nm,resta,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'',`budget del mese € ${n0(Tb)}`)}
-      ${dt('','1 · Dallo stipendio',dS-uS,`di € ${n0(dS)}`,`usati € ${n0(uS)}`)}
-      ${dt('','2 · Dai risparmi',ext-uR,`di € ${n0(ext)}`,ext<0.5&&uR>0.5?`fuori budget € ${n0(uR)}`:uR>0.5?`usati € ${n0(uR)}`:'non ancora toccati')}</div></section>`;
+      ${dt('pd-dk-tot','Restano a '+nm,resta,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'','')}
+      ${dt('','1 · Dallo stipendio',dS-uS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
+      ${dt('','2 · Dai risparmi',ext-uR,ext<0.5&&uR>0.5?`fuori budget € ${n0(uR)}`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:ext>0.5?`€ ${n0(ext)} non toccati`:'')}</div></section>`;
   // Paolo 2/1/2027: tessere centrate come su iPhone, con le stesse righe in tutte (nome, cifra, previsto anche vuoto, spiegazione) così i numeri stanno alla stessa altezza
-  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}<p class="pn-sub">${sub}</p></div>`;
+  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}</div>`; // Paolo 2/1/2027: niente descrizioni sotto le cifre (le spiegazioni restano nel suggerimento)
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
   // colonna 2: il mese in corso
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
@@ -8944,8 +8944,8 @@ function renderPanoramica(){
   const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà','corallo-ch']:r.c.id==='CONTO'?['Unicredit','dopo le carte','salvia-ch']:r.c.id==='REVOLUT'?['Revolut','accantonamento','giallo-ch']:r.c.id==='DEPOSITO'?['Deposito','risparmi','cappuccino-ch']:[r.c.nome,'','azzurro-ch'];
   const totC=X.corr?X.tuoi:(D0?D0.tot(D0.fine):null);
   const k3=`<section class="pn-p pd-qb pd-conti" data-pag="conti" title="Apri Conti e risparmi"><strong class="pd-qq">${X.corr?'Come vanno i conti ad oggi?':`Come erano i conti a fine ${a}?`}</strong>
-      <div class="pd-qg">${CR.map(r=>{const [t,s,bg]=cTit(r);return `<div class="pd-qt" style="background:var(--${bg})"><h2>${esc(t)}</h2><b class="pn-big ${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b><p class="pn-sub">${s}</p></div>`}).join('')}
-      <div class="pd-qt pd-dk pd-dk-nero"><h2>In tutto</h2><b class="pn-big ${totC!=null&&totC<-0.5?'neg':''}">${totC==null?'—':e0(totC)}</b><p class="pn-sub">${X.corr&&ini!=null?`${X.tuoi-ini>=0?'+':'−'} € ${n0(X.tuoi-ini)} da gennaio`:'i tuoi soldi'}</p></div></div></section>`;
+      <div class="pd-qg">${CR.map(r=>{const [t,s,bg]=cTit(r);return `<div class="pd-qt" style="background:var(--${bg})"><h2>${esc(t)}</h2><b class="pn-big ${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b></div>`}).join('')}
+      <div class="pd-qt pd-dk pd-dk-nero" title="${X.corr&&ini!=null?`${X.tuoi-ini>=0?'+':'−'} € ${n0(X.tuoi-ini)} da gennaio`:''}"><h2>In tutto</h2><b class="pn-big ${totC!=null&&totC<-0.5?'neg':''}">${totC==null?'—':e0(totC)}</b></div></div></section>`;
   const pros=pnSegna(X);
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
@@ -8976,14 +8976,14 @@ function pnSegna(X){
       <label class="w">Dettaglio<input id="ma-det" list="ma-sugg" placeholder="scrivi e scegli tra gli ultimi usati" autocomplete="off"></label><datalist id="ma-sugg"></datalist>
       <label>Categoria<select id="ma-cat">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Scegli…</option>')}</select></label>
       <label>Conto<select id="ma-conto">${opzioniConto().replace(`value="${conto}"`,`value="${conto}" selected`)}</select></label>
-      <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button><small>Invio aggiunge · − davanti all'importo = entrata</small></div>
+      <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button></div>
     <div class="pn-seg-f" id="ft-add" ${sp?'hidden':''}>
       <label>Data<input id="fa-data" value="${dataIt(dF)}" placeholder="gg/mm/aaaa"></label>
       <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="w">Cliente<input id="fa-rif" list="fa-sugg" placeholder="scrivi o scegli tra i clienti" autocomplete="off"></label><datalist id="fa-sugg"></datalist>
       <label>Prestazione<input id="fa-prest" class="num" placeholder="0,00" inputmode="decimal" title="Importo della prestazione (senza bollo e integrativo): puoi scrivere una somma, es. 150+30"></label>
       <label class="pn-seg-inc"><input type="checkbox" id="fa-inc" ${dF<=oggi?'checked':''}>incassata</label>
-      <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button><small>bollo e integrativo li calcola da sola</small></div>
+      <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button></div>
     <div class="pn-seg-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
       <div class="pn-lista">${ap.length?ap.map(x=>pnRiga(x,`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}${annoDi(x.data)!==S.anno?' '+annoDi(x.data):''}`)).join(''):'<p class="pn-vuoto">Ancora niente.</p>'}</div></div></section>`;
 }
