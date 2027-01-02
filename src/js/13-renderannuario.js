@@ -2,12 +2,21 @@ function annuarioTab(){ // Paolo 25/12: l'Annuario è la metà destra del Riepil
   const oggi=new Date().getFullYear(), F=S.fiscale||{}, C=crescitaMinimi(oggi), va=acVaSel(oggi);
   let va27=0;try{va27=datiPrevisione(oggi,pvVaX(oggi+1)).va||0}catch(e){}
   C.daPrev=va27>0.5;
-  FIS_OVR={va:{[oggi]:va,[oggi+1]:C.daPrev?va27:va},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
-  try{return annuarioTab0(C)}finally{FIS_OVR=null}
+  // Paolo 2/1/2027: a inizio anno la Previsione dell'anno dopo è ancora vuota e l'incassato è quasi zero:
+  // la stima usa allora il volume della Previsione dell'anno in corso (fatta sull'anno prima), poi il volume dell'anno prima
+  let vaBase=va;C.base='cor';
+  if(!C.daPrev&&va<0.5){let vp=0;try{vp=datiPrevisione(oggi-1,pvVaX(oggi)).va||0}catch(e){}
+    if(vp>0.5){vaBase=vp;C.base='prevCor'}else{const P=fiscoAnno(oggi-1);if(P&&P.va>0.5){vaBase=P.va;C.base='prima'}}}
+  // anno in corso ancora senza fatture: la colonna mostra la stima (e lo dice)
+  C.corStima=va<0.5&&C.base!=='cor';
+  // l'anno dopo non esiste ancora nei dati fiscali: colonna di stima provvisoria, copiata dall'anno in corso (non salvata)
+  const finto=!F[oggi+1]&&F[oggi];if(finto)S.fiscale[oggi+1]={...F[oggi],va:null,vaPrev:null,o:{stima:1},daAgg:false};
+  FIS_OVR={va:{[oggi]:C.corStima?vaBase:va,[oggi+1]:C.daPrev?va27:vaBase},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
+  try{return annuarioTab0(C)}finally{FIS_OVR=null;if(finto)delete S.fiscale[oggi+1]}
 }
 function annuarioTab0(CM){
   const oggi=new Date().getFullYear();
-  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&Z.va>0.5);
+  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&(Z.va>0.5||Z.a===oggi)); // l'anno in corso c'è sempre, anche a gennaio
   const Z27=AA.some(Z=>Z.a===oggi)?fiscoAnno(oggi+1):null;
   if(!AA.length)return '<p class="fi-nota">Non ci sono ancora anni con il volume d\'affari.</p>';
   const pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
@@ -50,9 +59,9 @@ function annuarioTab0(CM){
   const acVaSel0=b=>{const VF=vaFatture(oggi);return b==='prev'?pvVaPrev(oggi):VF?VF.inc:0};
   const AT=[...(Z27?[Z27]:[]),...AA.slice().reverse()];
   const pcG=v=>numIt(Math.round(v*1000)/10).replace(/0$/,'').replace(/,$/,'');
-  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
+  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:(CM.base==='prevCor'?`nella Previsione ${oggi+1} non ci sono ancora entrate: volume d'affari della Previsione ${oggi}`:CM.base==='prima'?`volume d'affari uguale al ${oggi-1}`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`)}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
   const tab=`<div class="ac-scroll" onscroll="this.classList.toggle('mosso',this.scrollLeft>0)"><div class="ac-tab" style="--ny:${AT.length}">
-    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
+    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${CM.corStima?'stima':pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':CM.base==='prevCor'?'Previsione '+oggi:CM.base==='prima'?'volume come '+(oggi-1):'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
     ${righe.map(r=>r[0]==='h'?`<div class="sez"><span>${r[1]}</span></div>`:`<div class="r ${r[0]}" ${(r[3]||{}).k?`style="--c:${r[3].k}"`:''}><span class="nm">${(r[3]||{}).q?fq(r[3].q):''}${(r[3]||{}).cod?`<i class="cod">${r[3].cod}</i>`:''}${r[1]}${(r[3]||{}).nota?`<small>${r[3].nota}</small>`:''}</span>${AT.map(Z=>cella(r,Z)).join('')}</div>`).join('')}
   </div></div>`;
   return tab;

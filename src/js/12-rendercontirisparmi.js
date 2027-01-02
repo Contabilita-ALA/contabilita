@@ -168,7 +168,7 @@ function fiscoAnno(a,prof=0,vaX=null){
   const congS=o.congS!=null?o.congS:Math.max(0,red*d.aS-sm), congI=o.congI!=null?o.congI:Math.max(0,va*0.04-im);
   const P=fiscoAnno(a-1,prof+1);
   const lm035=o.lm035!=null?o.lm035:sm+mt+(P?P.congS:0);
-  const lm036=red-lm035, imposta=lm036*d.aI, acconti=P?P.imposta:0, saldo=imposta-acconti;
+  const lm036=red-lm035, imposta=Math.max(0,lm036)*d.aI, /* Paolo 2/1/2027: con reddito netto negativo (gennaio, nessuna fattura) l'imposta è zero, non negativa */ acconti=P?P.imposta:0, saldo=imposta-acconti;
   // nell'anno dopo: F24 di giugno = saldo + 1° acconto (metà imposta), F24 di novembre = 2° acconto
   const rate=(+d.rate||1)>1?+d.rate:1, intCong=rate>1?(congS+congI)*(d.rateInt??0.01):0;
   return {a,d,VF,va,red,sm,im,mt,minimi,congS,congI,cong:congS+congI,rate,intCong,contributi:minimi+congS+congI,inarcassa:minimi+congS+congI+intCong,lm035,lm036,imposta,acconti,saldo,
