@@ -32,12 +32,12 @@ function renderPanoramica(){
   const uS=Math.min(vl,dS), uR=Math.max(0,vl-dS), pc=(u,c)=>c>0?Math.min(100,u/c*100):u>0?100:0;
   const st=(cls,tit,v,sx,u,cap,giu)=>`<div class="pd-st ${cls}"><b class="t">${tit}</b><b class="v ${v<-0.5?'neg':''}">${e0(v)}</b><small>${sx}</small><small class="r">restano</small><span class="tr"><i style="width:${pc(u,cap)}%"></i></span><small class="g">${giu}</small></div>`;
   // Paolo 2/1/2027: anche il riquadro scuro a tessere centrate (nome, cifra, "di …", spiegazione), come gli altri riquadri
-  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small><p class="pn-sub">&nbsp;</p></div>`; // riga vuota: stesse righe delle tessere accanto, cifre allineate
+  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small><p class="pn-sub">${sub||'&nbsp;'}</p></div>`; // riga vuota: stesse righe delle tessere accanto, cifre allineate
   const k1=`<section class="pn-p pd-qb pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <strong class="pd-qq">Quanto posso ancora spendere?</strong><div class="pd-qg">
-      ${dt('pd-dk-tot','Restano a '+nm,resta,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'','')}
-      ${dt('','1 · Dallo stipendio',dS-uS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
-      ${dt('','2 · Dai risparmi',ext-uR,ext<0.5&&uR>0.5?`fuori budget € ${n0(uR)}`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:ext>0.5?`€ ${n0(ext)} non toccati`:'')}</div></section>`;
+      ${dt('pd-dk-tot','Restano a '+nm,resta,`/ ${e0(Tb)}`,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'budget del mese')}
+      ${dt('','1 · Dallo stipendio',dS-uS,`/ ${e0(dS)}`,`usati ${e0(uS)}`)}
+      ${dt('','2 · Dai risparmi',ext-uR,`/ ${e0(ext)}`,ext<0.5&&uR>0.5?`fuori budget ${e0(uR)}`:uR>0.5?`usati ${e0(uR)}`:ext>0.5?'non toccati':'niente in più')}</div></section>`;
   // Paolo 2/1/2027: tessere centrate come su iPhone, con le stesse righe in tutte (nome, cifra, previsto anche vuoto, spiegazione) così i numeri stanno alla stessa altezza
   const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}<p class="pn-sub">${sub}</p></div>`; // Paolo 2/1/2027: qui le descrizioni restano (le ha chieste lui)
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
@@ -55,7 +55,9 @@ function renderPanoramica(){
     tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(okM),'fisse + variabili pagate',0,pv(okM,fisM+vl)),
     // Paolo 2/1/2027: al posto di Da pagare lo stipendio del mese (netto del trimestre prima ÷ 3, più i giroconti in entrata), in piccolo quanto avanza dopo le spese del mese (previste comprese)
     tl('cappuccino-ch',`data-pag="trimestre" title="Stipendio di ${nm}: netto del trimestre prima diviso 3, più i giroconti arrivati su Unicredit. In piccolo quanto avanza togliendo le spese fisse e variabili del mese, previste comprese"`,'Stipendio',e0(P.stip),`netto ${q===1?'IV trim '+(a-1):ROMANI[q-2]+' trim'} ÷ 3`,0,(()=>{const av=P.stip-fisM-vl;return `<small class="pd-pv ${av<-0.5?'neg':''}">${av<-0.5?'mancano':'avanzano'} € ${n0(av)}</small>`})()),
-    tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit"`,'Carte Unicredit',carta?e0(carta.cifra):'—',`escono a ${mProx}`)]);
+    // Paolo 2/1/2027: sotto l'importo, "/ totale" comprese le spese sulle carte segnate ma non ancora confermate
+    (()=>{const C=contiVisibili().filter(c=>c.tipo==='carta'), mc=S.movimenti.filter(x=>!x.giro&&C.some(c=>c.id===x.conto)&&annoDi(x.data)===a&&meseDi(x.data)===m&&x.eur>0), cOk=mc.filter(x=>x.ok).reduce((s,x)=>s+x.eur,0), cTot=mc.reduce((s,x)=>s+x.eur,0);
+      return tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit di ${nm}: confermate e, in piccolo, comprese quelle segnate e non ancora confermate"`,'Carte Unicredit',C.length?e0(cOk):'—',`escono a ${mProx}`,0,C.length?pv(cOk,cTot):'')})()]);
   // colonna 3: l'anno
   const A3=h3Anno(X);
   // Paolo 2/1/2027: l'accantonamento riferito sempre alle fatture dell'anno guardato (per trimestre: spostato o coperto / dovuto)
@@ -112,8 +114,9 @@ function pnSegna(X){
       <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="pn-seg-inc"><input type="checkbox" id="fa-inc" ${dF<=oggi?'checked':''}>incassata</label>
       <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button></div>
-    <div class="pn-seg-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
-      <div class="pn-lista">${ap.length?ap.map(x=>pnRiga(x,`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}${annoDi(x.data)!==S.anno?' '+annoDi(x.data):''}`)).join(''):'<p class="pn-vuoto">Ancora niente.</p>'}</div></div></section>`;
+    </section>
+    <section class="pn-p pn-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
+      <div class="pn-lista">${ap.length?ap.map(x=>pnRiga(x,`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}${annoDi(x.data)!==S.anno?' '+annoDi(x.data):''}`)).join(''):'<p class="pn-vuoto">Ancora niente.</p>'}</div></section>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pn-seg]');if(!b)return;PN_SEG=b.dataset.pnSeg;
   document.querySelectorAll('[data-pn-seg]').forEach(x=>x.classList.toggle('on',x===b));$('#mv-add').hidden=PN_SEG!=='spesa';$('#ft-add').hidden=PN_SEG!=='fattura';
@@ -139,7 +142,7 @@ function pnCalendario(X){
     Ls=calEventi(sel,fi).filter(x=>x.data>sel).slice(0,12);dopo=true}
   const ds=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)), GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
   const tit=sel===o?'Oggi':GS[ds.getDay()][0].toUpperCase()+GS[ds.getDay()].slice(1)+' '+ds.getDate()+' '+MESI[ds.getMonth()];
-  return `<section class="pn-p pn-cal"><header><button data-pn-mese="-1" aria-label="Mese precedente">‹</button><h3>${MESI[cm-1]} ${ca}</h3><button data-pn-mese="1" aria-label="Mese successivo">›</button></header>
+  return `<section class="pn-p pn-cal"><header><h3>${MESI[cm-1]} ${ca}</h3></header>
     <div class="pn-cg">${['L','M','M','G','V','S','D'].map(x=>`<small>${x}</small>`).join('')}${celle}</div></section>
     <section class="pn-p pn-l pn-day"><header><h3 title="${dopo?tit+': niente. Le prossime voci':''}">${dopo?(sel===o?'Prossimi giorni':'Dopo il '+ds.getDate()+' '+MESI[ds.getMonth()]):tit}</h3><button class="pn-link" data-pag="calendario">Calendario →</button></header>
     <div class="pn-lista">${Ls.length?Ls.map(x=>pnRiga(x,dopo?`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}`:'')).join(''):'<p class="pn-vuoto">Niente in questo giorno.</p>'}</div></section>`;
@@ -170,6 +173,9 @@ function pnAdatta(){const q1=document.querySelector('.pd-q1');if(q1){q1.classLis
     if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s1');if(q1.scrollHeight>q1.clientHeight+1)q1.classList.add('s2')}
   const pn=document.querySelector('.pn');if(pn&&q1){pn.classList.remove('pd-s'); // tessere basse o strette: meno spazio interno e cifre più piccole
     const fuori=()=>[...pn.querySelectorAll('.pd-qt,.pd-qt>*')].some(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);if(fuori())pn.classList.add('pd-s')}
-  document.querySelectorAll('.pn .pn-lista').forEach(L=>{const r=[...L.children];r.forEach(x=>x.hidden=false);const lim=L.getBoundingClientRect().bottom+0.5;
-  for(let i=r.length-1;i>0&&r[i].getBoundingClientRect().bottom>lim;i--)r[i].hidden=true})}
+  document.querySelectorAll('.pn .pn-lista').forEach(L=>{L.style.gridAutoRows='';const r=[...L.children];r.forEach(x=>{x.hidden=false;x.style.flex=''});const lim=L.getBoundingClientRect().bottom+0.5;
+  for(let i=r.length-1;i>0&&r[i].getBoundingClientRect().bottom>lim;i--)r[i].hidden=true;
+    // Paolo 2/1/2027: niente spazio vuoto in fondo: le righe rimaste si allungano e riempiono il riquadro
+    const v=r.filter(x=>!x.hidden&&x.classList.contains('pn-r'));if(!v.length)return;const H=L.clientHeight, gr=getComputedStyle(L).display==='grid';
+    if(gr){const righe=Math.ceil(v.length/2);L.style.gridAutoRows=(H/righe).toFixed(1)+'px'}else v.forEach(x=>x.style.flex='1 1 0')})}
 addEventListener('resize',()=>{if(UI.pagina==='home'&&$('.pn')){pnGrafici(S.anno,new Date().getMonth()+1,h3Dati());pnAdatta()}});
