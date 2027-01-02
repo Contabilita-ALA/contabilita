@@ -4374,6 +4374,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 @media (max-width:1100px){.fs-due{grid-template-columns:1fr}.tq.fsc{height:auto}}
 @media (max-height:700px){.tq.fsc{height:auto}.fs-tab{grid-auto-rows:auto}}
 .fs-acc>em b.no{color:var(--rosso)}.fs-acc>em b.ok{color:var(--verde)}
+/* Paolo 2/1/2027: "Il <anno>" in un riquadro solo: in cima il totale e tre tessere, sotto le specifiche */
+.fs-p-anno{flex:1 1 auto}
+.fs-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:4px}
+.fs-k{background:color-mix(in srgb,var(--c,var(--grigino)) 40%,var(--panna));border-radius:var(--r-mid);padding:5px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.fs-k>small{font-size:var(--f-piccolo);font-weight:700;white-space:nowrap}
+.fs-k>b{font:700 var(--f-medio)/1.25 var(--font-titoli);white-space:nowrap}
+.fs-k>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-sub{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);padding:6px 8px 0}
+.fs-sub .fi-q{width:11px;height:11px}.fs-sub>span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
 
 /* ===== Griglia unica (Paolo 25/12/2026): nessuna parola tagliata, stesse misure su ogni schermo ===== */
 /* Movimenti, testa con i conti e il periodo: ogni riquadro largo quanto serve alla sua cifra; se un giorno le cifre
@@ -6389,8 +6398,15 @@ function renderFiscale(){
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</small></h3>${inar}</section>
-      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva</h3>${stato}</section>
+      <section class="tq-p fs-p fs-p-anno"><h3>${ico('calendario')} Il ${a}<small class="fx-tot-h">in tutto <b>${euro(O.inarcassa+O.imposta)}</b></small></h3>
+        <div class="fs-kpi">
+          <div class="fs-k" style="--c:${FIS_COL.sogg}"><small>Inarcassa</small><b>${euro(O.inarcassa)}</b><em title="minimi ${euro(X.minimi)} + conguaglio ${euro(O.cong)}">minimi e conguaglio</em></div>
+          <div class="fs-k" style="--c:${FIS_COL.imposta}"><small>Imposta sostitutiva</small><b>${euro(O.imposta)}</b><em>${O.saldo>=0?'a debito':'a credito'} ${euro(Math.abs(O.saldo))}</em></div>
+          <div class="fs-k"><small>Sul volume d'affari</small><b>${O.va?pc(Math.round((O.inarcassa+O.imposta)/O.va*1000)/1000):'—'}</b><em>volume ${euro(O.va)}</em></div>
+        </div>
+        <div class="fs-sub">${fq('sogg')} Inarcassa ${a}<span>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</span></div>${inar}
+        <div class="fs-sub">${fq('imposta')} Stato · imposta sostitutiva</div>${stato}
+      </section>
       <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
