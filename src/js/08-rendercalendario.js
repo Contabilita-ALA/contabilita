@@ -9,7 +9,7 @@ function renderCalendario(){
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
   const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}`; // Paolo 2/1/2027: ‹ › ai lati del mese nel titolo
   const stato=UI.calM===oggi.slice(0,7)?['in corso','corso']:UI.calM<oggi.slice(0,7)?['concluso','ok']:['in arrivo','fut'];
-  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tq-mesi">${MESI[m-1]} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
+  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tit-periodo">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
   // ---- sinistra: il mese ----
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
