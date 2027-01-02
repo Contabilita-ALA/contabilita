@@ -5137,7 +5137,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
   const avz=(v,stip)=>v==null?`<div class="v">—</div><div class="s">manca lo stipendio del trimestre prima</div>`:`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':''}${eu(v)}</span></div><div class="s">stipendio ${eu(stip/3)} al mese</div>`;
   let h='<div></div>'+Q.map(x=>`<div class="t4-h ${x.stato}"><b>${ROMANI[x.q-1]} trimestre</b><small>${MESI3[x.q*3-3]}–${MESI3[x.q*3-1]} · ${x.stato==='chiuso'?'chiuso':x.stato==='corso'?'in corso':'da venire'}</small></div>`).join('')
     +`<div class="t4-h anno"><b>Anno ${a}</b><small>totale</small></div><div class="t4-h fut" title="Stima dalla Previsione ${N}"><b>I trim ${N}</b><small>gen–mar · stima</small></div>`;
-  L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+  L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l" title="${sub}"><b>${n}</b></div>`; // Paolo 2/1/2027: la spiegazione resta nel suggerimento
     Q.forEach(x=>{const r=x.r,d=x.d;let c='';
       if(i===0)c=`<div class="v">${eu(r.inc)}</div><div class="s">${x.nF} fattur${x.nF===1?'a':'e'}</div>`;
       if(i===1){const res=d.accant-d.spostato-(d.coperto||0), pass=x.stato!=='fut';
@@ -5166,7 +5166,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
     if(i===5)c=`<div class="v">${P.tFis>0.5?eu(P.tFis):'—'}</div><div class="s">${P.mesiFis.length?'dal Revolut: '+mesiTxt(P.mesiFis):'nessun pagamento'}</div>`;
     h+=`<div class="t4-c fut${last}">${c}</div>`;
   });
-  $('#main').innerHTML=`<div class="t4"><div class="tq-testa"><h1>Trimestri ${a}</h1><span class="tq-mesi">i numeri di ogni trimestre</span><span class="tb-scen" title="Si cambia con il tasto in alto">${pvBase()==='prev'?'fatture previste comprese':'solo fatture incassate'}</span><span class="tb-scen" title="La colonna in grigio è una stima: spese dalla Previsione ${N}, stipendio = netto del IV trim ${a}">in grigio: stima</span></div><div class="t4-g">${h}</div></div>`;
+  $('#main').innerHTML=`<div class="t4"><div class="tq-testa"><h1>Trimestri ${a}</h1></div><div class="t4-g">${h}</div></div>`;
 })}
 
 function renderTrimestreB(){conScen(()=>{
@@ -5306,7 +5306,7 @@ function renderCalendario(){
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
   const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}`; // Paolo 2/1/2027: ‹ › ai lati del mese nel titolo
   const stato=UI.calM===oggi.slice(0,7)?['in corso','corso']:UI.calM<oggi.slice(0,7)?['concluso','ok']:['in arrivo','fut'];
-  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tit-periodo">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
+  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tit-periodo">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><!-- Paolo 2/1/2027: meno scritte -->${nav}</div>`;
   // ---- sinistra: il mese ----
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
@@ -5339,23 +5339,22 @@ function renderCalendario(){
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
   const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
-    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
+    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
   const grp=[];
-  if(rit.length) grp.push({h:'Da confermare',s:'previste con la data passata',cls:'rit',L:rit,r:1});
+  if(rit.length) grp.push({h:'Da confermare',s:'',cls:'rit',L:rit,r:1});
   const add=(h,f,s)=>{const L=F.filter(f);if(L.length)grp.push({h,s,L})};
-  add('Questa settimana',x=>x.data<=finSett,`fino a domenica ${+finSett.slice(8)}`);
+  add('Questa settimana',x=>x.data<=finSett,'');
   add('La settimana prossima',x=>x.data>finSett&&x.data<=finSett2,'');
   const visti=new Set();F.filter(x=>x.data>finSett2).forEach(x=>visti.add(x.data.slice(0,7)));
   [...visti].sort().forEach(k=>add(`${MESI[+k.slice(5,7)-1]}${+k.slice(0,4)!==o.getFullYear()?' '+k.slice(0,4):''}`,x=>x.data>finSett2&&x.data.slice(0,7)===k,''));
-  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?` · ${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
+  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?`${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
   $('#main').innerHTML=`<div class="tq tb cl">${testa}
     <div class="tb-due">
-      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno<small>tasse, incassi, accantonamenti e spese</small></div>
+      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno</div>
         <section class="tq-p cl-mese"><div class="cl-g">${g}</div>${sotto}</section></div>
-      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>da oggi ai prossimi due mesi · clic per aprire</small></div>
-        <div class="tq-meta-t" style="font-size:var(--f-piccolo);margin:-4px 0 -6px"><small style="margin-left:0">nei prossimi 30 giorni</small></div>
+      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>prossimi 30 giorni</small></div>
         ${kp}
         <section class="tq-p cl-ag"><div class="cl-ag-l">${lista}<div class="cl-ag-piu" hidden></div></div></section></div>
     </div></div>`;
@@ -5378,7 +5377,7 @@ function fitCal(){ // niente barre: nelle caselle e nella lista si vede quello c
   for(let i=R.length-1;i>=0;i--){if(R[i].getBoundingClientRect().bottom>lim2){R[i].hidden=true;if(R[i].classList.contains('cl-r'))n++}else break}
   // non lasciare un titolo di gruppo da solo in fondo
   for(let i=R.length-1;i>=0;i--){if(!R[i].hidden){if(R[i].classList.contains('cl-ag-h'))R[i].hidden=true;break}}
-  piu.textContent=`+ altre ${n} voci più avanti: le vedi spostando il calendario sui mesi dopo`;
+  piu.textContent=`+ altre ${n} voci`;
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-cal-vai]');if(v){UI.calM=v.dataset.calVai;salvaUI();renderCalendario();adattaTesti();return}
@@ -5716,7 +5715,7 @@ function renderLO(a){
   const riO=r=>{const d=dov(r), ap=r.pag==null, df=!ap&&Math.abs(+r.pag-d)>0.005;
     return `<div class="lo-r lo-o ${ap?'apre':''} ${df?'diff':''}"><input data-lo="olga" data-id="${r.id}" data-k="data" value="${dIt(r.data).slice(0,5)}" title="${dataIt(r.data)}"><input data-lo="olga" data-id="${r.id}" data-k="per" value="${esc(r.per||'')}" placeholder="periodo"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="ore" value="${vo(r.ore)}" placeholder="ore"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="prod" value="${+r.prod?v(r.prod):''}" placeholder="–" title="Soldi spesi da Olga per i prodotti di pulizia: si sommano al dovuto (puoi scrivere 12,50+8)"><span class="n dov" title="${vo(r.ore)} ore × ${euro(r.t??C.tariffa)}${+r.prod?' + prodotti '+euro(+r.prod):''}">${d?numIt(d):'–'}</span><span class="pg"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="pag" value="${v(r.pag)}" placeholder="${ap?'da dare':''}" title="${df?(+r.pag<d?'Dato meno: '+euro(d-r.pag)+' restano da dare':'Dato di più: '+euro(r.pag-d)+' di credito'):'Quanto avete dato in contanti (vuoto = non ancora pagato)'}"></span><button class="lo-x" data-lo-del="olga" data-id="${r.id}" title="Togli la riga">×</button></div>`};
   const riL=r=>`<div class="lo-r lo-l"><input data-lo="leo" data-id="${r.id}" data-k="data" value="${dIt(r.data)}"><span></span><input class="n" inputmode="decimal" data-lo="leo" data-id="${r.id}" data-k="eur" value="${v(r.eur)}"><button class="lo-x" data-lo-del="leo" data-id="${r.id}" title="Togli la riga">×</button></div>`;
-  const inc=k=>`<textarea class="lo-inc" data-lo-incolla="${k}" placeholder="Per portare lo storico: copia dal foglio le righe ${k==='olga'?'(data, periodo, ore, soldi)':'(data, soldi)'} e incollale qui"></textarea>`;
+  const inc=k=>`<textarea class="lo-inc" data-lo-incolla="${k}" placeholder="incolla qui lo storico" title="Copia dal foglio le righe ${k==='olga'?'(data, periodo, ore, soldi)':'(data, soldi)'} e incollale qui"></textarea>`;
   const ult=L.length?L[L.length-1]:null, gg=ult?Math.round((new Date(oggiISO())-new Date(ult.data))/864e5):null;
   const olga=`<section class="tq-p lo"><h3>${ico('calendario')} Olga<small>a ore · pagati nel ${a} <b style="color:var(--inchiostro)">${euro(totO)}</b></small></h3>
     <div class="lo-tab"><div class="lo-r lo-o h"><span>data</span><span>periodo</span><span class="n">ore</span><span class="n" title="Prodotti per pulire comprati da Olga">prod.</span><span class="n">dovuto</span><span class="n">dato</span><span></span></div>
@@ -5835,9 +5834,9 @@ function renderCointestato(){
     <tr class="s"><th>Saldo a fine mese</th><td class="n">${n0(D.ini)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo)}</td>`).join('')}<td class="n tot">${n0(D.fine)}</td></tr>
     <tr class="s q"><th>Tua metà</th><td class="n">${n0(D.ini*q)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo*q)}</td>`).join('')}<td class="n tot">${n0(D.fine*q)}</td></tr></table>`;
   $('#main').innerHTML=`<div class="tq co co5" data-no-adatta>
-    <div class="tq-testa"><h1>Conto cointestato ${a}</h1><span class="tq-conf">${esc(D.coi.nome||'')} · conto intero, la tua quota è ${Math.round(q*100)}% · le voci si aggiungono con + Movimento → Cointestato</span></div>
+    <div class="tq-testa"><h1>Conto cointestato ${a}</h1></div>
     <div class="tq-kpi">${kpis}</div>
-    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese<small>clicca una cifra o un mese per vedere i movimenti · in grigio le voci previste</small></h3><div class="co5-tw">${mat}</div></section>
+    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese</h3><div class="co5-tw">${mat}</div></section>
     <div class="co5-sotto">${renderLO(a)}
         <section class="tq-p co-dove"><h3>${ico('netto')} I risparmi nei prossimi anni<small title="Rata mutuo ${euro(mutuo)} e canone ${euro(canone)} al mese, bolli ${euro(bollo)} all'anno come nel ${a}">circa <b class="pos">${euro(annuo).replace(/,\d\d$/,'')}</b> all'anno</small></h3>
           <div class="co-pp">versate <label>€<input data-coi-p="vers" inputmode="decimal" value="${numIt(versP).replace(/,00$/,'')}"></label> a testa al mese · extra <label>€<input data-coi-p="extra" inputmode="decimal" value="${numIt(extra).replace(/,00$/,'')}"></label> all'anno · obiettivo <label>€<input data-coi-p="ob" inputmode="decimal" value="${numIt(ob).replace(/,00$/,'')}"></label>${UI.coiVers!=null||UI.coiExtra!=null||UI.coiOb!=null?' <button class="co-tutto" data-coi-p-reset title="Torna ai valori del '+a+'">↺</button>':''}</div>
@@ -6096,7 +6095,7 @@ function renderContiRisparmi(){
   const flT={uni:'conto e carte, giroconti compresi',rev:'giroconti compresi',dep:'versamenti, prelievi e interessi',coi:'la tua metà dei versamenti e delle spese',tot:'Unicredit, carte, Revolut e deposito, senza i giroconti tra i tuoi conti'};
   const ROWS=[['oggi','Oggi','saldo con i movimenti fatti'],['ini','Da inizio anno','quanto è cambiato'],['fl','Entrate e uscite','fatte finora nel '+a],['fine','Fine '+a,pvBase()==='prev'?'con entrate e spese previste':'con le spese previste'],['mm','Mese per mese','saldo a fine mese'],['p27','Fine '+(a+1),'stima dalla Previsione']];
   let g='<div></div>'+cols.map(r=>`<div class="t4-h ${r.tot?'anno':''} ${r.pag?'cl':''}" ${r.pag?`data-pag="${r.pag}" title="Apri la pagina del conto"`:''}><b title="${esc(r.nome)}">${r.dot?`<i class="cr5-dot" style="background:${r.dot}"></i>`:''}<span>${esc(r.nome)}</span></b><small>${esc(r.ruolo).replace(/&amp;middot;|·/g,'·')}</small></div>`).join('');
-  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l" title="${sub}"><b>${n}</b></div>`; // Paolo 2/1/2027: spiegazione nel suggerimento
     cols.forEach(r=>{let c='';
       if(id==='oggi')c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?(D.dep?`di cui sul deposito <b>${e0(D.oggi.dep)}</b>`:''):sub0[r.key]||''}</div>`;
       if(id==='ini'){const i0=V(r,D.ini), df=V(r,D.oggi)-i0;c=`<div class="v ${df<-0.5?'neg':df>0.5?'pos':''}">${Math.abs(df)<0.5?'uguale':sg(df)}</div><div class="s">al 1° gennaio ${em(i0)}</div>`}
@@ -6106,7 +6105,7 @@ function renderContiRisparmi(){
       if(id==='p27'){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
       g+=`<div class="t4-c${r.tot?' anno':''}${id==='p27'?' fut':''}${id==='mm'?' cr5-mm':''}${last}">${c}</div>`})});
   $('#main').innerHTML=`<div class="t4 cr5" data-no-adatta>
-    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi, mese per mese</span><span class="tb-scen">in grigio: stima</span></div>
+    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1></div>
     <div class="t4-g cr5-g">${g}</div>
   </div>`;
 }
@@ -6366,7 +6365,7 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'= fatture incassate a oggi':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:`= tutte le fatture del ${a}`}</em></div>
+      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
       <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
         <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
         <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
@@ -6378,8 +6377,8 @@ function renderFiscale(){
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`} · minimi nel ${a} · conguaglio nel ${a+1}</small></h3>${inar}</section>
-      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva<small>si paga con gli F24 del ${a+1}</small></h3>${stato}</section>
+      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</small></h3>${inar}</section>
+      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva</h3>${stato}</section>
       <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
@@ -6388,9 +6387,9 @@ function renderFiscale(){
 function fisPagina(a,sx,conf){
   const oggi=new Date().getFullYear();
   return `<div class="tq fsc">
-    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1><span class="tq-conf">${conf}</span></div>
+    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1></div>
     <div class="fs-due">${sx}
-      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima">clicca un anno per vederlo a sinistra<span class="ac-scorri" hidden> · scorri a destra →</span></small></h3>${annuarioTab()}</section>
+      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima · clicca un anno per vederlo a sinistra"><span class="ac-scorri" hidden>scorri a destra →</span></small></h3>${annuarioTab()}</section>
     </div></div>`;
 }
 /* Paolo 19/11: il Revolut del prossimo anno parte da quello che c'è davvero oggi sul conto,

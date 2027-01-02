@@ -102,7 +102,7 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'= fatture incassate a oggi':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:`= tutte le fatture del ${a}`}</em></div>
+      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
       <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
         <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
         <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
@@ -114,8 +114,8 @@ function renderFiscale(){
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`} · minimi nel ${a} · conguaglio nel ${a+1}</small></h3>${inar}</section>
-      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva<small>si paga con gli F24 del ${a+1}</small></h3>${stato}</section>
+      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</small></h3>${inar}</section>
+      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva</h3>${stato}</section>
       <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
@@ -124,9 +124,9 @@ function renderFiscale(){
 function fisPagina(a,sx,conf){
   const oggi=new Date().getFullYear();
   return `<div class="tq fsc">
-    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1><span class="tq-conf">${conf}</span></div>
+    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1></div>
     <div class="fs-due">${sx}
-      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima">clicca un anno per vederlo a sinistra<span class="ac-scorri" hidden> · scorri a destra →</span></small></h3>${annuarioTab()}</section>
+      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima · clicca un anno per vederlo a sinistra"><span class="ac-scorri" hidden>scorri a destra →</span></small></h3>${annuarioTab()}</section>
     </div></div>`;
 }
 /* Paolo 19/11: il Revolut del prossimo anno parte da quello che c'è davvero oggi sul conto,

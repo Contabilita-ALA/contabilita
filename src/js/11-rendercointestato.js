@@ -67,9 +67,9 @@ function renderCointestato(){
     <tr class="s"><th>Saldo a fine mese</th><td class="n">${n0(D.ini)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo)}</td>`).join('')}<td class="n tot">${n0(D.fine)}</td></tr>
     <tr class="s q"><th>Tua metà</th><td class="n">${n0(D.ini*q)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo*q)}</td>`).join('')}<td class="n tot">${n0(D.fine*q)}</td></tr></table>`;
   $('#main').innerHTML=`<div class="tq co co5" data-no-adatta>
-    <div class="tq-testa"><h1>Conto cointestato ${a}</h1><span class="tq-conf">${esc(D.coi.nome||'')} · conto intero, la tua quota è ${Math.round(q*100)}% · le voci si aggiungono con + Movimento → Cointestato</span></div>
+    <div class="tq-testa"><h1>Conto cointestato ${a}</h1></div>
     <div class="tq-kpi">${kpis}</div>
-    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese<small>clicca una cifra o un mese per vedere i movimenti · in grigio le voci previste</small></h3><div class="co5-tw">${mat}</div></section>
+    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese</h3><div class="co5-tw">${mat}</div></section>
     <div class="co5-sotto">${renderLO(a)}
         <section class="tq-p co-dove"><h3>${ico('netto')} I risparmi nei prossimi anni<small title="Rata mutuo ${euro(mutuo)} e canone ${euro(canone)} al mese, bolli ${euro(bollo)} all'anno come nel ${a}">circa <b class="pos">${euro(annuo).replace(/,\d\d$/,'')}</b> all'anno</small></h3>
           <div class="co-pp">versate <label>€<input data-coi-p="vers" inputmode="decimal" value="${numIt(versP).replace(/,00$/,'')}"></label> a testa al mese · extra <label>€<input data-coi-p="extra" inputmode="decimal" value="${numIt(extra).replace(/,00$/,'')}"></label> all'anno · obiettivo <label>€<input data-coi-p="ob" inputmode="decimal" value="${numIt(ob).replace(/,00$/,'')}"></label>${UI.coiVers!=null||UI.coiExtra!=null||UI.coiOb!=null?' <button class="co-tutto" data-coi-p-reset title="Torna ai valori del '+a+'">↺</button>':''}</div>
