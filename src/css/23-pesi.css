@@ -1,20 +1,20 @@
 /* Paolo 2/1/2027: riquadri con pesi diversi (proposta A).
-   Titoli dei riquadri più grandi; le previsioni in azzurro con bordo tratteggiato e pillola "previsione";
-   i riquadri da compilare in menta. Dentro ogni riquadro righe, totali e caselle prendono la stessa tinta
+   Titoli dei riquadri più grandi; le previsioni in verde con bordo tratteggiato e pillola "previsione";
+   i riquadri da compilare in azzurro (Paolo 2/1: colori invertiti). Dentro ogni riquadro righe, totali e caselle prendono la stessa tinta
    (si ridefiniscono le variabili dei neutri nel riquadro). */
 #main .tq-p>h3,#main .pn-p>.pd-qq,#main .pn-p>header>:first-child,#main .tb-meta .tq-meta-t{font-size:var(--f-medio)!important;font-weight:800!important;letter-spacing:.02em}
 #main .tq-p>h3 small,#main .tq-meta-t small{font-size:var(--f-piccolo)!important;letter-spacing:0;text-transform:none}
 #main .tq-p>h3 .fx-tot-h b{font-size:var(--f-cifra)!important}
 /* previsioni */
-.pn-day,.cl-ag,.fs-p-asp,.co-dove{--carta:#eaf1f2;--panna:#dbe7ea;--grigino:#d2e0e3;--linea:#c8d8dc;--div:#b3c8cd;--bd-card:#9bb4ba;--retino:#e3ecee;
-  background:var(--carta)!important;border:1.5px dashed #9bb4ba!important}
-.pn-day>header>:first-child::after,.fs-p-asp>h3::after,.tb-meta.dx .tq-meta-t::after,.t4-h.fut>small::before{content:'previsione';margin-left:8px;font:700 10px var(--font);text-transform:uppercase;letter-spacing:.4px;color:#fff;background:#6f9299;border-radius:99px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.pn-day,.cl-ag,.fs-p-asp,.co-dove{--carta:#eaf4ee;--panna:#d8ebdf;--grigino:#cde5d6;--linea:#c6dfcf;--div:#a9cbb5;--bd-card:#8fbfa2;--retino:#e2f0e7;
+  background:var(--carta)!important;border:1.5px dashed #8fbfa2!important}
+.pn-day>header>:first-child::after,.fs-p-asp>h3::after,.tb-meta.dx .tq-meta-t::after,.t4-h.fut>small::before{content:'previsione';margin-left:8px;font:700 10px var(--font);text-transform:uppercase;letter-spacing:.4px;color:#fff;background:#5e9474;border-radius:99px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
 .fs-p-asp>h3::after{order:1}.fs-p-asp>h3>small{order:2}
 .fs-p-asp .fs-va{background:var(--panna)}
-.cl-ag .cl-r,.cl-ag .cl-ag-h{--panna:#dbe7ea}
-.t4-h.fut{background:#6f9299!important;color:#fff}.t4-h.fut>small::before{background:#fff;color:#4f767d;margin:0 6px 0 0;padding:1px 6px;font-size:9px}
-.ac-tab .n.fut,.ac-tab>.r.hh .y.fut{background:#eaf1f2}
+.cl-ag .cl-r,.cl-ag .cl-ag-h{--panna:#d8ebdf}
+.t4-h.fut{background:#5e9474!important;color:#fff}.t4-h.fut>small::before{background:#fff;color:#3f6e53;margin:0 6px 0 0;padding:1px 6px;font-size:9px}
+.ac-tab .n.fut,.ac-tab>.r.hh .y.fut{background:#eaf4ee}
 /* da compilare */
-.pn-seg,.ft-calc{--carta:#eef6f1;--panna:#dcebe2;--grigino:#d3e6da;--linea:#cfe2d6;--bd-card:#b8d8c4;background:var(--carta)!important;border-color:#b8d8c4!important}
+.pn-seg,.ft-calc{--carta:#ebf2f3;--panna:#dbe7ea;--grigino:#d2e0e3;--linea:#c8d8dc;--bd-card:#a9c0c5;background:var(--carta)!important;border-color:#a9c0c5!important}
 /* il riquadro scuro resta il più importante */
 #main .pd-q1>.pd-qq{color:#fff!important}
