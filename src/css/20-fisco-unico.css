@@ -56,3 +56,15 @@
 .fs-sub{padding:8px 8px 2px}
 .fs-p-anno .fs-sub:first-of-type{padding-top:2px}
 .fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
+/* Paolo 2/1/2027: volume e accantonamento in una striscia bassa */
+.fs-p-asp .fs-asp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.fs-p-asp .fs-va,.fs-p-asp .fs-acc{height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:4px 12px;white-space:nowrap}
+.fs-p-asp .fs-va>em{margin-left:auto}
+.fs-p-asp .fs-va>b .fi-in{width:110px}
+.fs-p-asp .fs-acc .fi-bar{flex:1;min-width:30px;margin:0;height:8px}
+.fs-p-asp .fs-acc>b{font:700 var(--f-testo) var(--font-titoli)}
+.fs-p-asp .fs-acc>em{flex:none}
+.fs-p-asp .fs-asp{grid-template-columns:auto minmax(0,1fr)}
+.fs-p-asp .fs-va>em{margin-left:0}.fs-dp{font-style:normal}
+.fs-p-asp .fs-acc .fi-bar{display:none}.fs-p-asp .fs-acc>b{margin-left:auto}
+.fs-p-asp .fs-va>small,.fs-p-asp .fs-acc>small{font-size:var(--f-piccolo);font-weight:700}

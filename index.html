@@ -4391,6 +4391,18 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 .fs-sub{padding:8px 8px 2px}
 .fs-p-anno .fs-sub:first-of-type{padding-top:2px}
 .fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
+/* Paolo 2/1/2027: volume e accantonamento in una striscia bassa */
+.fs-p-asp .fs-asp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.fs-p-asp .fs-va,.fs-p-asp .fs-acc{height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:4px 12px;white-space:nowrap}
+.fs-p-asp .fs-va>em{margin-left:auto}
+.fs-p-asp .fs-va>b .fi-in{width:110px}
+.fs-p-asp .fs-acc .fi-bar{flex:1;min-width:30px;margin:0;height:8px}
+.fs-p-asp .fs-acc>b{font:700 var(--f-testo) var(--font-titoli)}
+.fs-p-asp .fs-acc>em{flex:none}
+.fs-p-asp .fs-asp{grid-template-columns:auto minmax(0,1fr)}
+.fs-p-asp .fs-va>em{margin-left:0}.fs-dp{font-style:normal}
+.fs-p-asp .fs-acc .fi-bar{display:none}.fs-p-asp .fs-acc>b{margin-left:auto}
+.fs-p-asp .fs-va>small,.fs-p-asp .fs-acc>small{font-size:var(--f-piccolo);font-weight:700}
 
 /* ===== Griglia unica (Paolo 25/12/2026): nessuna parola tagliata, stesse misure su ogni schermo ===== */
 /* Movimenti, testa con i conti e il periodo: ogni riquadro largo quanto serve alla sua cifra; se un giorno le cifre
@@ -6394,10 +6406,9 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF&&vaInc>0.5?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF&&vaInc>0.5?'':d.vaPrev==null&&va0<0.5&&vpA>0.5?'dalla Previsione '+a:d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
-      <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
-        <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
-        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
+      <div class="fs-va"><small>Volume ${a}</small><b>${!inPrev&&X.VF&&vaInc>0.5?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF&&vaInc>0.5?'':d.vaPrev==null&&va0<0.5&&vpA>0.5?`<i class="fs-dp" title="Finché nel ${a} non ci sono fatture incassate, parte dalla Previsione ${a}">dalla Previsione</i>`:d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
+      <div class="fs-acc ${copre>=0.995?'ok':'no'}" title="copre ${Math.round(copre*100)}% · servirebbe il ${pc(Math.ceil(serve*1000)/1000)}"><small>Accantonamento ${pc(percAcc)}</small><div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div><b>${euro(accY)}</b>
+        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`}</em></div>
     </div>
     <div class="fs-tab fs-mesi" style="flex-grow:7">
       <div class="r h"><span></span>${M4.map(m=>`<span class="n">${m}</span>`).join('')}<span class="n">totale</span></div>
