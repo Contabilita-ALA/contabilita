@@ -60,28 +60,57 @@ function renderPanoramica(){
     tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(sFi(LFi,'netto')),'tolte le tasse',0,pv(sFi(LFi,'netto'),sFi(LF,'netto'))),
     tl('cappuccino-ch','data-pag="trimestre" title="Spostato sul Revolut per tasse e Inarcassa"','Accantonato',e0(A3.spo),`di € ${n0(A3.acc)} dovuti`),
     tl('giallo-ch','data-pag="trimestre" title="Stipendio − spese dei trimestri, finora"','Risparmio',e0(A3.ris),'stipendio − spese',A3.ris<-0.5)]);
-  // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
+  // --- Paolo 2/1/2027 (proposta A): i conti come gli altri riquadri-domanda, con la sola cifra di oggi (negli altri anni: a fine anno)
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
-  const CR=(X.corr?X.conti.filter(r=>!r.carta):contiVisibili().filter(c=>c.tipo!=='carta').map(c=>({c,cifra:null}))).map(r=>({...r,k:chiave(r.c)})); // Paolo 30/12: nel 2027 le righe restano, senza la cifra di oggi
-  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
-  const fineV=k=>D0&&k?D0.fine[k]:null;
-  const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
-      <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>12 mesi</span></div>
-      ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
-      <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+\u00a0':'−\u00a0'}${e0(Math.abs(X.tuoi-ini))} da gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
-  // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
-  const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
-  const riga=pnRiga;
-  const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20);
-  const pros=`<section class="pn-p pn-l pn-ul"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
-    <div class="pn-lista">${ul.length?ul.map(x=>riga(x,dd(x.data))).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
+  const CR=X.corr?X.conti.filter(r=>!r.carta):contiVisibili().filter(c=>c.tipo!=='carta').map(c=>{const k=chiave(c);return {c,cifra:D0&&k?D0.fine[k]:null}});
+  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà','corallo-ch']:r.c.id==='CONTO'?['Unicredit','dopo le carte','salvia-ch']:r.c.id==='REVOLUT'?['Revolut','accantonamento','giallo-ch']:r.c.id==='DEPOSITO'?['Deposito','risparmi','cappuccino-ch']:[r.c.nome,'','azzurro-ch'];
+  const totC=X.corr?X.tuoi:(D0?D0.tot(D0.fine):null);
+  const k3=`<section class="pn-p pd-qb pd-conti" data-pag="conti" title="Apri Conti e risparmi"><strong class="pd-qq">${X.corr?'Come vanno i conti ad oggi?':`Come erano i conti a fine ${a}?`}${totC!=null?`<small>in tutto ${e0(totC)}</small>`:''}</strong>
+      <div class="pd-qg">${CR.map(r=>{const [t,s,bg]=cTit(r);return `<div class="pd-qt" style="background:var(--${bg})"><h2>${esc(t)}</h2><b class="pn-big ${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b><p class="pn-sub">${s}</p></div>`}).join('')}</div></section>`;
+  const pros=pnSegna(X);
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3a}${k3}${pros}
-    <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
+    ${k1}${k2}${k3a}${k3}
+    <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div>${pros}</div>`;
+  try{preparaNuova();preparaNuovaFat()}catch(e){}
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
+
+/* Paolo 2/1/2027 (proposta A): colonna "Segna" a destra per inserire spese, entrate e fatture senza aprire finestre.
+   Stessi campi (id ma-* e fa-*) e stesse regole delle righe veloci di Movimenti e Fatture: maAggiungi / faAggiungi.
+   Sotto, gli ultimi movimenti segnati (in ordine di inserimento). */
+var PN_SEG='spesa';
+function pnSegna(X){
+  const oggi=oggiISO(), dM=MA_DATA&&annoDi(MA_DATA)===S.anno?MA_DATA:X.corr?oggi:S.anno+'-01-01', fd=(()=>{try{return FA_DATA}catch(e){return null}})(), dF=fd&&annoDi(fd)===S.anno?fd:X.corr?oggi:S.anno+'-01-01';
+  const conto=UI.maConto&&S.conti.some(c=>c.id===UI.maConto)?UI.maConto:'CONTO';
+  const tipo=UI.faTipo&&tipiFat().some(([k])=>k===UI.faTipo)?UI.faTipo:(tipiFat()[0]||['APE'])[0];
+  const colCat=id=>(S.categorie.find(c=>c.id===id)||{}).colore;
+  const ap=S.movimenti.filter(x=>!x.giro&&!x.auto&&x.data<=oggi).sort((p,q)=>q.id-p.id).slice(0,14)
+    .map(m=>({m,det:m.det,eur:m.eur,ok:m.ok,tipo:m.eur<0?'ent':'usc',col:colCat(m.cat),sub:nomeCat(m.cat)||'',data:m.data}));
+  const sp=PN_SEG==='spesa';
+  return `<section class="pn-p pn-seg" data-no-adatta><strong class="pd-qq">Segna</strong>
+    <div class="pn-seg-tab"><button data-pn-seg="spesa" class="${sp?'on':''}">Spesa o entrata</button><button data-pn-seg="fattura" class="${sp?'':'on'}">Fattura</button></div>
+    <div class="pn-seg-f" id="mv-add" ${sp?'':'hidden'}>
+      <label>Data<input id="ma-data" value="${dataIt(dM)}" placeholder="gg/mm/aaaa"></label>
+      <label>Importo<input id="ma-imp" class="num" placeholder="0,00" inputmode="decimal" title="Positivo = uscita · negativo = entrata · puoi scrivere una somma (12+8,50)"></label>
+      <label class="w">Dettaglio<input id="ma-det" list="ma-sugg" placeholder="scrivi e scegli tra gli ultimi usati" autocomplete="off"></label><datalist id="ma-sugg"></datalist>
+      <label>Categoria<select id="ma-cat">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Scegli…</option>')}</select></label>
+      <label>Conto<select id="ma-conto">${opzioniConto().replace(`value="${conto}"`,`value="${conto}" selected`)}</select></label>
+      <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button><small>Invio aggiunge · − davanti all'importo = entrata</small></div>
+    <div class="pn-seg-f" id="ft-add" ${sp?'hidden':''}>
+      <label>Data<input id="fa-data" value="${dataIt(dF)}" placeholder="gg/mm/aaaa"></label>
+      <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="w">Cliente<input id="fa-rif" list="fa-sugg" placeholder="scrivi o scegli tra i clienti" autocomplete="off"></label><datalist id="fa-sugg"></datalist>
+      <label>Prestazione<input id="fa-prest" class="num" placeholder="0,00" inputmode="decimal" title="Importo della prestazione (senza bollo e integrativo): puoi scrivere una somma, es. 150+30"></label>
+      <label class="pn-seg-inc"><input type="checkbox" id="fa-inc" ${dF<=oggi?'checked':''}>incassata</label>
+      <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button><small>bollo e integrativo li calcola da sola</small></div>
+    <div class="pn-seg-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
+      <div class="pn-lista">${ap.length?ap.map(x=>pnRiga(x,`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}${annoDi(x.data)!==S.anno?' '+annoDi(x.data):''}`)).join(''):'<p class="pn-vuoto">Ancora niente.</p>'}</div></div></section>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pn-seg]');if(!b)return;PN_SEG=b.dataset.pnSeg;
+  document.querySelectorAll('[data-pn-seg]').forEach(x=>x.classList.toggle('on',x===b));$('#mv-add').hidden=PN_SEG!=='spesa';$('#ft-add').hidden=PN_SEG!=='fattura';
+  const f=$(PN_SEG==='spesa'?'#ma-det':'#fa-rif');if(f)f.focus();pnAdatta()});
 
 // una riga di elenco, uguale negli Ultimi movimenti e nella giornata del calendario: dettaglio sopra, data e categoria sotto (18/12: così il dettaglio non si taglia)
 function pnRiga(x,data){return `<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''} title="${esc(x.det)} · ${esc(x.sub||'')}"><span class="pn-rt"><span class="pn-rn"><i class="${x.ok?'':'pr'}" style="--c:${x.col||'var(--grigio-chiaro)'}" title="${x.ok?'fatto':'previsto'}"></i>${esc(x.det)}</span><small>${[data,x.sub&&x.tipo!=='acc'?esc(x.sub.split(' · ')[0]):''].filter(Boolean).join(' · ')}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${numIt(Math.abs(x.eur))}</b></div>`}
