@@ -4987,7 +4987,7 @@ function renderSide(){
   // Paolo 2/1/2027: niente fascia in alto; l'anno (e incassato/previsto nelle analisi) stanno nella barra laterale
   const A=new Date().getFullYear(), analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(UI.pagina);
   const anno=`<div class="bl-anno"><button data-act="anno-prec" title="Anno precedente">‹</button><b>${S.anno}</b><button data-act="anno-succ" title="Anno successivo">›</button></div>`
-    +(analisi?`<div class="bl-base" title="Su quale fatturato ${A} fare i conti"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato</button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto</button></div>`:'');
+    +`<div class="bl-base" title="Su quale fatturato ${A} fare i conti"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato</button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto</button></div>`;
   $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>${anno}
    <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
    <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
