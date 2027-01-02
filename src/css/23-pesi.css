@@ -25,3 +25,11 @@
 /* Paolo 2/1: la casella della cifra bordata di verde scuro (importo e prestazione, stesso posto nelle due schede) */
 .pn-seg-f #ma-imp,.pn-seg-f #fa-prest{border:2px solid var(--inchiostro)}
 .pn-seg-f label:has(#ma-imp),.pn-seg-f label:has(#fa-prest){color:var(--inchiostro);font-weight:700}
+/* Paolo 2/1/2027 Home: Calendario, Prossimi giorni e Appena segnati partono alla stessa altezza; Segna occupa le due righe sopra con i campi distribuiti */
+.pn .pn-seg{grid-row:2/4;display:flex;flex-direction:column}
+.pn .pn-seg>.pn-seg-f{flex:1;align-content:space-evenly}
+.pn .pn-ap{grid-column:4;grid-row:4;display:flex;flex-direction:column;min-height:0}
+.pn .pn-ap>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:6px}
+.pn .pn-ap .pn-r{flex-basis:52px}
+.pn .pn-cal>header{justify-content:center}
+.pn-day>header>:first-child::after{content:none}
