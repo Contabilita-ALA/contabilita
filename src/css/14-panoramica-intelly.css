@@ -180,3 +180,4 @@ body.mob .pn-seg,body.mob .pd-conti{grid-column:auto;grid-row:auto}
 .pn .pd-dk .pn-big.neg{color:#f19a8e}
 .pn .pd-dk-nero{background:#1f2a26}
 .pd-conti .pd-qg{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pn .pd-qt .pd-pv.neg{color:var(--rosso)}

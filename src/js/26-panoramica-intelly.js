@@ -55,7 +55,8 @@ function renderPanoramica(){
   const k2=qb('pd-q2',X.corr?`Come sta andando ${nm}?`:`${nm[0].toUpperCase()+nm.slice(1)} ${a}`,[
     tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}: incassate e, in piccolo, comprese le attese"`,'Entrate',e0(MM.eP),MM.eV>0.5?'già incassate':'tutte incassate',0,pv(MM.eP,MM.eP+MM.eV)),
     tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(okM),'fisse + variabili pagate',0,pv(okM,fisM+vl)),
-    tl('cappuccino-ch',`data-pag="calendario" title="Spese di ${nm} segnate ma non ancora pagate"`,'Da pagare',e0(daP),daP>0.5?'segnate, non pagate':'niente in sospeso'),
+    // Paolo 2/1/2027: al posto di Da pagare lo stipendio del mese (netto del trimestre prima ÷ 3, più i giroconti in entrata), in piccolo quanto avanza dopo le spese del mese (previste comprese)
+    tl('cappuccino-ch',`data-pag="trimestre" title="Stipendio di ${nm}: netto del trimestre prima diviso 3, più i giroconti arrivati su Unicredit. In piccolo quanto avanza togliendo le spese fisse e variabili del mese, previste comprese"`,'Stipendio',e0(P.stip),`netto ${q===1?'IV trim '+(a-1):ROMANI[q-2]+' trim'} ÷ 3`,0,(()=>{const av=P.stip-fisM-vl;return `<small class="pd-pv ${av<-0.5?'neg':''}">${av<-0.5?'mancano':'avanzano'} € ${n0(av)}</small>`})()),
     tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit"`,'Carte Unicredit',carta?e0(carta.cifra):'—',`escono a ${mProx}`)]);
   // colonna 3: l'anno
   const A3=h3Anno(X);
