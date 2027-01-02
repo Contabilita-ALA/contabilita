@@ -8890,9 +8890,7 @@ function renderPanoramica(){
   const nInc=LF.filter(x=>!x.inc&&x.dataInc&&x.dataInc<=X.oggi).length;
   // --- frase del giorno
   const ora=d.getHours(), saluto=ora<13?'Buongiorno':ora<18?'Buon pomeriggio':'Buonasera', nome=(S.impostazioni.nome||'').trim();
-  const frase=X.corr?[`Oggi è ${GS[d.getDay()]} ${d.getDate()} ${nm}.`,
-      resta<-0.5?`Questo mese sei oltre il budget di <b>${e0(-resta)}</b>.`:`Questo mese puoi ancora spendere <b>${e0(resta)}</b>${X.gRest>1?`, circa ${e0(resta/X.gRest)} al giorno`:''}.`,
-      fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
+  const frase=X.corr?`Oggi è ${GS[d.getDay()]} ${d.getDate()} ${nm}.` // Paolo 2/1/2027: solo la data (budget e cose da fare sono già nei riquadri e nel pulsante in alto)
     :`Stai guardando il ${a}.`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
   // --- Paolo 30/12: tre riquadri-domanda. Spese sempre al lordo: rimborsi e regali (importi negativi nelle variabili) alzano il budget
@@ -8904,14 +8902,14 @@ function renderPanoramica(){
   const uS=Math.min(vl,dS), uR=Math.max(0,vl-dS), pc=(u,c)=>c>0?Math.min(100,u/c*100):u>0?100:0;
   const st=(cls,tit,v,sx,u,cap,giu)=>`<div class="pd-st ${cls}"><b class="t">${tit}</b><b class="v ${v<-0.5?'neg':''}">${e0(v)}</b><small>${sx}</small><small class="r">restano</small><span class="tr"><i style="width:${pc(u,cap)}%"></i></span><small class="g">${giu}</small></div>`;
   // Paolo 2/1/2027: anche il riquadro scuro a tessere centrate (nome, cifra, "di …", spiegazione), come gli altri riquadri
-  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small></div>`;
+  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small><p class="pn-sub">&nbsp;</p></div>`; // riga vuota: stesse righe delle tessere accanto, cifre allineate
   const k1=`<section class="pn-p pd-qb pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
       <strong class="pd-qq">Quanto posso ancora spendere?</strong><div class="pd-qg">
       ${dt('pd-dk-tot','Restano a '+nm,resta,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'','')}
       ${dt('','1 · Dallo stipendio',dS-uS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
       ${dt('','2 · Dai risparmi',ext-uR,ext<0.5&&uR>0.5?`fuori budget € ${n0(uR)}`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:ext>0.5?`€ ${n0(ext)} non toccati`:'')}</div></section>`;
   // Paolo 2/1/2027: tessere centrate come su iPhone, con le stesse righe in tutte (nome, cifra, previsto anche vuoto, spiegazione) così i numeri stanno alla stessa altezza
-  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}</div>`; // Paolo 2/1/2027: niente descrizioni sotto le cifre (le spiegazioni restano nel suggerimento)
+  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}<p class="pn-sub">${sub}</p></div>`; // Paolo 2/1/2027: qui le descrizioni restano (le ha chieste lui)
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
   // colonna 2: il mese in corso
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
