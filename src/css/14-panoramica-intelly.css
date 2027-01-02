@@ -133,3 +133,51 @@ body.mob .pn{display:flex;flex-direction:column;height:auto}
 .pd-sotto .pd-pv{display:block;margin-top:1px}
 .pd-lato .pn-big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:0}
 .pd-lato .pn-big .pd-pv{font-size:13px;letter-spacing:0;line-height:1.2;flex-basis:100%} /* Paolo 30/12: il / previsto sempre a capo */ /* se non ci sta accanto va sotto, da solo: niente numeri che sbordano */
+/* ===== Paolo 2/1/2027 (proposta A): in alto le tre domande su una riga, sotto i conti ad oggi in striscia,
+   in basso calendario e prossimi giorni (su due colonne); a destra, per tutta l'altezza, la colonna "Segna". */
+.pn{grid-template-rows:auto minmax(0,clamp(230px,calc(32vh*var(--vhk,1)),300px)) auto minmax(0,1fr)}
+.pd-q1,.pd-qb{grid-row:2}
+.pd-conti{grid-column:1/4;grid-row:3;padding-bottom:16px;cursor:pointer}
+.pd-conti .pd-qq small{font:600 12px var(--font);color:var(--sub);margin-left:8px}
+.pd-conti .pd-qg{flex:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto}
+.pn-cal{grid-column:1;grid-row:4}.pn-day{grid-column:2/4;grid-row:4}
+.pn-day .pn-lista{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;grid-auto-rows:56px;align-content:start}
+.pn-day .pn-r{border-top:0;border-bottom:1px solid var(--grigino)}
+.pn-seg{grid-column:4;grid-row:2/5;padding:16px 18px;gap:10px;overflow:hidden}
+.pn-seg>*{flex:none}
+.pn-seg-tab{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:var(--panna)}
+.pn-seg-tab button{border:0;background:none;border-radius:9px;padding:7px 4px;font:600 13px var(--font);color:var(--inchiostro);cursor:pointer;white-space:nowrap}
+.pn-seg-tab button.on{background:var(--inchiostro);color:#fff}
+.pn-seg-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.pn-seg-f[hidden]{display:none}
+.pn-seg-f label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;font-weight:600;color:var(--sub)}
+.pn-seg-f label.w{grid-column:1/-1}
+.pn-seg-f input,.pn-seg-f select{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--grigino);border-radius:10px;background:#fff;color:var(--inchiostro);font:500 13.5px var(--font)}
+.pn-seg-f input.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pn-seg-f label.pn-seg-inc{flex-direction:row;align-items:center;gap:8px;align-self:end;height:34px;font-size:13px;color:var(--inchiostro)}
+.pn-seg-f label.pn-seg-inc input{width:16px;height:16px}
+.pn-seg-f .btn{grid-column:1/-1;height:38px;font-size:14px}
+.pn-seg-f small{grid-column:1/-1;text-align:center;font-size:11px;color:var(--sub)}
+.pn-seg-f.riempito input,.pn-seg-f.riempito select{border-color:var(--salvia)}
+.pn-seg-ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--grigino);padding-top:8px}
+.pn-seg-ap>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:2px}
+.pn-seg-ap .pn-r{flex-basis:52px}
+body.mob .pn-seg,body.mob .pd-conti{grid-column:auto;grid-row:auto}
+/* Paolo 2/1/2027: tessere centrate (come la versione iPhone): righe uguali in ogni tessera, cifre sulla stessa linea */
+.pn .pd-qt{align-items:center;justify-content:center;text-align:center;gap:0;padding:4px 6px}
+.pn .pd-qt h2{font-size:11.5px;width:100%}
+.pn .pd-qt .pn-big{font-size:27px;line-height:1.3;margin-top:1px}
+.pn .pd-qt .pd-pv{display:block;margin-top:3px;font-size:12px;line-height:1.2}
+.pn .pd-qt .pn-sub{margin-top:3px;width:100%}
+.pn .pd-qt .pd-pv{width:100%;overflow:hidden;text-overflow:ellipsis}
+.pd-conti .pd-qt .pn-big{margin-top:3px}
+.pn .pd-qt>*{flex:none}
+/* Paolo 2/1/2027: riquadro scuro a tessere come gli altri; totale dei conti in una tessera nera (5 tessere) */
+.pd-q1.pd-qb{background:#1f2a26;color:#f4efe4;padding-bottom:14px}
+.pd-q1 .pd-qg .pd-dk-tot{grid-column:1/-1}
+.pn .pd-dk{background:rgba(255,255,255,.08);color:#f4efe4;cursor:pointer}
+.pn .pd-dk h2{color:#f4efe4}.pn .pd-dk .pn-sub,.pn .pd-dk .pd-pv{color:rgba(244,239,228,.7)}
+.pn .pd-dk .pn-big.neg{color:#f19a8e}
+.pn .pd-dk-nero{background:#1f2a26}
+.pd-conti .pd-qg{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pn .pd-qt .pd-pv.neg{color:var(--rosso)}

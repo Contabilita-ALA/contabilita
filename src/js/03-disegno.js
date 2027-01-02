@@ -107,8 +107,8 @@ function renderTop(){
     <span class="spazio"></span>${base}
     ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
     <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
-    <button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
-    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`;
+    ${p==='home'?'':`<button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
+    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`}`; // Paolo 2/1/2027: in Panoramica c'è la colonna Segna
   renderSalvato();
 }
 function renderSalvato(){

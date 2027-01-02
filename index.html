@@ -4048,6 +4048,54 @@ body.mob .pn{display:flex;flex-direction:column;height:auto}
 .pd-sotto .pd-pv{display:block;margin-top:1px}
 .pd-lato .pn-big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:0}
 .pd-lato .pn-big .pd-pv{font-size:13px;letter-spacing:0;line-height:1.2;flex-basis:100%} /* Paolo 30/12: il / previsto sempre a capo */ /* se non ci sta accanto va sotto, da solo: niente numeri che sbordano */
+/* ===== Paolo 2/1/2027 (proposta A): in alto le tre domande su una riga, sotto i conti ad oggi in striscia,
+   in basso calendario e prossimi giorni (su due colonne); a destra, per tutta l'altezza, la colonna "Segna". */
+.pn{grid-template-rows:auto minmax(0,clamp(230px,calc(32vh*var(--vhk,1)),300px)) auto minmax(0,1fr)}
+.pd-q1,.pd-qb{grid-row:2}
+.pd-conti{grid-column:1/4;grid-row:3;padding-bottom:16px;cursor:pointer}
+.pd-conti .pd-qq small{font:600 12px var(--font);color:var(--sub);margin-left:8px}
+.pd-conti .pd-qg{flex:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto}
+.pn-cal{grid-column:1;grid-row:4}.pn-day{grid-column:2/4;grid-row:4}
+.pn-day .pn-lista{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;grid-auto-rows:56px;align-content:start}
+.pn-day .pn-r{border-top:0;border-bottom:1px solid var(--grigino)}
+.pn-seg{grid-column:4;grid-row:2/5;padding:16px 18px;gap:10px;overflow:hidden}
+.pn-seg>*{flex:none}
+.pn-seg-tab{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:var(--panna)}
+.pn-seg-tab button{border:0;background:none;border-radius:9px;padding:7px 4px;font:600 13px var(--font);color:var(--inchiostro);cursor:pointer;white-space:nowrap}
+.pn-seg-tab button.on{background:var(--inchiostro);color:#fff}
+.pn-seg-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.pn-seg-f[hidden]{display:none}
+.pn-seg-f label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;font-weight:600;color:var(--sub)}
+.pn-seg-f label.w{grid-column:1/-1}
+.pn-seg-f input,.pn-seg-f select{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:0 10px;border:1px solid var(--grigino);border-radius:10px;background:#fff;color:var(--inchiostro);font:500 13.5px var(--font)}
+.pn-seg-f input.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pn-seg-f label.pn-seg-inc{flex-direction:row;align-items:center;gap:8px;align-self:end;height:34px;font-size:13px;color:var(--inchiostro)}
+.pn-seg-f label.pn-seg-inc input{width:16px;height:16px}
+.pn-seg-f .btn{grid-column:1/-1;height:38px;font-size:14px}
+.pn-seg-f small{grid-column:1/-1;text-align:center;font-size:11px;color:var(--sub)}
+.pn-seg-f.riempito input,.pn-seg-f.riempito select{border-color:var(--salvia)}
+.pn-seg-ap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-top:1px solid var(--grigino);padding-top:8px}
+.pn-seg-ap>header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:24px;margin-bottom:2px}
+.pn-seg-ap .pn-r{flex-basis:52px}
+body.mob .pn-seg,body.mob .pd-conti{grid-column:auto;grid-row:auto}
+/* Paolo 2/1/2027: tessere centrate (come la versione iPhone): righe uguali in ogni tessera, cifre sulla stessa linea */
+.pn .pd-qt{align-items:center;justify-content:center;text-align:center;gap:0;padding:4px 6px}
+.pn .pd-qt h2{font-size:11.5px;width:100%}
+.pn .pd-qt .pn-big{font-size:27px;line-height:1.3;margin-top:1px}
+.pn .pd-qt .pd-pv{display:block;margin-top:3px;font-size:12px;line-height:1.2}
+.pn .pd-qt .pn-sub{margin-top:3px;width:100%}
+.pn .pd-qt .pd-pv{width:100%;overflow:hidden;text-overflow:ellipsis}
+.pd-conti .pd-qt .pn-big{margin-top:3px}
+.pn .pd-qt>*{flex:none}
+/* Paolo 2/1/2027: riquadro scuro a tessere come gli altri; totale dei conti in una tessera nera (5 tessere) */
+.pd-q1.pd-qb{background:#1f2a26;color:#f4efe4;padding-bottom:14px}
+.pd-q1 .pd-qg .pd-dk-tot{grid-column:1/-1}
+.pn .pd-dk{background:rgba(255,255,255,.08);color:#f4efe4;cursor:pointer}
+.pn .pd-dk h2{color:#f4efe4}.pn .pd-dk .pn-sub,.pn .pd-dk .pd-pv{color:rgba(244,239,228,.7)}
+.pn .pd-dk .pn-big.neg{color:#f19a8e}
+.pn .pd-dk-nero{background:#1f2a26}
+.pd-conti .pd-qg{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pn .pd-qt .pd-pv.neg{color:var(--rosso)}
 
 /* ===== Selettore a calendario dei campi data (27-selettore-data.js) */
 input[type="date"]::-webkit-calendar-picker-indicator{display:none}
@@ -4889,8 +4937,8 @@ function renderTop(){
     <span class="spazio"></span>${base}
     ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
     <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
-    <button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
-    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`;
+    ${p==='home'?'':`<button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
+    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`}`; // Paolo 2/1/2027: in Panoramica c'è la colonna Segna
   renderSalvato();
 }
 function renderSalvato(){
@@ -8842,9 +8890,7 @@ function renderPanoramica(){
   const nInc=LF.filter(x=>!x.inc&&x.dataInc&&x.dataInc<=X.oggi).length;
   // --- frase del giorno
   const ora=d.getHours(), saluto=ora<13?'Buongiorno':ora<18?'Buon pomeriggio':'Buonasera', nome=(S.impostazioni.nome||'').trim();
-  const frase=X.corr?[`Oggi è ${GS[d.getDay()]} ${d.getDate()} ${nm}.`,
-      resta<-0.5?`Questo mese sei oltre il budget di <b>${e0(-resta)}</b>.`:`Questo mese puoi ancora spendere <b>${e0(resta)}</b>${X.gRest>1?`, circa ${e0(resta/X.gRest)} al giorno`:''}.`,
-      fare.length?`Hai <b>${fare.length} ${fare.length===1?'cosa':'cose'} da fare</b>${nInc?` e ${nInc} ${nInc===1?'fattura da incassare':'fatture da incassare'}`:''}.`:'Non c\'è niente da fare.'].join(' ')
+  const frase=X.corr?`Oggi è ${GS[d.getDay()]} ${d.getDate()} ${nm}.` // Paolo 2/1/2027: solo la data (budget e cose da fare sono già nei riquadri e nel pulsante in alto)
     :`Stai guardando il ${a}.`;
   const D0=(()=>{try{return datiConti(a)}catch(e){return null}})(), ini=D0?D0.tot(D0.serie[0]):null;
   // --- Paolo 30/12: tre riquadri-domanda. Spese sempre al lordo: rimborsi e regali (importi negativi nelle variabili) alzano il budget
@@ -8855,11 +8901,15 @@ function renderPanoramica(){
   const Tb=(conT?P.T:P.base)+rimb, baseL=P.base+rimb, dS=Math.min(Tb,Math.max(0,baseL)), ext=Math.max(0,Tb-Math.max(0,baseL));
   const uS=Math.min(vl,dS), uR=Math.max(0,vl-dS), pc=(u,c)=>c>0?Math.min(100,u/c*100):u>0?100:0;
   const st=(cls,tit,v,sx,u,cap,giu)=>`<div class="pd-st ${cls}"><b class="t">${tit}</b><b class="v ${v<-0.5?'neg':''}">${e0(v)}</b><small>${sx}</small><small class="r">restano</small><span class="tr"><i style="width:${pc(u,cap)}%"></i></span><small class="g">${giu}</small></div>`;
-  const k1=`<section class="pn-k pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
-      <strong class="pd-qq">Quanto posso ancora spendere?</strong><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
-      <div class="pd-sts">${st('','1 · Dallo stipendio',dS-uS,`stipendio € ${n0(P.stip+rimb)} − fisse € ${n0(P.fisse)}`,uS,dS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
-      ${st('ris','2 · Poi dai risparmi',ext-uR,'li tocchi quando lo stipendio è finito',uR,ext,ext<0.5&&uR>0.5?`fuori budget: € ${n0(uR)} presi dai risparmi`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:`€ ${n0(ext)}, non ancora toccati`)}</div></section>`;
-  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt pd-${PD_PREV}" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}${PD_PREV==='lato'&&pvs?pvs:''}</b>${PD_PREV!=='lato'&&pvs?pvs:''}<p class="pn-sub">${sub}</p></div>`;
+  // Paolo 2/1/2027: anche il riquadro scuro a tessere centrate (nome, cifra, "di …", spiegazione), come gli altri riquadri
+  const dt=(cls,tit,v,di,sub)=>`<div class="pd-qt pd-dk ${cls}"><h2>${tit}</h2><b class="pn-big ${v<-0.5?'neg':''}">${e0(v)}</b><small class="pd-pv">${di||'&nbsp;'}</small><p class="pn-sub">&nbsp;</p></div>`; // riga vuota: stesse righe delle tessere accanto, cifre allineate
+  const k1=`<section class="pn-p pd-qb pd-q1" data-tb-tet="${a}-${q}" title="${conT?'Budget del mese: clicca per cambiarlo':'Clicca per fissare un budget delle variabili'}">
+      <strong class="pd-qq">Quanto posso ancora spendere?</strong><div class="pd-qg">
+      ${dt('pd-dk-tot','Restano a '+nm,resta,X.corr&&X.gRest>1&&resta>0.5?`circa ${e0(resta/X.gRest)} al giorno`:'','')}
+      ${dt('','1 · Dallo stipendio',dS-uS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
+      ${dt('','2 · Dai risparmi',ext-uR,ext<0.5&&uR>0.5?`fuori budget € ${n0(uR)}`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:ext>0.5?`€ ${n0(ext)} non toccati`:'')}</div></section>`;
+  // Paolo 2/1/2027: tessere centrate come su iPhone, con le stesse righe in tutte (nome, cifra, previsto anche vuoto, spiegazione) così i numeri stanno alla stessa altezza
+  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}<p class="pn-sub">${sub}</p></div>`; // Paolo 2/1/2027: qui le descrizioni restano (le ha chieste lui)
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
   // colonna 2: il mese in corso
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
@@ -8873,37 +8923,71 @@ function renderPanoramica(){
   const k2=qb('pd-q2',X.corr?`Come sta andando ${nm}?`:`${nm[0].toUpperCase()+nm.slice(1)} ${a}`,[
     tl('salvia-ch',`data-bolla-mov="entrate" title="Entrate di ${nm}: incassate e, in piccolo, comprese le attese"`,'Entrate',e0(MM.eP),MM.eV>0.5?'già incassate':'tutte incassate',0,pv(MM.eP,MM.eP+MM.eV)),
     tl('corallo-ch',`data-sez="movimenti" title="Spese fisse e variabili di ${nm} da Unicredit, fatte e previste"`,'Spese',e0(okM),'fisse + variabili pagate',0,pv(okM,fisM+vl)),
-    tl('cappuccino-ch',`data-pag="calendario" title="Spese di ${nm} segnate ma non ancora pagate"`,'Da pagare',e0(daP),daP>0.5?'segnate, non pagate':'niente in sospeso'),
+    // Paolo 2/1/2027: al posto di Da pagare lo stipendio del mese (netto del trimestre prima ÷ 3, più i giroconti in entrata), in piccolo quanto avanza dopo le spese del mese (previste comprese)
+    tl('cappuccino-ch',`data-pag="trimestre" title="Stipendio di ${nm}: netto del trimestre prima diviso 3, più i giroconti arrivati su Unicredit. In piccolo quanto avanza togliendo le spese fisse e variabili del mese, previste comprese"`,'Stipendio',e0(P.stip),`netto ${q===1?'IV trim '+(a-1):ROMANI[q-2]+' trim'} ÷ 3`,0,(()=>{const av=P.stip-fisM-vl;return `<small class="pd-pv ${av<-0.5?'neg':''}">${av<-0.5?'mancano':'avanzano'} € ${n0(av)}</small>`})()),
     tl('giallo-ch',`data-pag="movimenti" title="Carte Unicredit"`,'Carte Unicredit',carta?e0(carta.cifra):'—',`escono a ${mProx}`)]);
   // colonna 3: l'anno
   const A3=h3Anno(X);
+  // Paolo 2/1/2027: l'accantonamento riferito sempre alle fatture dell'anno guardato (per trimestre: spostato o coperto / dovuto)
+  const AC={fatto:0,dov:0};[1,2,3,4].forEach(qq=>{const T=datiTrim(a,qq);if(T){AC.fatto+=T.spostato+T.coperto;AC.dov+=T.accant}});
+  const SA=sommeBolle(a,0).fiscali||{pag:0,prv:0};
   const k3a=qb('pd-q3',`Come va il ${a}?`,[
     tl('azzurro-ch','data-pag="fatture" title="Apri Fatture"',`Fatturato ${a}`,e0(sFi(LFi,'conBollo')),'già incassato',0,pv(sFi(LFi,'conBollo'),sFi(LF,'conBollo'))),
     tl('salvia-ch','data-pag="fatture" title="Fatturato meno accantonamento"','Netto',e0(sFi(LFi,'netto')),'tolte le tasse',0,pv(sFi(LFi,'netto'),sFi(LF,'netto'))),
-    tl('cappuccino-ch','data-pag="trimestre" title="Spostato sul Revolut per tasse e Inarcassa"','Accantonato',e0(A3.spo),`di € ${n0(A3.acc)} dovuti`),
-    tl('giallo-ch','data-pag="trimestre" title="Stipendio − spese dei trimestri, finora"','Risparmio',e0(A3.ris),'stipendio − spese',A3.ris<-0.5)]);
-  // --- i conti: oggi, a fine anno e l'andamento dei 12 mesi, sulle stesse colonne
+    tl('cappuccino-ch',`data-pag="trimestre" title="Accantonamento delle fatture ${a}: messo sul Revolut (anche se spostato a gennaio dell'anno dopo) e, in piccolo, quanto va messo in tutto"`,`Accantonato ${a}`,e0(AC.fatto),`dalle fatture ${a}`,0,pv(AC.fatto,AC.dov)),
+    tl('giallo-ch',`data-bolla-mov="fiscali" title="Spese per l'attività del ${a} (con Inarcassa e tasse): pagate e, in piccolo, comprese quelle da pagare"`,`Spese attività`,e0(SA.pag),'pagate, tasse comprese',0,pv(SA.pag,SA.pag+SA.prv))]);
+  // --- Paolo 2/1/2027 (proposta A): i conti come gli altri riquadri-domanda, con la sola cifra di oggi (negli altri anni: a fine anno)
   const CK={CONTO:'uni',REVOLUT:'rev',DEPOSITO:'dep'}, chiave=c=>c.tipo==='cointestato'?'coi':CK[c.id]||null;
-  const CR=(X.corr?X.conti.filter(r=>!r.carta):contiVisibili().filter(c=>c.tipo!=='carta').map(c=>({c,cifra:null}))).map(r=>({...r,k:chiave(r.c)})); // Paolo 30/12: nel 2027 le righe restano, senza la cifra di oggi
-  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà']:r.c.id==='CONTO'?['Unicredit','dopo le carte']:r.c.id==='REVOLUT'?['Revolut','accantonamento']:r.c.id==='DEPOSITO'?['Deposito','risparmi']:[r.c.nome,''];
-  const fineV=k=>D0&&k?D0.fine[k]:null;
-  const k3=`<section class="pn-p pn-conti" data-sez="conti" title="Apri Conti e risparmi"><header><h3>I tuoi conti</h3><button class="pn-link" data-pag="conti">Conti e risparmi →</button></header>
-      <div class="pn-ct"><div class="pn-ct-h"><span></span><span>oggi</span><span>fine ${a}</span><span>12 mesi</span></div>
-      ${CR.map((r,i)=>{const [t,s]=cTit(r), f=fineV(r.k);return `<div class="pn-ct-r"><span class="pn-ct-n"><i style="--c:${(r.c.colore||'var(--grigio-chiaro)')}"></i><b>${t}</b><small>${s}</small></span><b class="${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b><span class="${f!=null&&f<-0.5?'neg':''}">${f==null?'—':e0(f)}</span><span class="pn-ct-g" id="pn-gc${i}" data-k="${r.k||''}"></span></div>`}).join('')}
-      <div class="pn-ct-r pn-ct-t"><span class="pn-ct-n"><i></i><b>In tutto</b><small>${ini!=null&&X.corr?`${X.tuoi-ini>=0?'+\u00a0':'−\u00a0'}${e0(Math.abs(X.tuoi-ini))} da gennaio`:''}</small></span><b>${X.corr?e0(X.tuoi):'—'}</b><span>${D0?e0(D0.tot(D0.fine)):'—'}</span><span class="pn-ct-g" id="pn-gct" data-k="tot"></span></div></div></section>`;
-  // --- ultimi movimenti registrati (i prossimi stanno nel calendario a destra: niente doppioni)
-  const dd=iso=>`${+iso.slice(8,10)} ${MESI3[+iso.slice(5,7)-1]}`;
-  const riga=pnRiga;
-  const ul=calEventi(X.fra(-45),X.oggi).filter(x=>x.ok&&x.tipo!=='acc'&&x.m).sort((p,q)=>q.data<p.data?-1:q.data>p.data?1:q.m.id-p.m.id).slice(0,20);
-  const pros=`<section class="pn-p pn-l pn-ul"><header><h3>Ultimi movimenti</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
-    <div class="pn-lista">${ul.length?ul.map(x=>riga(x,dd(x.data))).join(''):'<p class="pn-vuoto">Nessun movimento nelle ultime settimane.</p>'}</div></section>`;
+  const CR=X.corr?X.conti.filter(r=>!r.carta):contiVisibili().filter(c=>c.tipo!=='carta').map(c=>{const k=chiave(c);return {c,cifra:D0&&k?D0.fine[k]:null}});
+  const cTit=r=>r.c.tipo==='cointestato'?['Cointestato','la tua metà','corallo-ch']:r.c.id==='CONTO'?['Unicredit','dopo le carte','salvia-ch']:r.c.id==='REVOLUT'?['Revolut','accantonamento','giallo-ch']:r.c.id==='DEPOSITO'?['Deposito','risparmi','cappuccino-ch']:[r.c.nome,'','azzurro-ch'];
+  const totC=X.corr?X.tuoi:(D0?D0.tot(D0.fine):null);
+  const k3=`<section class="pn-p pd-qb pd-conti" data-pag="conti" title="Apri Conti e risparmi"><strong class="pd-qq">${X.corr?'Come vanno i conti ad oggi?':`Come erano i conti a fine ${a}?`}</strong>
+      <div class="pd-qg">${CR.map(r=>{const [t,s,bg]=cTit(r);return `<div class="pd-qt" style="background:var(--${bg})"><h2>${esc(t)}</h2><b class="pn-big ${r.cifra!=null&&r.cifra<-0.5?'neg':''}">${r.cifra==null?'—':e0(r.cifra)}</b></div>`}).join('')}
+      <div class="pd-qt pd-dk pd-dk-nero" title="${X.corr&&ini!=null?`${X.tuoi-ini>=0?'+':'−'} € ${n0(X.tuoi-ini)} da gennaio`:''}"><h2>In tutto</h2><b class="pn-big ${totC!=null&&totC<-0.5?'neg':''}">${totC==null?'—':e0(totC)}</b></div></div></section>`;
+  const pros=pnSegna(X);
   // Paolo 18/12: niente riquadro Da fare: basta il pulsante con il numerino nella barra in alto
   $('#main').innerHTML=`<div class="pn" data-no-adatta>
     <header class="pn-testa"><h1>${saluto}${nome?', '+esc(nome):''}</h1><p>${frase}</p></header>
-    ${k1}${k2}${k3a}${k3}${pros}
-    <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div></div>`;
+    ${k1}${k2}${k3a}${k3}
+    <div class="pn-dx" id="pn-dx">${pnCalendario(X)}</div>${pros}</div>`;
+  try{preparaNuova();preparaNuovaFat()}catch(e){}
   requestAnimationFrame(()=>{pnGrafici(a,m,X);pnAdatta()});
 }
+
+/* Paolo 2/1/2027 (proposta A): colonna "Segna" a destra per inserire spese, entrate e fatture senza aprire finestre.
+   Stessi campi (id ma-* e fa-*) e stesse regole delle righe veloci di Movimenti e Fatture: maAggiungi / faAggiungi.
+   Sotto, gli ultimi movimenti segnati (in ordine di inserimento). */
+var PN_SEG='spesa';
+function pnSegna(X){
+  const oggi=oggiISO(), dM=MA_DATA&&annoDi(MA_DATA)===S.anno?MA_DATA:X.corr?oggi:S.anno+'-01-01', fd=(()=>{try{return FA_DATA}catch(e){return null}})(), dF=fd&&annoDi(fd)===S.anno?fd:X.corr?oggi:S.anno+'-01-01';
+  const conto=UI.maConto&&S.conti.some(c=>c.id===UI.maConto)?UI.maConto:'CONTO';
+  const tipo=UI.faTipo&&tipiFat().some(([k])=>k===UI.faTipo)?UI.faTipo:(tipiFat()[0]||['APE'])[0];
+  const colCat=id=>(S.categorie.find(c=>c.id===id)||{}).colore;
+  const ap=S.movimenti.filter(x=>!x.giro&&!x.auto&&x.data<=oggi).sort((p,q)=>q.id-p.id).slice(0,14)
+    .map(m=>({m,det:m.det,eur:m.eur,ok:m.ok,tipo:m.eur<0?'ent':'usc',col:colCat(m.cat),sub:nomeCat(m.cat)||'',data:m.data}));
+  const sp=PN_SEG==='spesa';
+  return `<section class="pn-p pn-seg" data-no-adatta><strong class="pd-qq">Segna</strong>
+    <div class="pn-seg-tab"><button data-pn-seg="spesa" class="${sp?'on':''}">Spesa o entrata</button><button data-pn-seg="fattura" class="${sp?'':'on'}">Fattura</button></div>
+    <div class="pn-seg-f" id="mv-add" ${sp?'':'hidden'}>
+      <label>Data<input id="ma-data" value="${dataIt(dM)}" placeholder="gg/mm/aaaa"></label>
+      <label>Importo<input id="ma-imp" class="num" placeholder="0,00" inputmode="decimal" title="Positivo = uscita · negativo = entrata · puoi scrivere una somma (12+8,50)"></label>
+      <label class="w">Dettaglio<input id="ma-det" list="ma-sugg" placeholder="scrivi e scegli tra gli ultimi usati" autocomplete="off"></label><datalist id="ma-sugg"></datalist>
+      <label>Categoria<select id="ma-cat">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Scegli…</option>')}</select></label>
+      <label>Conto<select id="ma-conto">${opzioniConto().replace(`value="${conto}"`,`value="${conto}" selected`)}</select></label>
+      <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button></div>
+    <div class="pn-seg-f" id="ft-add" ${sp?'hidden':''}>
+      <label>Data<input id="fa-data" value="${dataIt(dF)}" placeholder="gg/mm/aaaa"></label>
+      <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="w">Cliente<input id="fa-rif" list="fa-sugg" placeholder="scrivi o scegli tra i clienti" autocomplete="off"></label><datalist id="fa-sugg"></datalist>
+      <label>Prestazione<input id="fa-prest" class="num" placeholder="0,00" inputmode="decimal" title="Importo della prestazione (senza bollo e integrativo): puoi scrivere una somma, es. 150+30"></label>
+      <label class="pn-seg-inc"><input type="checkbox" id="fa-inc" ${dF<=oggi?'checked':''}>incassata</label>
+      <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button></div>
+    <div class="pn-seg-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>
+      <div class="pn-lista">${ap.length?ap.map(x=>pnRiga(x,`${+x.data.slice(8,10)} ${MESI3[+x.data.slice(5,7)-1]}${annoDi(x.data)!==S.anno?' '+annoDi(x.data):''}`)).join(''):'<p class="pn-vuoto">Ancora niente.</p>'}</div></div></section>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pn-seg]');if(!b)return;PN_SEG=b.dataset.pnSeg;
+  document.querySelectorAll('[data-pn-seg]').forEach(x=>x.classList.toggle('on',x===b));$('#mv-add').hidden=PN_SEG!=='spesa';$('#ft-add').hidden=PN_SEG!=='fattura';
+  const f=$(PN_SEG==='spesa'?'#ma-det':'#fa-rif');if(f)f.focus();pnAdatta()});
 
 // una riga di elenco, uguale negli Ultimi movimenti e nella giornata del calendario: dettaglio sopra, data e categoria sotto (18/12: così il dettaglio non si taglia)
 function pnRiga(x,data){return `<div class="pn-r" ${x.tipo==='acc'?'data-act="dafare"':x.m?`data-vedi-mov="${x.m.id}"`:''} title="${esc(x.det)} · ${esc(x.sub||'')}"><span class="pn-rt"><span class="pn-rn"><i class="${x.ok?'':'pr'}" style="--c:${x.col||'var(--grigio-chiaro)'}" title="${x.ok?'fatto':'previsto'}"></i>${esc(x.det)}</span><small>${[data,x.sub&&x.tipo!=='acc'?esc(x.sub.split(' · ')[0]):''].filter(Boolean).join(' · ')}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${numIt(Math.abs(x.eur))}</b></div>`}
@@ -8919,7 +9003,9 @@ function pnCalendario(X){
   for(let g=1;g<=gg;g++){const k=iso(g), L=per[k]||[], fe=festivo(k)||[0,6].includes(new Date(ca,cm-1,g).getDay());
     celle+=`<button data-pn-g="${k}" class="${k===o?'oggi':''} ${k===sel?'sel':''} ${fe?'fe':''}">${g}${L.length?`<i>${L.slice(0,3).map(x=>`<u style="--c:${x.col||'var(--grigio)'}" class="${x.ok?'':'pr'}"></u>`).join('')}</i>`:''}</button>`}
   let Ls=(per[sel]||[]).slice().sort((x,y)=>(x.tipo==='ent'?0:1)-(y.tipo==='ent'?0:1)), dopo=false;
-  if(!Ls.length){const f=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)+40), fi=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
+  if(sel===o){const f=new Date(+o.slice(0,4),+o.slice(5,7)-1,+o.slice(8,10)+60), fi=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0'); // Paolo 2/1/2027: oggi = tutte le prossime voci, non solo quelle di oggi
+    Ls=calEventi(o,fi).filter(x=>x.data>o||!x.ok).slice(0,30);dopo=true}
+  else if(!Ls.length){const f=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)+40), fi=f.getFullYear()+'-'+String(f.getMonth()+1).padStart(2,'0')+'-'+String(f.getDate()).padStart(2,'0');
     Ls=calEventi(sel,fi).filter(x=>x.data>sel).slice(0,12);dopo=true}
   const ds=new Date(+sel.slice(0,4),+sel.slice(5,7)-1,+sel.slice(8,10)), GS=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
   const tit=sel===o?'Oggi':GS[ds.getDay()][0].toUpperCase()+GS[ds.getDay()].slice(1)+' '+ds.getDate()+' '+MESI[ds.getMonth()];
