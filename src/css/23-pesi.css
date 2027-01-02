@@ -33,3 +33,6 @@
 .pn .pn-ap .pn-r{flex-basis:52px}
 .pn .pn-cal>header{justify-content:center}
 .pn-day>header>:first-child::after{content:none}
+/* Paolo 2/1/2027: in Home Segna in verde e Prossimi giorni sul crema della base (tratteggio caramello chiaro) */
+.pn .pn-seg{--carta:#eaf4ee;--panna:#d8ebdf;--grigino:#cde5d6;--linea:#c6dfcf;--bd-card:#8fbfa2;background:var(--carta)!important;border-color:#8fbfa2!important}
+.pn .pn-day{--carta:#f6efe2;--panna:#efe4d0;--grigino:#e8dcc6;--linea:#e2d4bb;--div:#d6c4a6;--bd-card:#cfb099;--retino:#f1e8d8;border-color:#cfb099!important}
