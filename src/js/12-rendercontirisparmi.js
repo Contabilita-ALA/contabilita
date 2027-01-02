@@ -58,7 +58,7 @@ function renderContiRisparmi(){
   const flT={uni:'conto e carte, giroconti compresi',rev:'giroconti compresi',dep:'versamenti, prelievi e interessi',coi:'la tua metà dei versamenti e delle spese',tot:'Unicredit, carte, Revolut e deposito, senza i giroconti tra i tuoi conti'};
   const ROWS=[['oggi','Oggi','saldo con i movimenti fatti'],['ini','Da inizio anno','quanto è cambiato'],['fl','Entrate e uscite','fatte finora nel '+a],['fine','Fine '+a,pvBase()==='prev'?'con entrate e spese previste':'con le spese previste'],['mm','Mese per mese','saldo a fine mese'],['p27','Fine '+(a+1),'stima dalla Previsione']];
   let g='<div></div>'+cols.map(r=>`<div class="t4-h ${r.tot?'anno':''} ${r.pag?'cl':''}" ${r.pag?`data-pag="${r.pag}" title="Apri la pagina del conto"`:''}><b title="${esc(r.nome)}">${r.dot?`<i class="cr5-dot" style="background:${r.dot}"></i>`:''}<span>${esc(r.nome)}</span></b><small>${esc(r.ruolo).replace(/&amp;middot;|·/g,'·')}</small></div>`).join('');
-  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l" title="${sub}"><b>${n}</b></div>`; // Paolo 2/1/2027: spiegazione nel suggerimento
     cols.forEach(r=>{let c='';
       if(id==='oggi')c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?(D.dep?`di cui sul deposito <b>${e0(D.oggi.dep)}</b>`:''):sub0[r.key]||''}</div>`;
       if(id==='ini'){const i0=V(r,D.ini), df=V(r,D.oggi)-i0;c=`<div class="v ${df<-0.5?'neg':df>0.5?'pos':''}">${Math.abs(df)<0.5?'uguale':sg(df)}</div><div class="s">al 1° gennaio ${em(i0)}</div>`}
@@ -68,7 +68,7 @@ function renderContiRisparmi(){
       if(id==='p27'){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
       g+=`<div class="t4-c${r.tot?' anno':''}${id==='p27'?' fut':''}${id==='mm'?' cr5-mm':''}${last}">${c}</div>`})});
   $('#main').innerHTML=`<div class="t4 cr5" data-no-adatta>
-    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi, mese per mese</span><span class="tb-scen">in grigio: stima</span></div>
+    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1></div>
     <div class="t4-g cr5-g">${g}</div>
   </div>`;
 }
@@ -168,7 +168,7 @@ function fiscoAnno(a,prof=0,vaX=null){
   const congS=o.congS!=null?o.congS:Math.max(0,red*d.aS-sm), congI=o.congI!=null?o.congI:Math.max(0,va*0.04-im);
   const P=fiscoAnno(a-1,prof+1);
   const lm035=o.lm035!=null?o.lm035:sm+mt+(P?P.congS:0);
-  const lm036=red-lm035, imposta=lm036*d.aI, acconti=P?P.imposta:0, saldo=imposta-acconti;
+  const lm036=red-lm035, imposta=Math.max(0,lm036)*d.aI, /* Paolo 2/1/2027: con reddito netto negativo (gennaio, nessuna fattura) l'imposta è zero, non negativa */ acconti=P?P.imposta:0, saldo=imposta-acconti;
   // nell'anno dopo: F24 di giugno = saldo + 1° acconto (metà imposta), F24 di novembre = 2° acconto
   const rate=(+d.rate||1)>1?+d.rate:1, intCong=rate>1?(congS+congI)*(d.rateInt??0.01):0;
   return {a,d,VF,va,red,sm,im,mt,minimi,congS,congI,cong:congS+congI,rate,intCong,contributi:minimi+congS+congI,inarcassa:minimi+congS+congI+intCong,lm035,lm036,imposta,acconti,saldo,

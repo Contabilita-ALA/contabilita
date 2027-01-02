@@ -3688,6 +3688,28 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 .bl-mesi button.on{background:var(--giallo);color:var(--inchiostro);font-weight:700;box-shadow:none}
 .bl-mesi .bl-anno{grid-column:1/-1;text-transform:none;text-align:left;padding-left:8px;color:#a9c2ba}
 @media (max-height:860px){.bl-v{height:31px}.bl-gr{padding-top:10px}.bl-mesi button{height:21px}}
+/* Paolo 2/1/2027: niente fascia in alto su computer; anno nella barra laterale, cerca nella riga del titolo */
+body:not(.mob) #top.ba-via{display:none}
+.con-cerca{display:flex;align-items:center}
+#main .cerca-t{flex:none;order:99;margin:0 0 0 auto;height:34px;width:200px;text-transform:none;letter-spacing:0;font:500 var(--f-testo) var(--font);align-self:center}
+#main .con-cerca>.spazio+*,#main .con-cerca>.spazio~.cerca-t{margin-left:0}
+#main .con-cerca>*:not(.cerca-t):last-of-type{margin-right:12px}
+.cerca-t svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.cerca-t span{flex:1;text-align:left}
+.bl-marchio{padding-bottom:8px}
+.bl-anno{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-anno b{font:700 var(--f-medio)/1 var(--font-titoli);color:#fff}
+.bl-anno button{width:32px;height:30px;border:0;border-radius:8px;background:none;color:#eef3ee;font-size:18px;cursor:pointer}
+.bl-anno button:hover{background:rgba(255,255,255,.12)}
+.bl-base{display:flex;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-base button{flex:1;height:26px;border:0;border-radius:8px;background:none;color:#cfe0da;font:600 var(--f-piccolo) var(--font);cursor:pointer}
+.bl-base button.on{background:#eef3ee;color:#355b56}
+#main .cerca-t.stretto{width:34px;padding:0;justify-content:center}#main .cerca-t.stretto span,#main .cerca-t.stretto kbd{display:none}
+/* Paolo 2/1/2027: frecce ai lati del mese nel titolo (Movimenti, Calendario) */
+.tit-per{display:inline-flex;align-items:center;gap:4px;margin-left:12px}
+#main .tit-per>button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font:600 22px/1 var(--font);cursor:pointer;padding:0 0 3px;text-transform:none}
+#main .tit-per>button:hover{background:rgba(0,0,0,.07)}
+.tq-testa .tit-per{margin-left:4px}.tq-testa .tit-per .tq-mesi{margin:0}
 
 /* ===== Panoramica (revisione 18/12/2026) =====
    Filetto scuro in testa a ogni sezione, niente riquadri; una cifra principale per blocco; tutto in una schermata. */
@@ -4352,6 +4374,35 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 @media (max-width:1100px){.fs-due{grid-template-columns:1fr}.tq.fsc{height:auto}}
 @media (max-height:700px){.tq.fsc{height:auto}.fs-tab{grid-auto-rows:auto}}
 .fs-acc>em b.no{color:var(--rosso)}.fs-acc>em b.ok{color:var(--verde)}
+/* Paolo 2/1/2027: "Il <anno>" in un riquadro solo: in cima il totale e tre tessere, sotto le specifiche */
+.fs-p-anno{flex:1 1 auto}
+.fs-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:4px}
+.fs-k{background:color-mix(in srgb,var(--c,var(--grigino)) 40%,var(--panna));border-radius:var(--r-mid);padding:5px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.fs-k>small{font-size:var(--f-piccolo);font-weight:700;white-space:nowrap}
+.fs-k>b{font:700 var(--f-medio)/1.25 var(--font-titoli);white-space:nowrap}
+.fs-k>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-sub{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);padding:6px 8px 0}
+.fs-sub .fi-q{width:11px;height:11px}.fs-sub>span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+/* Paolo 2/1/2027 "ricalibra gli spazi": righe della stessa altezza in tutte le tabelle a sinistra (flex-grow = numero di righe), tessere uguali, stacchi uguali */
+.fs-sx>.fs-p{flex-shrink:1;flex-basis:auto}
+.fs-sx .fs-tab{flex-shrink:1;flex-basis:0;min-height:0}
+.fs-kpi,.fs-asp{margin:2px 0 8px}
+.fs-k,.fs-va,.fs-acc{height:60px;box-sizing:border-box;padding:6px 12px;overflow:hidden}
+.fs-sub{padding:8px 8px 2px}
+.fs-p-anno .fs-sub:first-of-type{padding-top:2px}
+.fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
+/* Paolo 2/1/2027: volume e accantonamento in una striscia bassa */
+.fs-p-asp .fs-asp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.fs-p-asp .fs-va,.fs-p-asp .fs-acc{height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:4px 12px;white-space:nowrap}
+.fs-p-asp .fs-va>em{margin-left:auto}
+.fs-p-asp .fs-va>b .fi-in{width:110px}
+.fs-p-asp .fs-acc .fi-bar{flex:1;min-width:30px;margin:0;height:8px}
+.fs-p-asp .fs-acc>b{font:700 var(--f-testo) var(--font-titoli)}
+.fs-p-asp .fs-acc>em{flex:none}
+.fs-p-asp .fs-asp{grid-template-columns:auto minmax(0,1fr)}
+.fs-p-asp .fs-va>em{margin-left:0}.fs-dp{font-style:normal}
+.fs-p-asp .fs-acc .fi-bar{display:none}.fs-p-asp .fs-acc>b{margin-left:auto}
+.fs-p-asp .fs-va>small,.fs-p-asp .fs-acc>small{font-size:var(--f-piccolo);font-weight:700}
 
 /* ===== Griglia unica (Paolo 25/12/2026): nessuna parola tagliata, stesse misure su ogni schermo ===== */
 /* Movimenti, testa con i conti e il periodo: ogni riquadro largo quanto serve alla sua cifra; se un giorno le cifre
@@ -4475,6 +4526,34 @@ body:not(.mob) .mov-dx .mov-testa{position:static;flex:none}
 /* Paolo 2/1/2027: in Movimenti colonna e tabella scendono fino al margine in basso dello schermo */
 body:not(.mob) main:has(>.mov-col){padding-bottom:var(--g-margine,24px)}
 .mov-lato>.info-mese.mcol>:last-child{flex:1 0 auto}
+
+/* Paolo 2/1/2027: riquadri con pesi diversi (proposta A).
+   Titoli dei riquadri più grandi; le previsioni in verde con bordo tratteggiato e pillola "previsione";
+   i riquadri da compilare in azzurro (Paolo 2/1: colori invertiti). Dentro ogni riquadro righe, totali e caselle prendono la stessa tinta
+   (si ridefiniscono le variabili dei neutri nel riquadro). */
+#main .tq-p>h3,#main .pn-p>.pd-qq,#main .pn-p>header>:first-child,#main .tb-meta .tq-meta-t{font-size:var(--f-medio)!important;font-weight:800!important;letter-spacing:.02em}
+#main .tq-p>h3 small,#main .tq-meta-t small{font-size:var(--f-piccolo)!important;letter-spacing:0;text-transform:none}
+#main .tq-p>h3 .fx-tot-h b{font-size:var(--f-cifra)!important}
+/* previsioni */
+.pn-day,.cl-ag,.fs-p-asp,.co-dove{--carta:#eaf4ee;--panna:#d8ebdf;--grigino:#cde5d6;--linea:#c6dfcf;--div:#a9cbb5;--bd-card:#8fbfa2;--retino:#e2f0e7;
+  background:var(--carta)!important;border:1.5px dashed #8fbfa2!important}
+.pn-day>header>:first-child::after,.fs-p-asp>h3::after,.tb-meta.dx .tq-meta-t::after,.t4-h.fut>small::before{content:'previsione';margin-left:8px;font:700 10px var(--font);text-transform:uppercase;letter-spacing:.4px;color:#fff;background:#5e9474;border-radius:99px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.fs-p-asp>h3::after{order:1}.fs-p-asp>h3>small{order:2}
+.fs-p-asp .fs-va{background:var(--panna)}
+.cl-ag .cl-r,.cl-ag .cl-ag-h{--panna:#d8ebdf}
+.t4-h.fut{background:#5e9474!important;color:#fff}.t4-h.fut>small::before{background:#fff;color:#3f6e53;margin:0 6px 0 0;padding:1px 6px;font-size:9px}
+.ac-tab .n.fut,.ac-tab>.r.hh .y.fut{background:#eaf4ee}
+/* da compilare */
+.pn-seg{--carta:#ebf2f3;--panna:#dbe7ea;--grigino:#d2e0e3;--linea:#c8d8dc;--bd-card:#a9c0c5;background:var(--carta)!important;border-color:#a9c0c5!important}
+/* il riquadro scuro resta il più importante */
+#main .pd-q1>.pd-qq{color:#fff!important}
+/* Paolo 2/1: Calcola una fattura di un altro colore, né verde né azzurro: zafferano chiaro */
+.ft-calc{--carta:#fcf4dc;--panna:#f6e6b8;--grigino:#f2dfa8;--linea:#eddba6;--bd-card:#e0c57a;background:var(--carta)!important;border-color:#e0c57a!important}
+/* Paolo 2/1: in Segna spesa e fattura hanno i campi negli stessi posti (data | importo, poi dettaglio/cliente, poi categoria/tipo | conto/incassata) */
+.pn-seg-f label.pn-seg-inc{box-sizing:border-box;border:1px solid var(--grigino);border-radius:10px;background:#fff;padding:0 10px;font-weight:500}
+/* Paolo 2/1: la casella della cifra bordata di verde scuro (importo e prestazione, stesso posto nelle due schede) */
+.pn-seg-f #ma-imp,.pn-seg-f #fa-prest{border:2px solid var(--inchiostro)}
+.pn-seg-f label:has(#ma-imp),.pn-seg-f label:has(#fa-prest){color:var(--inchiostro);font-weight:700}
 
 </style>
 </head>
@@ -4838,7 +4917,7 @@ const NAV={st:[],i:-1};
 const NAV_K=['pagina','mese','trim','annoConto'];
 function navTraccia(){const k=JSON.stringify(NAV_K.map(x=>UI[x]??''));if(NAV.st[NAV.i]===k)return;NAV.st=NAV.st.slice(0,NAV.i+1);NAV.st.push(k);if(NAV.st.length>80)NAV.st.shift();NAV.i=NAV.st.length-1}
 function navVai(d){const j=NAV.i+d;if(j<0||j>=NAV.st.length)return;NAV.i=j;JSON.parse(NAV.st[j]).forEach((v,n)=>UI[NAV_K[n]]=v);salvaUI();render();window.scrollTo(0,0)}
-function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
+function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.remove('chiusa');const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
 /* Testi che non ci stanno: prima si rimpicciolisce appena il carattere (fino all’88%, mai sotto 9,5 px), poi resta il "…" con il testo intero al passaggio del mouse */
 function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
@@ -4905,7 +4984,11 @@ function renderSide(){
   const att=sezioneDi(UI.pagina).id;
   const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${esc(z.nomeF?z.nomeF():z.nome)}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`+(z.id==='movimenti'?mesiBarra():'');
   $('#side').className='bl';
-  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
+  // Paolo 2/1/2027: niente fascia in alto; l'anno (e incassato/previsto nelle analisi) stanno nella barra laterale
+  const A=new Date().getFullYear(), analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(UI.pagina);
+  const anno=`<div class="bl-anno"><button data-act="anno-prec" title="Anno precedente">‹</button><b>${S.anno}</b><button data-act="anno-succ" title="Anno successivo">›</button></div>`
+    +(analisi?`<div class="bl-base" title="Su quale fatturato ${A} fare i conti"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato</button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto</button></div>`:'');
+  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>${anno}
    <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
    <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
    <div class="bl-stato"><span id="salvato"></span><span class="bl-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span></div></div>`;
@@ -4933,18 +5016,21 @@ function renderTop(){
     +(mov?`<span class="ba-seg"><button data-act="per-mese" class="${meseMov&&!/^q/.test(meseMov)?'on':''}">Mese</button><button data-act="per-anno" class="${!meseMov?'on':''}">Anno</button></span>`:'');
   const analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(p);
   const base=analisi?`<span class="ba-seg ba-base" title="Su quale fatturato ${A} fare i conti (accantonamento, Previsione, Conti e risparmi, Annuario)"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato<em> ${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</em></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto<em> ${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</em></button></span>`:'';
-  let n=0;try{n=datiDaFare().n}catch(e){}
-  $('#top').className='ba';
-  $('#top').innerHTML=`<button class="ba-ico" data-act="menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
-    <span class="ba-nav"><button class="ba-ico" data-act="nav-indietro" title="Indietro" ${NAV.i>0?'':'disabled'}>←</button><button class="ba-ico" data-act="nav-avanti" title="Avanti" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
-    ${per}${schede}
-    <button class="ba-cerca" data-act="comandi" title="Cerca movimenti e fatture, apri pagine, avvia azioni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca o scrivi un comando</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
-    <span class="spazio"></span>${base}
-    ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
-    <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
-    ${p==='home'?'':`<button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
-    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`}`; // Paolo 2/1/2027: in Panoramica c'è la colonna Segna
+  // Paolo 2/1/2027: tolta la fascia in alto (menu, periodo, Da fare, Fattura, + Movimento); il cerca sta nella riga del titolo
+  $('#top').className='ba-via';$('#top').innerHTML='';
+  cercaNelTitolo();
   renderSalvato();
+}
+function cercaNelTitolo(){
+  const main=$('#main');if(!main||document.body.classList.contains('mob'))return;
+  if(!cercaNelTitolo.oss){cercaNelTitolo.oss=new MutationObserver(()=>cercaNelTitolo());cercaNelTitolo.oss.observe(main,{childList:true})}
+  const h=main.querySelector('h1');if(!h)return;const riga=h.classList.contains('tit-mov')?h:h.parentElement;
+  if(riga.querySelector(':scope>#cerca-t'))return;const vecchio=$('#cerca-t');if(vecchio)vecchio.remove();
+  const c=document.createElement('button');c.id='cerca-t';c.type='button';c.className='ba-cerca cerca-t';c.dataset.act='comandi';c.title='Cerca movimenti e fatture, apri pagine, avvia azioni';
+  c.innerHTML=`<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd>`;
+  riga.classList.add('con-cerca');riga.appendChild(c);
+  // riga del titolo già piena (es. Radames): resta solo la lente
+  const a=()=>{c.classList.remove('stretto');if(Math.abs(c.getBoundingClientRect().top+c.offsetHeight/2-(h.getBoundingClientRect().top+h.offsetHeight/2))>12)c.classList.add('stretto')};a();requestAnimationFrame(a);
 }
 function renderSalvato(){
   const el=$('#salvato');if(!el)return;
@@ -5107,8 +5193,8 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
   const spese=(f,v)=>{const t=Math.max(f+v,1);return `<div class="v">${eu(f+v)}</div><div class="t4-bar"><i style="width:${f/t*100}%;background:var(--azzurro)"></i><i style="width:${v/t*100}%;background:var(--lavanda)"></i></div><div class="s">fisse ${eu(f)} · variabili ${eu(v)}</div>`};
   const avz=(v,stip)=>v==null?`<div class="v">—</div><div class="s">manca lo stipendio del trimestre prima</div>`:`<div class="v"><span class="${v>=0?'pos':'neg'}">${v>=0?'+\u00a0':''}${eu(v)}</span></div><div class="s">stipendio ${eu(stip/3)} al mese</div>`;
   let h='<div></div>'+Q.map(x=>`<div class="t4-h ${x.stato}"><b>${ROMANI[x.q-1]} trimestre</b><small>${MESI3[x.q*3-3]}–${MESI3[x.q*3-1]} · ${x.stato==='chiuso'?'chiuso':x.stato==='corso'?'in corso':'da venire'}</small></div>`).join('')
-    +`<div class="t4-h anno"><b>Anno ${a}</b><small>totale</small></div><div class="t4-h fut" title="Stima dalla Previsione ${N}"><b>I trim ${N}</b><small>gen–mar · stima</small></div>`;
-  L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+    +`<div class="t4-h anno"><b>Anno ${a}</b><small>totale</small></div><div class="t4-h fut" title="Stima dalla Previsione ${N}"><b>I trim ${N}</b><small>gen–mar</small></div>`;
+  L.forEach(([n,sub],i)=>{const last=i===L.length-1?' last':'';h+=`<div class="t4-l" title="${sub}"><b>${n}</b></div>`; // Paolo 2/1/2027: la spiegazione resta nel suggerimento
     Q.forEach(x=>{const r=x.r,d=x.d;let c='';
       if(i===0)c=`<div class="v">${eu(r.inc)}</div><div class="s">${x.nF} fattur${x.nF===1?'a':'e'}</div>`;
       if(i===1){const res=d.accant-d.spostato-(d.coperto||0), pass=x.stato!=='fut';
@@ -5137,7 +5223,7 @@ function renderTrimestri(){conScen(()=>{ // segue il tasto incassato/previsto (P
     if(i===5)c=`<div class="v">${P.tFis>0.5?eu(P.tFis):'—'}</div><div class="s">${P.mesiFis.length?'dal Revolut: '+mesiTxt(P.mesiFis):'nessun pagamento'}</div>`;
     h+=`<div class="t4-c fut${last}">${c}</div>`;
   });
-  $('#main').innerHTML=`<div class="t4"><div class="tq-testa"><h1>Trimestri ${a}</h1><span class="tq-mesi">i numeri di ogni trimestre</span><span class="tb-scen" title="Si cambia con il tasto in alto">${pvBase()==='prev'?'fatture previste comprese':'solo fatture incassate'}</span><span class="tb-scen" title="La colonna in grigio è una stima: spese dalla Previsione ${N}, stipendio = netto del IV trim ${a}">in grigio: stima</span></div><div class="t4-g">${h}</div></div>`;
+  $('#main').innerHTML=`<div class="t4"><div class="tq-testa"><h1>Trimestri ${a}</h1></div><div class="t4-g">${h}</div></div>`;
 })}
 
 function renderTrimestreB(){conScen(()=>{
@@ -5275,9 +5361,9 @@ function renderCalendario(){
   const e0=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,'');
   const mPrec=m===1?`${a-1}-12`:`${a}-${String(m-1).padStart(2,'0')}`, mSucc=m===12?`${a+1}-01`:`${a}-${String(m+1).padStart(2,'0')}`;
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
-  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}<button class="btn chiaro piccolo" data-cal-vai="${mPrec}">‹ ${nomeM(mPrec)}</button><button class="btn chiaro piccolo" data-cal-vai="${mSucc}">${nomeM(mSucc)} ›</button>`;
+  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}`; // Paolo 2/1/2027: ‹ › ai lati del mese nel titolo
   const stato=UI.calM===oggi.slice(0,7)?['in corso','corso']:UI.calM<oggi.slice(0,7)?['concluso','ok']:['in arrivo','fut'];
-  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tq-mesi">${MESI[m-1]} ${a}</span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
+  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tit-periodo">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><!-- Paolo 2/1/2027: meno scritte -->${nav}</div>`;
   // ---- sinistra: il mese ----
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
@@ -5310,23 +5396,22 @@ function renderCalendario(){
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
   const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
-    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
+    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
   const grp=[];
-  if(rit.length) grp.push({h:'Da confermare',s:'previste con la data passata',cls:'rit',L:rit,r:1});
+  if(rit.length) grp.push({h:'Da confermare',s:'',cls:'rit',L:rit,r:1});
   const add=(h,f,s)=>{const L=F.filter(f);if(L.length)grp.push({h,s,L})};
-  add('Questa settimana',x=>x.data<=finSett,`fino a domenica ${+finSett.slice(8)}`);
+  add('Questa settimana',x=>x.data<=finSett,'');
   add('La settimana prossima',x=>x.data>finSett&&x.data<=finSett2,'');
   const visti=new Set();F.filter(x=>x.data>finSett2).forEach(x=>visti.add(x.data.slice(0,7)));
   [...visti].sort().forEach(k=>add(`${MESI[+k.slice(5,7)-1]}${+k.slice(0,4)!==o.getFullYear()?' '+k.slice(0,4):''}`,x=>x.data>finSett2&&x.data.slice(0,7)===k,''));
-  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?` · ${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
+  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?`${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
   $('#main').innerHTML=`<div class="tq tb cl">${testa}
     <div class="tb-due">
-      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno<small>tasse, incassi, accantonamenti e spese</small></div>
+      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno</div>
         <section class="tq-p cl-mese"><div class="cl-g">${g}</div>${sotto}</section></div>
-      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>da oggi ai prossimi due mesi · clic per aprire</small></div>
-        <div class="tq-meta-t" style="font-size:var(--f-piccolo);margin:-4px 0 -6px"><small style="margin-left:0">nei prossimi 30 giorni</small></div>
+      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>prossimi 30 giorni</small></div>
         ${kp}
         <section class="tq-p cl-ag"><div class="cl-ag-l">${lista}<div class="cl-ag-piu" hidden></div></div></section></div>
     </div></div>`;
@@ -5349,7 +5434,7 @@ function fitCal(){ // niente barre: nelle caselle e nella lista si vede quello c
   for(let i=R.length-1;i>=0;i--){if(R[i].getBoundingClientRect().bottom>lim2){R[i].hidden=true;if(R[i].classList.contains('cl-r'))n++}else break}
   // non lasciare un titolo di gruppo da solo in fondo
   for(let i=R.length-1;i>=0;i--){if(!R[i].hidden){if(R[i].classList.contains('cl-ag-h'))R[i].hidden=true;break}}
-  piu.textContent=`+ altre ${n} voci più avanti: le vedi spostando il calendario sui mesi dopo`;
+  piu.textContent=`+ altre ${n} voci`;
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-cal-vai]');if(v){UI.calM=v.dataset.calVai;salvaUI();renderCalendario();adattaTesti();return}
@@ -5456,7 +5541,7 @@ function percCalc(){return UI.fcPerc!=null?UI.fcPerc:(S.impostazioni.accantoname
 function renderCalcFat(){
   const box=$('#fc-out'); if(!box) return;
   const a=S.anno, perc=percCalc(), x=parseNum(($('#fc-x')||{}).value||''), da=UI.fcDa||'prest';
-  if(!(x>0)){box.innerHTML=`<p class="fc-vuoto">Scrivi un importo: ${da==='prest'?'la prestazione che chiedi al cliente':da==='lordo'?'quanto vuoi incassare in tutto':'quanto vuoi avere in mano dopo l\'accantonamento'}. I calcoli sono gli stessi della finestra + Fattura.</p>`;return}
+  if(!(x>0)){box.innerHTML='';return}
   const p=da==='prest'?x:da==='lordo'?prestDaLordo(x):prestDaLordo(x/(1-perc)), c=calcFattura({prest:p,data:a+'-06-01'});
   c.accant=c.lordo*perc; c.netto=c.lordo-c.accant;
   const ev=k=>(k===da?' class="fc-on"':'');
@@ -5479,11 +5564,11 @@ function renderFatture(){
   const vol=som(L,'conBollo'), lordo=som(L,'lordo'), acc=som(L,'accant'), netto=som(L,'netto');
   const Li=L.filter(x=>x.inc), Ld=L.filter(x=>!x.inc), lordoInc=som(Li,'lordo'), lordoDa=som(Ld,'lordo');
   const kpi=(cls,ic,tit,val,sub,dl)=>`<div class="tq-k ${cls}"><div class="tq-k-t"><span>${ico(ic)}${tit}</span>${dl||''}</div><div class="tq-k-v">${val}</div><div class="tq-k-s">${sub}</div></div>`;
-  const Lx=pvBase()==='prev'?L:Li, sx=pvBase()==='prev'?(Ld.length?`tutte le fatture, anche ${Ld.length} da incassare`:'tutte incassate'):'fatture già incassate';
+  const Lx=pvBase()==='prev'?L:Li, sx=pvBase()==='prev'&&Ld.length?`anche ${Ld.length} da incassare`:''; // Paolo 2/1/2027: meno scritte
   const kpis=kpi('k-vol','fattura','Volume d\'affari',euro(som(Lx,'conBollo')),sx,`<span class="ft-mese ft-mv" title="fatture incassate su quelle dell'anno · volume = prestazioni + bollo">${Li.length} di ${L.length} fatture</span>`)
-    +kpi('k-e','entrate','Reddito professionale IRPEF 78%',euro(som(Lx,'reddito')),sx)
-    +kpi('k-a','salvadanaio','Da accantonare',euro(som(Lx,'accant')),sx)
-    +kpi('k-net','netto','Netto',euro(som(Lx,'netto')),sx,`<span class="ft-mese" title="netto diviso 12">circa <b>${euro(Math.round(som(Lx,'netto')/12)).replace(/,00$/,'')}</b> al mese</span>`);
+    +kpi('k-e','entrate','Reddito professionale IRPEF 78%',euro(som(Lx,'reddito')),'')
+    +kpi('k-a','salvadanaio','Da accantonare',euro(som(Lx,'accant')),'')
+    +kpi('k-net','netto','Netto',euro(som(Lx,'netto')),'',`<span class="ft-mese" title="netto diviso 12">circa <b>${euro(Math.round(som(Lx,'netto')/12)).replace(/,00$/,'')}</b> al mese</span>`);
   // tabella
   const ap=UI.fatAperta;
   const righe=[...L].sort((x,y)=>(+x.f.n||0)-(+y.f.n||0)).map(x=>{const {f,c,m}=x, aperta=ap===f.id; // elenco nell'ordine dei numeri (Paolo 18/12)
@@ -5533,10 +5618,10 @@ function renderFatture(){
   const tipoH=`<div class="r h"><span></span><span title="quota delle prestazioni">quota</span><span class="n" title="numero di pratiche">n.</span>${cols.map(([c,t,h])=>`<span class="${c}" title="${t}">${h}</span>`).join('')}</div>`;
   const calcSalv=UI.fcX||'', daSalv=UI.fcDa||'prest';
   $('#main').innerHTML=`<div class="tq ft">
-    <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">una sola data per fattura e incasso · l'incasso si segna con la spunta</span></div>
+    <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}</div>
     <div class="tq-kpi">${kpis}</div>
     <div class="ft-due">
-      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${rigaNuovaFat(a)}${tab}</section>
+      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}</h3>${rigaNuovaFat(a)}${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
         <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab">${tipoH}${tipoR}</div></section>
@@ -5638,7 +5723,7 @@ function renderRadames(){
   const tot=k=>D.reduce((s,x)=>s+x[k],0), emesse=D.filter(x=>x.f).length;
   $('#main').innerHTML=`<div class="tq rd rd4">
     <div class="tq-testa"><h1>Radames ${a}</h1>
-      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}<span class="rd-tool-a">1 clic ½ · 2 clic intera · 3 clic togli</span></div>
+      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}</div><!-- Paolo 2/1/2027: la spiegazione dei clic resta nel suggerimento -->
       <span class="spazio"></span>
       <div class="rd-sum"><span>½ giornata <label class="rd-in sm">€<input data-rad-mezza inputmode="decimal" value="${numIt(R0.mezza)}" title="Valore di una mezza giornata (vale per tutto il ${a})"></label></span><span><b class="neg">${tot('netteM')}</b> mezze scalate (− ${euro(tot('ded')).replace(/,00$/,'')})</span><span title="Di cui lavorate di sabato, domenica o festivi: ${tot('lav')}, recuperano altrettante assenze"><b class="pos">${tot('comp')}</b> compensate</span><span>anno <b>${euro(tot('da')).replace(/,00$/,'')}</b> · ${emesse}/4 fatture</span></div>
     </div>
@@ -5687,7 +5772,7 @@ function renderLO(a){
   const riO=r=>{const d=dov(r), ap=r.pag==null, df=!ap&&Math.abs(+r.pag-d)>0.005;
     return `<div class="lo-r lo-o ${ap?'apre':''} ${df?'diff':''}"><input data-lo="olga" data-id="${r.id}" data-k="data" value="${dIt(r.data).slice(0,5)}" title="${dataIt(r.data)}"><input data-lo="olga" data-id="${r.id}" data-k="per" value="${esc(r.per||'')}" placeholder="periodo"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="ore" value="${vo(r.ore)}" placeholder="ore"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="prod" value="${+r.prod?v(r.prod):''}" placeholder="–" title="Soldi spesi da Olga per i prodotti di pulizia: si sommano al dovuto (puoi scrivere 12,50+8)"><span class="n dov" title="${vo(r.ore)} ore × ${euro(r.t??C.tariffa)}${+r.prod?' + prodotti '+euro(+r.prod):''}">${d?numIt(d):'–'}</span><span class="pg"><input class="n" inputmode="decimal" data-lo="olga" data-id="${r.id}" data-k="pag" value="${v(r.pag)}" placeholder="${ap?'da dare':''}" title="${df?(+r.pag<d?'Dato meno: '+euro(d-r.pag)+' restano da dare':'Dato di più: '+euro(r.pag-d)+' di credito'):'Quanto avete dato in contanti (vuoto = non ancora pagato)'}"></span><button class="lo-x" data-lo-del="olga" data-id="${r.id}" title="Togli la riga">×</button></div>`};
   const riL=r=>`<div class="lo-r lo-l"><input data-lo="leo" data-id="${r.id}" data-k="data" value="${dIt(r.data)}"><span></span><input class="n" inputmode="decimal" data-lo="leo" data-id="${r.id}" data-k="eur" value="${v(r.eur)}"><button class="lo-x" data-lo-del="leo" data-id="${r.id}" title="Togli la riga">×</button></div>`;
-  const inc=k=>`<textarea class="lo-inc" data-lo-incolla="${k}" placeholder="Per portare lo storico: copia dal foglio le righe ${k==='olga'?'(data, periodo, ore, soldi)':'(data, soldi)'} e incollale qui"></textarea>`;
+  const inc=k=>`<textarea class="lo-inc" data-lo-incolla="${k}" placeholder="incolla qui lo storico" title="Copia dal foglio le righe ${k==='olga'?'(data, periodo, ore, soldi)':'(data, soldi)'} e incollale qui"></textarea>`;
   const ult=L.length?L[L.length-1]:null, gg=ult?Math.round((new Date(oggiISO())-new Date(ult.data))/864e5):null;
   const olga=`<section class="tq-p lo"><h3>${ico('calendario')} Olga<small>a ore · pagati nel ${a} <b style="color:var(--inchiostro)">${euro(totO)}</b></small></h3>
     <div class="lo-tab"><div class="lo-r lo-o h"><span>data</span><span>periodo</span><span class="n">ore</span><span class="n" title="Prodotti per pulire comprati da Olga">prod.</span><span class="n">dovuto</span><span class="n">dato</span><span></span></div>
@@ -5806,9 +5891,9 @@ function renderCointestato(){
     <tr class="s"><th>Saldo a fine mese</th><td class="n">${n0(D.ini)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo)}</td>`).join('')}<td class="n tot">${n0(D.fine)}</td></tr>
     <tr class="s q"><th>Tua metà</th><td class="n">${n0(D.ini*q)}</td>${D.mesi.slice(1).map(x=>`<td class="n ${x.m>mOra?'fut':''} ${x.m===mOra?'ora':''}">${n0(x.saldo*q)}</td>`).join('')}<td class="n tot">${n0(D.fine*q)}</td></tr></table>`;
   $('#main').innerHTML=`<div class="tq co co5" data-no-adatta>
-    <div class="tq-testa"><h1>Conto cointestato ${a}</h1><span class="tq-conf">${esc(D.coi.nome||'')} · conto intero, la tua quota è ${Math.round(q*100)}% · le voci si aggiungono con + Movimento → Cointestato</span></div>
+    <div class="tq-testa"><h1>Conto cointestato ${a}</h1></div>
     <div class="tq-kpi">${kpis}</div>
-    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese<small>clicca una cifra o un mese per vedere i movimenti · in grigio le voci previste</small></h3><div class="co5-tw">${mat}</div></section>
+    <section class="tq-p co5-mm"><h3>${ico('anno')} Mese per mese</h3><div class="co5-tw">${mat}</div></section>
     <div class="co5-sotto">${renderLO(a)}
         <section class="tq-p co-dove"><h3>${ico('netto')} I risparmi nei prossimi anni<small title="Rata mutuo ${euro(mutuo)} e canone ${euro(canone)} al mese, bolli ${euro(bollo)} all'anno come nel ${a}">circa <b class="pos">${euro(annuo).replace(/,\d\d$/,'')}</b> all'anno</small></h3>
           <div class="co-pp">versate <label>€<input data-coi-p="vers" inputmode="decimal" value="${numIt(versP).replace(/,00$/,'')}"></label> a testa al mese · extra <label>€<input data-coi-p="extra" inputmode="decimal" value="${numIt(extra).replace(/,00$/,'')}"></label> all'anno · obiettivo <label>€<input data-coi-p="ob" inputmode="decimal" value="${numIt(ob).replace(/,00$/,'')}"></label>${UI.coiVers!=null||UI.coiExtra!=null||UI.coiOb!=null?' <button class="co-tutto" data-coi-p-reset title="Torna ai valori del '+a+'">↺</button>':''}</div>
@@ -6067,7 +6152,7 @@ function renderContiRisparmi(){
   const flT={uni:'conto e carte, giroconti compresi',rev:'giroconti compresi',dep:'versamenti, prelievi e interessi',coi:'la tua metà dei versamenti e delle spese',tot:'Unicredit, carte, Revolut e deposito, senza i giroconti tra i tuoi conti'};
   const ROWS=[['oggi','Oggi','saldo con i movimenti fatti'],['ini','Da inizio anno','quanto è cambiato'],['fl','Entrate e uscite','fatte finora nel '+a],['fine','Fine '+a,pvBase()==='prev'?'con entrate e spese previste':'con le spese previste'],['mm','Mese per mese','saldo a fine mese'],['p27','Fine '+(a+1),'stima dalla Previsione']];
   let g='<div></div>'+cols.map(r=>`<div class="t4-h ${r.tot?'anno':''} ${r.pag?'cl':''}" ${r.pag?`data-pag="${r.pag}" title="Apri la pagina del conto"`:''}><b title="${esc(r.nome)}">${r.dot?`<i class="cr5-dot" style="background:${r.dot}"></i>`:''}<span>${esc(r.nome)}</span></b><small>${esc(r.ruolo).replace(/&amp;middot;|·/g,'·')}</small></div>`).join('');
-  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l"><b>${n}</b><small>${sub}</small></div>`;
+  ROWS.forEach(([id,n,sub],i)=>{const last=i===ROWS.length-1?' last':'';g+=`<div class="t4-l" title="${sub}"><b>${n}</b></div>`; // Paolo 2/1/2027: spiegazione nel suggerimento
     cols.forEach(r=>{let c='';
       if(id==='oggi')c=`<div class="v ${V(r,D.oggi)<-0.5?'neg':''}">${em(V(r,D.oggi))}</div><div class="s">${r.tot?(D.dep?`di cui sul deposito <b>${e0(D.oggi.dep)}</b>`:''):sub0[r.key]||''}</div>`;
       if(id==='ini'){const i0=V(r,D.ini), df=V(r,D.oggi)-i0;c=`<div class="v ${df<-0.5?'neg':df>0.5?'pos':''}">${Math.abs(df)<0.5?'uguale':sg(df)}</div><div class="s">al 1° gennaio ${em(i0)}</div>`}
@@ -6077,7 +6162,7 @@ function renderContiRisparmi(){
       if(id==='p27'){const v=r.tot?P27.tot:P27[r.key];c=`<div class="v">${v==null?'—':em(v)}</div><div class="s" title="${esc(r.tot?P27.spiega:P27.t[r.key]||'')}">${r.tot?(v==null?'servono le entrate '+(a+1):'stima'):(v==null?'servono le entrate '+(a+1):sub27[r.key])}</div>`}
       g+=`<div class="t4-c${r.tot?' anno':''}${id==='p27'?' fut':''}${id==='mm'?' cr5-mm':''}${last}">${c}</div>`})});
   $('#main').innerHTML=`<div class="t4 cr5" data-no-adatta>
-    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1><span class="tq-mesi">dove sono i tuoi soldi, mese per mese</span><span class="tb-scen">in grigio: stima</span></div>
+    <div class="tq-testa"><h1>Conti e risparmi ${a}</h1></div>
     <div class="t4-g cr5-g">${g}</div>
   </div>`;
 }
@@ -6177,7 +6262,7 @@ function fiscoAnno(a,prof=0,vaX=null){
   const congS=o.congS!=null?o.congS:Math.max(0,red*d.aS-sm), congI=o.congI!=null?o.congI:Math.max(0,va*0.04-im);
   const P=fiscoAnno(a-1,prof+1);
   const lm035=o.lm035!=null?o.lm035:sm+mt+(P?P.congS:0);
-  const lm036=red-lm035, imposta=lm036*d.aI, acconti=P?P.imposta:0, saldo=imposta-acconti;
+  const lm036=red-lm035, imposta=Math.max(0,lm036)*d.aI, /* Paolo 2/1/2027: con reddito netto negativo (gennaio, nessuna fattura) l'imposta è zero, non negativa */ acconti=P?P.imposta:0, saldo=imposta-acconti;
   // nell'anno dopo: F24 di giugno = saldo + 1° acconto (metà imposta), F24 di novembre = 2° acconto
   const rate=(+d.rate||1)>1?+d.rate:1, intCong=rate>1?(congS+congI)*(d.rateInt??0.01):0;
   return {a,d,VF,va,red,sm,im,mt,minimi,congS,congI,cong:congS+congI,rate,intCong,contributi:minimi+congS+congI,inarcassa:minimi+congS+congI+intCong,lm035,lm036,imposta,acconti,saldo,
@@ -6237,12 +6322,21 @@ function annuarioTab(){ // Paolo 25/12: l'Annuario è la metà destra del Riepil
   const oggi=new Date().getFullYear(), F=S.fiscale||{}, C=crescitaMinimi(oggi), va=acVaSel(oggi);
   let va27=0;try{va27=datiPrevisione(oggi,pvVaX(oggi+1)).va||0}catch(e){}
   C.daPrev=va27>0.5;
-  FIS_OVR={va:{[oggi]:va,[oggi+1]:C.daPrev?va27:va},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
-  try{return annuarioTab0(C)}finally{FIS_OVR=null}
+  // Paolo 2/1/2027: a inizio anno la Previsione dell'anno dopo è ancora vuota e l'incassato è quasi zero:
+  // la stima usa allora il volume della Previsione dell'anno in corso (fatta sull'anno prima), poi il volume dell'anno prima
+  let vaBase=va;C.base='cor';
+  if(!C.daPrev&&va<0.5){let vp=0;try{vp=datiPrevisione(oggi-1,pvVaX(oggi)).va||0}catch(e){}
+    if(vp>0.5){vaBase=vp;C.base='prevCor'}else{const P=fiscoAnno(oggi-1);if(P&&P.va>0.5){vaBase=P.va;C.base='prima'}}}
+  // anno in corso ancora senza fatture: la colonna mostra la stima (e lo dice)
+  C.corStima=va<0.5&&C.base!=='cor';
+  // l'anno dopo non esiste ancora nei dati fiscali: colonna di stima provvisoria, copiata dall'anno in corso (non salvata)
+  const finto=!F[oggi+1]&&F[oggi];if(finto)S.fiscale[oggi+1]={...F[oggi],va:null,vaPrev:null,o:{stima:1},daAgg:false};
+  FIS_OVR={va:{[oggi]:C.corStima?vaBase:va,[oggi+1]:C.daPrev?va27:vaBase},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
+  try{return annuarioTab0(C)}finally{FIS_OVR=null;if(finto)delete S.fiscale[oggi+1]}
 }
 function annuarioTab0(CM){
   const oggi=new Date().getFullYear();
-  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&Z.va>0.5);
+  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&(Z.va>0.5||Z.a===oggi)); // l'anno in corso c'è sempre, anche a gennaio
   const Z27=AA.some(Z=>Z.a===oggi)?fiscoAnno(oggi+1):null;
   if(!AA.length)return '<p class="fi-nota">Non ci sono ancora anni con il volume d\'affari.</p>';
   const pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
@@ -6285,15 +6379,18 @@ function annuarioTab0(CM){
   const acVaSel0=b=>{const VF=vaFatture(oggi);return b==='prev'?pvVaPrev(oggi):VF?VF.inc:0};
   const AT=[...(Z27?[Z27]:[]),...AA.slice().reverse()];
   const pcG=v=>numIt(Math.round(v*1000)/10).replace(/0$/,'').replace(/,$/,'');
-  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
+  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:(CM.base==='prevCor'?`nella Previsione ${oggi+1} non ci sono ancora entrate: volume d'affari della Previsione ${oggi}`:CM.base==='prima'?`volume d'affari uguale al ${oggi-1}`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`)}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
   const tab=`<div class="ac-scroll" onscroll="this.classList.toggle('mosso',this.scrollLeft>0)"><div class="ac-tab" style="--ny:${AT.length}">
-    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
+    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${CM.corStima?'stima':pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':CM.base==='prevCor'?'Previsione '+oggi:CM.base==='prima'?'volume come '+(oggi-1):'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
     ${righe.map(r=>r[0]==='h'?`<div class="sez"><span>${r[1]}</span></div>`:`<div class="r ${r[0]}" ${(r[3]||{}).k?`style="--c:${r[3].k}"`:''}><span class="nm">${(r[3]||{}).q?fq(r[3].q):''}${(r[3]||{}).cod?`<i class="cod">${r[3].cod}</i>`:''}${r[1]}${(r[3]||{}).nota?`<small>${r[3].nota}</small>`:''}</span>${AT.map(Z=>cella(r,Z)).join('')}</div>`).join('')}
   </div></div>`;
   return tab;
 }
 function renderFiscale(){
   const a=S.anno;let X=fiscoAnno(a);
+  // Paolo 2/1/2027: finché l'anno non ha fatture, si parte dagli importi della Previsione di quell'anno
+  let vpA=0;try{vpA=datiPrevisione(a-1,pvVaX(a)).va||0}catch(e){}
+  const daPrevA=!!X&&!X.VF&&X.va<0.5&&vpA>0.5;if(daPrevA)X=fiscoAnno(a,0,vpA);
   if(!X){$('#main').innerHTML=fisPagina(a,`<section class="tq-p"><p>Mancano i dati fiscali del ${a}: le rate minime di Inarcassa e le aliquote.</p><p><button class="btn" data-fis-crea="${a}">Crea il ${a} con le cifre del ${a-1}</button></p></section>`,'');return}
   const d=X.d, P=fiscoAnno(a-1), N=fiscoAnno(a+1)||X, pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
   let O=X.VF?fiscoAnno(a,0,X.VF.inc):X; // ad oggi: solo le fatture incassate (il forfettario conta gli incassi)
@@ -6304,7 +6401,7 @@ function renderFiscale(){
   const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&isAcc(x)).reduce((s,x)=>s+x.eur,0);
   const percAcc=S.impostazioni.accantonamento[a]??0.25, percDopo=S.impostazioni.accantonamento[a+1];
   // scenario: volume d'affari previsto (si può cambiare)
-  const vaPrev=d.vaPrev!=null?+d.vaPrev:(fiscoAnno(a)||X).va, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
+  const va0=(fiscoAnno(a)||X).va, vaPrev=d.vaPrev!=null?+d.vaPrev:va0>0.5?va0:vpA, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF||vaInc<0.5?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
   const dopo=[['sogg',N.sm,'minimi '+(a+1)],['integr',N.im,'minimi '+(a+1)],['mat',N.mt,'minimi '+(a+1)],...(Y.rate>1?[]:[['sogg',Y.congS,'conguaglio '+a],['integr',Y.congI,'conguaglio '+a]]),['saldo',Y.saldo,'giugno '+(a+1)],['acconti',Y.imposta,'giugno e novembre '+(a+1)]];
   const totDopo=dopo.reduce((s,x)=>s+x[1],0), serve=lordoY?totDopo/lordoY:0, extraAcc=Math.max(0,spostato-accOggi), accY=(!inPrev&&X.VF?accOggi:d.vaPrev!=null?lordoY*percAcc:accPrev)+extraAcc, copre=totDopo?accY/totDopo:0;
   const inp=(k,v,tip,cls)=>`<input class="fi-in ${cls||''}" data-fis="${k}" value="${numIt(v)}" inputmode="decimal" title="${esc(tip||'')}">`;
@@ -6314,7 +6411,7 @@ function renderFiscale(){
   // Paolo 25/12: una pagina sola. A sinistra Inarcassa, Stato e Cosa ti aspetta (condensati), a destra l'Annuario.
   // Inarcassa dell'anno: una riga per voce
   const rI=(k,al,k1,k2,min,cg,tip)=>`<div class="r" style="--c:${FIS_COL[k]}" title="${esc(tip||'')}"><span class="nm">${fq(k)}${nome(k)}</span><span class="n gr">${al}</span><span class="n" title="rata I ${euro(+d[k1]||0)} + rata II ${euro(+d[k2]||0)}">${euro(min)}</span>${cg==null?'<span class="n gr">—</span>':`<span class="n">${euro(cg)}</span>`}<span class="n fo">${euro(min+(cg||0))}</span></div>`;
-  const inar=`<div class="fs-tab fs-in5">
+  const inar=`<div class="fs-tab fs-in5" style="flex-grow:5">
       <div class="r h"><span></span><span class="n">aliquota</span><span class="n">minimi ${a}</span><span class="n">conguaglio</span><span class="n">totale</span></div>
       ${rI('sogg',pc(d.aS),'s1','s2',X.sm,O.congS,`${pc(d.aS)} del reddito professionale (${euro(O.red)}) meno i minimi`)}
       ${rI('integr','4%','i1','i2',X.im,O.congI,`4% del volume d'affari (${euro(O.va)}) meno i minimi`)}
@@ -6323,7 +6420,7 @@ function renderFiscale(){
     </div>`;
   // Stato: righe della dichiarazione (gli F24 sono in Cosa ti aspetta)
   const lm=(cod,nm,v,o={})=>`<div class="r ${o.cls||''}" ${o.k?`style="--c:${FIS_COL[o.k]}"`:''} ${o.tip?`title="${esc(o.tip)}"`:''}><span class="nm">${cod?`<i class="cod">${cod}</i>`:'<i class="cod vuoto"></i>'}${nm}${o.nota?`<small>${o.nota}</small>`:''}</span><span class="n">${o.txt??euro(v)}</span></div>`;
-  const stato=`<div class="fs-tab fs-st">
+  const stato=`<div class="fs-tab fs-st" style="flex-grow:6">
       ${lm('LM034','Reddito lordo',O.red,{nota:pc(S.impostazioni.aliquote.reddito||0.78)+" del volume d'affari "+euro(O.va)})}
       ${lm('LM035','Contributi previdenziali',O.lm035,{nota:'Inarcassa pagata nel '+a,tip:X.d.o.lm035!=null?'Scritto a mano (come nel foglio)':`Soggettivi minimi ${euro(X.sm)} + maternità ${euro(X.mt)} + conguaglio soggettivo del ${a-1} ${euro(P?P.congS:0)}`})}
       ${lm('LM036','Reddito netto',O.lm036,{nota:'aliquota '+pc(d.aI)})}
@@ -6337,21 +6434,27 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'= fatture incassate a oggi':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:`= tutte le fatture del ${a}`}</em></div>
-      <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
-        <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
-        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
+      <div class="fs-va"><small>Volume ${a}</small><b>${!inPrev&&X.VF&&vaInc>0.5?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF&&vaInc>0.5?'':d.vaPrev==null&&va0<0.5&&vpA>0.5?`<i class="fs-dp" title="Finché nel ${a} non ci sono fatture incassate, parte dalla Previsione ${a}">dalla Previsione</i>`:d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
+      <div class="fs-acc ${copre>=0.995?'ok':'no'}" title="copre ${Math.round(copre*100)}% · servirebbe il ${pc(Math.ceil(serve*1000)/1000)}"><small>Accantonamento ${pc(percAcc)}</small><div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div><b>${euro(accY)}</b>
+        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`}</em></div>
     </div>
-    <div class="fs-tab fs-mesi">
+    <div class="fs-tab fs-mesi" style="flex-grow:7">
       <div class="r h"><span></span>${M4.map(m=>`<span class="n">${m}</span>`).join('')}<span class="n">totale</span></div>
       ${vociA.map(([k,nm,v])=>`<div class="r"><span class="nm">${fq(k)}${nm}</span>${v.map(cel).join('')}<span class="n fo">${euro(v.reduce((s,x)=>s+x,0))}</span></div>`).join('')}
       <div class="r tot"><span class="nm">Totale del mese</span>${totM.map(v=>`<span class="n">${euro(v)}</span>`).join('')}<span class="n">${euro(totDopo)}</span></div>
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`} · minimi nel ${a} · conguaglio nel ${a+1}</small></h3>${inar}</section>
-      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva<small>si paga con gli F24 del ${a+1}</small></h3>${stato}</section>
-      <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
+      <section class="tq-p fs-p fs-p-anno" style="flex-grow:11"><h3>${ico('calendario')} Il ${a}<small class="fx-tot-h">in tutto <b>${euro(O.inarcassa+O.imposta)}</b></small></h3>
+        <div class="fs-kpi">
+          <div class="fs-k" style="--c:${FIS_COL.sogg}"><small>Inarcassa</small><b>${euro(O.inarcassa)}</b><em title="minimi ${euro(X.minimi)} + conguaglio ${euro(O.cong)}">minimi e conguaglio</em></div>
+          <div class="fs-k" style="--c:${FIS_COL.imposta}"><small>Imposta sostitutiva</small><b>${euro(O.imposta)}</b><em>${O.saldo>=0?'a debito':'a credito'} ${euro(Math.abs(O.saldo))}</em></div>
+          <div class="fs-k"><small>Sul volume d'affari</small><b>${O.va?pc(Math.round((O.inarcassa+O.imposta)/O.va*1000)/1000):'—'}</b><em>volume ${euro(O.va)}</em></div>
+        </div>
+        <div class="fs-sub">${fq('sogg')} Inarcassa ${a}<span>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</span></div>${inar}
+        <div class="fs-sub">${fq('imposta')} Stato · imposta sostitutiva</div>${stato}
+      </section>
+      <section class="tq-p fs-p fs-p-asp" style="flex-grow:7"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
   const sc=$('.ac-scroll');if(sc&&sc.scrollWidth>sc.clientWidth+1)$('.ac-scorri').hidden=false;
@@ -6359,9 +6462,9 @@ function renderFiscale(){
 function fisPagina(a,sx,conf){
   const oggi=new Date().getFullYear();
   return `<div class="tq fsc">
-    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1><span class="tq-conf">${conf}</span></div>
+    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1></div>
     <div class="fs-due">${sx}
-      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima">clicca un anno per vederlo a sinistra<span class="ac-scorri" hidden> · scorri a destra →</span></small></h3>${annuarioTab()}</section>
+      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima · clicca un anno per vederlo a sinistra"><span class="ac-scorri" hidden>scorri a destra →</span></small></h3>${annuarioTab()}</section>
     </div></div>`;
 }
 /* Paolo 19/11: il Revolut del prossimo anno parte da quello che c'è davvero oggi sul conto,
@@ -6920,7 +7023,7 @@ function renderMovimenti(){
   const catOpts=`<optgroup label="Riepiloghi della Home">${BOLLE.map(b=>`<option value="b:${b.id}">● ${esc(b.nome)}</option>`).join('')}</optgroup>`+S.gruppi.map(g=>`<option value="g:${g.id}">▸ ${esc(g.nome)} (gruppo)</option>`+S.categorie.filter(c=>c.gruppo===g.id).map(c=>`<option value="${esc(c.id)}">&nbsp;&nbsp;${esc(c.nome)}</option>`).join('')).join('')
     +`<option value="coi:">▸ Cointestato (conto)</option>`+catCoi().map(c=>`<option value="coi:${esc(c)}">&nbsp;&nbsp;${esc(c.toLowerCase())}</option>`).join('');
   $('#main').innerHTML=`
-  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-periodo">${nomePeriodo(UI.mese)}</span></h1>
+  <h1 class="tit-mov" id="mov-tit">Movimenti <span class="tit-per"><button data-act="per-prec" title="Periodo precedente">‹</button><span class="tit-periodo">${nomePeriodo(UI.mese)}</span><button data-act="per-succ" title="Periodo successivo">›</button></span></h1>
   <div class="mov-col"><aside class="mov-lato" id="conti"></aside><div class="mov-dx">
   <div class="mov-testa" id="mov-testa">
   <div class="filtri">
@@ -8421,6 +8524,7 @@ document.addEventListener('click',e=>{
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
     case 'per-prec':periodoPasso(-1);break;
+    case 'anno-prec':case 'anno-succ':{const d=act==='anno-prec'?-1:1,an=anniDisponibili(),x=S.anno+d;if(!an.includes(x)){if(x>an[an.length-1])apriNuovoAnno(x);break}S.anno=x;HM=null;salva();render();toast('Stai lavorando sul '+S.anno);break}
     case 'ma-aggiungi':maAggiungi();break;
     case 'per-succ':periodoPasso(1);break;
     case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
@@ -8981,9 +9085,9 @@ function pnSegna(X){
       <button class="btn" data-act="ma-aggiungi" title="Aggiungi (Invio)">Aggiungi</button></div>
     <div class="pn-seg-f" id="ft-add" ${sp?'hidden':''}>
       <label>Data<input id="fa-data" value="${dataIt(dF)}" placeholder="gg/mm/aaaa"></label>
-      <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
-      <label class="w">Cliente<input id="fa-rif" list="fa-sugg" placeholder="scrivi o scegli tra i clienti" autocomplete="off"></label><datalist id="fa-sugg"></datalist>
       <label>Prestazione<input id="fa-prest" class="num" placeholder="0,00" inputmode="decimal" title="Importo della prestazione (senza bollo e integrativo): puoi scrivere una somma, es. 150+30"></label>
+      <label class="w">Cliente<input id="fa-rif" list="fa-sugg" placeholder="scrivi o scegli tra i clienti" autocomplete="off"></label><datalist id="fa-sugg"></datalist>
+      <label>Tipo<select id="fa-tipo">${tipiFat().map(([k,n])=>`<option value="${esc(k)}" ${k===tipo?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
       <label class="pn-seg-inc"><input type="checkbox" id="fa-inc" ${dF<=oggi?'checked':''}>incassata</label>
       <button class="btn" data-act="fa-aggiungi" title="Aggiungi (Invio)">Aggiungi fattura</button></div>
     <div class="pn-seg-ap"><header><h3>Appena segnati</h3><button class="pn-link" data-pag="movimenti">Movimenti →</button></header>

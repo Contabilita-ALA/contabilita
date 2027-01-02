@@ -61,7 +61,7 @@ function percCalc(){return UI.fcPerc!=null?UI.fcPerc:(S.impostazioni.accantoname
 function renderCalcFat(){
   const box=$('#fc-out'); if(!box) return;
   const a=S.anno, perc=percCalc(), x=parseNum(($('#fc-x')||{}).value||''), da=UI.fcDa||'prest';
-  if(!(x>0)){box.innerHTML=`<p class="fc-vuoto">Scrivi un importo: ${da==='prest'?'la prestazione che chiedi al cliente':da==='lordo'?'quanto vuoi incassare in tutto':'quanto vuoi avere in mano dopo l\'accantonamento'}. I calcoli sono gli stessi della finestra + Fattura.</p>`;return}
+  if(!(x>0)){box.innerHTML='';return}
   const p=da==='prest'?x:da==='lordo'?prestDaLordo(x):prestDaLordo(x/(1-perc)), c=calcFattura({prest:p,data:a+'-06-01'});
   c.accant=c.lordo*perc; c.netto=c.lordo-c.accant;
   const ev=k=>(k===da?' class="fc-on"':'');
@@ -84,11 +84,11 @@ function renderFatture(){
   const vol=som(L,'conBollo'), lordo=som(L,'lordo'), acc=som(L,'accant'), netto=som(L,'netto');
   const Li=L.filter(x=>x.inc), Ld=L.filter(x=>!x.inc), lordoInc=som(Li,'lordo'), lordoDa=som(Ld,'lordo');
   const kpi=(cls,ic,tit,val,sub,dl)=>`<div class="tq-k ${cls}"><div class="tq-k-t"><span>${ico(ic)}${tit}</span>${dl||''}</div><div class="tq-k-v">${val}</div><div class="tq-k-s">${sub}</div></div>`;
-  const Lx=pvBase()==='prev'?L:Li, sx=pvBase()==='prev'?(Ld.length?`tutte le fatture, anche ${Ld.length} da incassare`:'tutte incassate'):'fatture già incassate';
+  const Lx=pvBase()==='prev'?L:Li, sx=pvBase()==='prev'&&Ld.length?`anche ${Ld.length} da incassare`:''; // Paolo 2/1/2027: meno scritte
   const kpis=kpi('k-vol','fattura','Volume d\'affari',euro(som(Lx,'conBollo')),sx,`<span class="ft-mese ft-mv" title="fatture incassate su quelle dell'anno · volume = prestazioni + bollo">${Li.length} di ${L.length} fatture</span>`)
-    +kpi('k-e','entrate','Reddito professionale IRPEF 78%',euro(som(Lx,'reddito')),sx)
-    +kpi('k-a','salvadanaio','Da accantonare',euro(som(Lx,'accant')),sx)
-    +kpi('k-net','netto','Netto',euro(som(Lx,'netto')),sx,`<span class="ft-mese" title="netto diviso 12">circa <b>${euro(Math.round(som(Lx,'netto')/12)).replace(/,00$/,'')}</b> al mese</span>`);
+    +kpi('k-e','entrate','Reddito professionale IRPEF 78%',euro(som(Lx,'reddito')),'')
+    +kpi('k-a','salvadanaio','Da accantonare',euro(som(Lx,'accant')),'')
+    +kpi('k-net','netto','Netto',euro(som(Lx,'netto')),'',`<span class="ft-mese" title="netto diviso 12">circa <b>${euro(Math.round(som(Lx,'netto')/12)).replace(/,00$/,'')}</b> al mese</span>`);
   // tabella
   const ap=UI.fatAperta;
   const righe=[...L].sort((x,y)=>(+x.f.n||0)-(+y.f.n||0)).map(x=>{const {f,c,m}=x, aperta=ap===f.id; // elenco nell'ordine dei numeri (Paolo 18/12)
@@ -138,10 +138,10 @@ function renderFatture(){
   const tipoH=`<div class="r h"><span></span><span title="quota delle prestazioni">quota</span><span class="n" title="numero di pratiche">n.</span>${cols.map(([c,t,h])=>`<span class="${c}" title="${t}">${h}</span>`).join('')}</div>`;
   const calcSalv=UI.fcX||'', daSalv=UI.fcDa||'prest';
   $('#main').innerHTML=`<div class="tq ft">
-    <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}<span class="tq-conf">una sola data per fattura e incasso · l'incasso si segna con la spunta</span></div>
+    <div class="tq-testa"><h1>Fatture ${a}</h1>${pillPerc('anno',perc,true)}</div>
     <div class="tq-kpi">${kpis}</div>
     <div class="ft-due">
-      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}<small>clicca una riga per il dettaglio</small></h3>${rigaNuovaFat(a)}${tab}</section>
+      <section class="tq-p ft-tp"><h3>${ico('fattura')} Le fatture del ${a}</h3>${rigaNuovaFat(a)}${tab}</section>
       <div class="ft-dx">
         <section class="tq-p"><h3>${ico('anno')} Fatturato mese per mese<small class="fm-leg">${leg}</small></h3><div class="fm-graf">${barre}</div></section>
         <section class="tq-p ft-pt"><h3>${ico('entrate')} Per tipo</h3><div class="tq-tab ft-ttab">${tipoH}${tipoR}</div></section>

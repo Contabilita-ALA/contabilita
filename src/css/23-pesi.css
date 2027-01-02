@@ -1,0 +1,27 @@
+/* Paolo 2/1/2027: riquadri con pesi diversi (proposta A).
+   Titoli dei riquadri più grandi; le previsioni in verde con bordo tratteggiato e pillola "previsione";
+   i riquadri da compilare in azzurro (Paolo 2/1: colori invertiti). Dentro ogni riquadro righe, totali e caselle prendono la stessa tinta
+   (si ridefiniscono le variabili dei neutri nel riquadro). */
+#main .tq-p>h3,#main .pn-p>.pd-qq,#main .pn-p>header>:first-child,#main .tb-meta .tq-meta-t{font-size:var(--f-medio)!important;font-weight:800!important;letter-spacing:.02em}
+#main .tq-p>h3 small,#main .tq-meta-t small{font-size:var(--f-piccolo)!important;letter-spacing:0;text-transform:none}
+#main .tq-p>h3 .fx-tot-h b{font-size:var(--f-cifra)!important}
+/* previsioni */
+.pn-day,.cl-ag,.fs-p-asp,.co-dove{--carta:#eaf4ee;--panna:#d8ebdf;--grigino:#cde5d6;--linea:#c6dfcf;--div:#a9cbb5;--bd-card:#8fbfa2;--retino:#e2f0e7;
+  background:var(--carta)!important;border:1.5px dashed #8fbfa2!important}
+.pn-day>header>:first-child::after,.fs-p-asp>h3::after,.tb-meta.dx .tq-meta-t::after,.t4-h.fut>small::before{content:'previsione';margin-left:8px;font:700 10px var(--font);text-transform:uppercase;letter-spacing:.4px;color:#fff;background:#5e9474;border-radius:99px;padding:2px 8px;vertical-align:middle;white-space:nowrap}
+.fs-p-asp>h3::after{order:1}.fs-p-asp>h3>small{order:2}
+.fs-p-asp .fs-va{background:var(--panna)}
+.cl-ag .cl-r,.cl-ag .cl-ag-h{--panna:#d8ebdf}
+.t4-h.fut{background:#5e9474!important;color:#fff}.t4-h.fut>small::before{background:#fff;color:#3f6e53;margin:0 6px 0 0;padding:1px 6px;font-size:9px}
+.ac-tab .n.fut,.ac-tab>.r.hh .y.fut{background:#eaf4ee}
+/* da compilare */
+.pn-seg{--carta:#ebf2f3;--panna:#dbe7ea;--grigino:#d2e0e3;--linea:#c8d8dc;--bd-card:#a9c0c5;background:var(--carta)!important;border-color:#a9c0c5!important}
+/* il riquadro scuro resta il più importante */
+#main .pd-q1>.pd-qq{color:#fff!important}
+/* Paolo 2/1: Calcola una fattura di un altro colore, né verde né azzurro: zafferano chiaro */
+.ft-calc{--carta:#fcf4dc;--panna:#f6e6b8;--grigino:#f2dfa8;--linea:#eddba6;--bd-card:#e0c57a;background:var(--carta)!important;border-color:#e0c57a!important}
+/* Paolo 2/1: in Segna spesa e fattura hanno i campi negli stessi posti (data | importo, poi dettaglio/cliente, poi categoria/tipo | conto/incassata) */
+.pn-seg-f label.pn-seg-inc{box-sizing:border-box;border:1px solid var(--grigino);border-radius:10px;background:#fff;padding:0 10px;font-weight:500}
+/* Paolo 2/1: la casella della cifra bordata di verde scuro (importo e prestazione, stesso posto nelle due schede) */
+.pn-seg-f #ma-imp,.pn-seg-f #fa-prest{border:2px solid var(--inchiostro)}
+.pn-seg-f label:has(#ma-imp),.pn-seg-f label:has(#fa-prest){color:var(--inchiostro);font-weight:700}

@@ -7,9 +7,9 @@ function renderCalendario(){
   const e0=v=>'€\u00a0'+numIt(Math.round(v)).replace(/,00$/,'');
   const mPrec=m===1?`${a-1}-12`:`${a}-${String(m-1).padStart(2,'0')}`, mSucc=m===12?`${a+1}-01`:`${a}-${String(m+1).padStart(2,'0')}`;
   const nomeM=k=>MESI[+k.slice(5,7)-1].slice(0,3);
-  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}<button class="btn chiaro piccolo" data-cal-vai="${mPrec}">‹ ${nomeM(mPrec)}</button><button class="btn chiaro piccolo" data-cal-vai="${mSucc}">${nomeM(mSucc)} ›</button>`;
+  const nav=`<span class="spazio"></span>${UI.calM!==oggi.slice(0,7)?`<button class="btn chiaro piccolo" data-cal-vai="${oggi.slice(0,7)}">oggi</button>`:''}`; // Paolo 2/1/2027: ‹ › ai lati del mese nel titolo
   const stato=UI.calM===oggi.slice(0,7)?['in corso','corso']:UI.calM<oggi.slice(0,7)?['concluso','ok']:['in arrivo','fut'];
-  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tq-mesi">${MESI[m-1]} ${a}</span><span class="tq-stato ${stato[1]}">${stato[0]}</span><span class="tb-scen" title="Come in Movimenti, qui vedi tutto: anche le fatture non ancora incassate">tutte le voci, anche le previste</span>${nav}</div>`;
+  const testa=`<div class="tq-testa"><h1>Calendario</h1><span class="tit-per"><button data-cal-vai="${mPrec}" title="${MESI[+mPrec.slice(5,7)-1]}">‹</button><span class="tit-periodo">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${a}</span><button data-cal-vai="${mSucc}" title="${MESI[+mSucc.slice(5,7)-1]}">›</button></span><span class="tq-stato ${stato[1]}">${stato[0]}</span><!-- Paolo 2/1/2027: meno scritte -->${nav}</div>`;
   // ---- sinistra: il mese ----
   const E=calEventi(`${a}-${mm}-01`,`${a}-${mm}-${giorni}`);
   const pill=x=>{const ic=x.tipo==='tas'?ico('fiscali'):x.tipo==='acc'||x.tipo==='accG'?ico('salvadanaio'):x.tipo==='ent'?ico('entrate'):'';
@@ -42,23 +42,22 @@ function renderCalendario(){
   const GS=['dom','lun','mar','mer','gio','ven','sab'];
   const dTxt=iso=>{const d=new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));return `${GS[d.getDay()]} ${d.getDate()} <small>${MESI3[d.getMonth()]}</small>`};
   const riga=(x,r)=>{const att=x.tipo==='acc'?`data-act="dafare" title="Si registra da Da fare"`:`data-vedi-mov="${x.m.id}" title="Clicca per aprire${x.ok?'':' e segnarla come fatta'}"`;
-    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>è passata: fatta?</em>':''}</b></button>`};
+    return `<button class="cl-r ${x.tipo==='accG'?'acc':x.tipo}${r?' rit':''}" ${att} style="--pc:${x.col}"><span class="d">${dTxt(x.data)}</span><i class="sw"></i><span class="t">${esc(x.det)}<small>${esc(x.sub)}${x.ok?' · fatta':''}</small></span><b class="${x.tipo==='ent'?'pos':''}">${x.tipo==='ent'?'+\u00a0':''}${euro(x.eur)}${x.tipo==='acc'?'<em class="az">registra →</em>':r?'<em>fatta?</em>':''}</b></button>`};
   // gruppi: da confermare, questa settimana, settimana prossima, poi per mese
   const dow=(o.getDay()+6)%7, finSett=fra(6-dow), finSett2=fra(13-dow);
   const grp=[];
-  if(rit.length) grp.push({h:'Da confermare',s:'previste con la data passata',cls:'rit',L:rit,r:1});
+  if(rit.length) grp.push({h:'Da confermare',s:'',cls:'rit',L:rit,r:1});
   const add=(h,f,s)=>{const L=F.filter(f);if(L.length)grp.push({h,s,L})};
-  add('Questa settimana',x=>x.data<=finSett,`fino a domenica ${+finSett.slice(8)}`);
+  add('Questa settimana',x=>x.data<=finSett,'');
   add('La settimana prossima',x=>x.data>finSett&&x.data<=finSett2,'');
   const visti=new Set();F.filter(x=>x.data>finSett2).forEach(x=>visti.add(x.data.slice(0,7)));
   [...visti].sort().forEach(k=>add(`${MESI[+k.slice(5,7)-1]}${+k.slice(0,4)!==o.getFullYear()?' '+k.slice(0,4):''}`,x=>x.data>finSett2&&x.data.slice(0,7)===k,''));
-  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?` · ${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
+  const lista=grp.map(gp=>`<div class="cl-ag-h ${gp.cls||''}">${gp.h}<small>${gp.s||''}${gp.L.length>1?`${gp.L.length} voci`:''}</small></div>${gp.L.map(x=>riga(x,gp.r)).join('')}`).join('')||'<p class="gr">Niente in programma nei prossimi due mesi.</p>';
   $('#main').innerHTML=`<div class="tq tb cl">${testa}
     <div class="tb-due">
-      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno<small>tasse, incassi, accantonamenti e spese</small></div>
+      <div class="tb-meta"><div class="tq-meta-t">${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} giorno per giorno</div>
         <section class="tq-p cl-mese"><div class="cl-g">${g}</div>${sotto}</section></div>
-      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>da oggi ai prossimi due mesi · clic per aprire</small></div>
-        <div class="tq-meta-t" style="font-size:var(--f-piccolo);margin:-4px 0 -6px"><small style="margin-left:0">nei prossimi 30 giorni</small></div>
+      <div class="tb-meta dx"><div class="tq-meta-t">Cosa ti aspetta<small>prossimi 30 giorni</small></div>
         ${kp}
         <section class="tq-p cl-ag"><div class="cl-ag-l">${lista}<div class="cl-ag-piu" hidden></div></div></section></div>
     </div></div>`;
@@ -81,7 +80,7 @@ function fitCal(){ // niente barre: nelle caselle e nella lista si vede quello c
   for(let i=R.length-1;i>=0;i--){if(R[i].getBoundingClientRect().bottom>lim2){R[i].hidden=true;if(R[i].classList.contains('cl-r'))n++}else break}
   // non lasciare un titolo di gruppo da solo in fondo
   for(let i=R.length-1;i>=0;i--){if(!R[i].hidden){if(R[i].classList.contains('cl-ag-h'))R[i].hidden=true;break}}
-  piu.textContent=`+ altre ${n} voci più avanti: le vedi spostando il calendario sui mesi dopo`;
+  piu.textContent=`+ altre ${n} voci`;
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-cal-vai]');if(v){UI.calM=v.dataset.calVai;salvaUI();renderCalendario();adattaTesti();return}

@@ -89,3 +89,25 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 .bl-mesi button.on{background:var(--giallo);color:var(--inchiostro);font-weight:700;box-shadow:none}
 .bl-mesi .bl-anno{grid-column:1/-1;text-transform:none;text-align:left;padding-left:8px;color:#a9c2ba}
 @media (max-height:860px){.bl-v{height:31px}.bl-gr{padding-top:10px}.bl-mesi button{height:21px}}
+/* Paolo 2/1/2027: niente fascia in alto su computer; anno nella barra laterale, cerca nella riga del titolo */
+body:not(.mob) #top.ba-via{display:none}
+.con-cerca{display:flex;align-items:center}
+#main .cerca-t{flex:none;order:99;margin:0 0 0 auto;height:34px;width:200px;text-transform:none;letter-spacing:0;font:500 var(--f-testo) var(--font);align-self:center}
+#main .con-cerca>.spazio+*,#main .con-cerca>.spazio~.cerca-t{margin-left:0}
+#main .con-cerca>*:not(.cerca-t):last-of-type{margin-right:12px}
+.cerca-t svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.cerca-t span{flex:1;text-align:left}
+.bl-marchio{padding-bottom:8px}
+.bl-anno{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-anno b{font:700 var(--f-medio)/1 var(--font-titoli);color:#fff}
+.bl-anno button{width:32px;height:30px;border:0;border-radius:8px;background:none;color:#eef3ee;font-size:18px;cursor:pointer}
+.bl-anno button:hover{background:rgba(255,255,255,.12)}
+.bl-base{display:flex;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-base button{flex:1;height:26px;border:0;border-radius:8px;background:none;color:#cfe0da;font:600 var(--f-piccolo) var(--font);cursor:pointer}
+.bl-base button.on{background:#eef3ee;color:#355b56}
+#main .cerca-t.stretto{width:34px;padding:0;justify-content:center}#main .cerca-t.stretto span,#main .cerca-t.stretto kbd{display:none}
+/* Paolo 2/1/2027: frecce ai lati del mese nel titolo (Movimenti, Calendario) */
+.tit-per{display:inline-flex;align-items:center;gap:4px;margin-left:12px}
+#main .tit-per>button{width:30px;height:30px;border:0;border-radius:50%;background:none;color:var(--inchiostro);font:600 22px/1 var(--font);cursor:pointer;padding:0 0 3px;text-transform:none}
+#main .tit-per>button:hover{background:rgba(0,0,0,.07)}
+.tq-testa .tit-per{margin-left:4px}.tq-testa .tit-per .tq-mesi{margin:0}

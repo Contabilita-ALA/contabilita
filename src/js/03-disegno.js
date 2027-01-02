@@ -3,7 +3,7 @@ const NAV={st:[],i:-1};
 const NAV_K=['pagina','mese','trim','annoConto'];
 function navTraccia(){const k=JSON.stringify(NAV_K.map(x=>UI[x]??''));if(NAV.st[NAV.i]===k)return;NAV.st=NAV.st.slice(0,NAV.i+1);NAV.st.push(k);if(NAV.st.length>80)NAV.st.shift();NAV.i=NAV.st.length-1}
 function navVai(d){const j=NAV.i+d;if(j<0||j>=NAV.st.length)return;NAV.i=j;JSON.parse(NAV.st[j]).forEach((v,n)=>UI[NAV_K[n]]=v);salvaUI();render();window.scrollTo(0,0)}
-function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
+function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.remove('chiusa');const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
 /* Testi che non ci stanno: prima si rimpicciolisce appena il carattere (fino all’88%, mai sotto 9,5 px), poi resta il "…" con il testo intero al passaggio del mouse */
 function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
@@ -70,7 +70,11 @@ function renderSide(){
   const att=sezioneDi(UI.pagina).id;
   const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${esc(z.nomeF?z.nomeF():z.nome)}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`+(z.id==='movimenti'?mesiBarra():'');
   $('#side').className='bl';
-  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
+  // Paolo 2/1/2027: niente fascia in alto; l'anno (e incassato/previsto nelle analisi) stanno nella barra laterale
+  const A=new Date().getFullYear(), analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(UI.pagina);
+  const anno=`<div class="bl-anno"><button data-act="anno-prec" title="Anno precedente">‹</button><b>${S.anno}</b><button data-act="anno-succ" title="Anno successivo">›</button></div>`
+    +(analisi?`<div class="bl-base" title="Su quale fatturato ${A} fare i conti"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato</button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto</button></div>`:'');
+  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>${anno}
    <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
    <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
    <div class="bl-stato"><span id="salvato"></span><span class="bl-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span></div></div>`;
@@ -98,18 +102,21 @@ function renderTop(){
     +(mov?`<span class="ba-seg"><button data-act="per-mese" class="${meseMov&&!/^q/.test(meseMov)?'on':''}">Mese</button><button data-act="per-anno" class="${!meseMov?'on':''}">Anno</button></span>`:'');
   const analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(p);
   const base=analisi?`<span class="ba-seg ba-base" title="Su quale fatturato ${A} fare i conti (accantonamento, Previsione, Conti e risparmi, Annuario)"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato<em> ${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</em></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto<em> ${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</em></button></span>`:'';
-  let n=0;try{n=datiDaFare().n}catch(e){}
-  $('#top').className='ba';
-  $('#top').innerHTML=`<button class="ba-ico" data-act="menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
-    <span class="ba-nav"><button class="ba-ico" data-act="nav-indietro" title="Indietro" ${NAV.i>0?'':'disabled'}>←</button><button class="ba-ico" data-act="nav-avanti" title="Avanti" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
-    ${per}${schede}
-    <button class="ba-cerca" data-act="comandi" title="Cerca movimenti e fatture, apri pagine, avvia azioni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca o scrivi un comando</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
-    <span class="spazio"></span>${base}
-    ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
-    <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
-    ${p==='home'?'':`<button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
-    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`}`; // Paolo 2/1/2027: in Panoramica c'è la colonna Segna
+  // Paolo 2/1/2027: tolta la fascia in alto (menu, periodo, Da fare, Fattura, + Movimento); il cerca sta nella riga del titolo
+  $('#top').className='ba-via';$('#top').innerHTML='';
+  cercaNelTitolo();
   renderSalvato();
+}
+function cercaNelTitolo(){
+  const main=$('#main');if(!main||document.body.classList.contains('mob'))return;
+  if(!cercaNelTitolo.oss){cercaNelTitolo.oss=new MutationObserver(()=>cercaNelTitolo());cercaNelTitolo.oss.observe(main,{childList:true})}
+  const h=main.querySelector('h1');if(!h)return;const riga=h.classList.contains('tit-mov')?h:h.parentElement;
+  if(riga.querySelector(':scope>#cerca-t'))return;const vecchio=$('#cerca-t');if(vecchio)vecchio.remove();
+  const c=document.createElement('button');c.id='cerca-t';c.type='button';c.className='ba-cerca cerca-t';c.dataset.act='comandi';c.title='Cerca movimenti e fatture, apri pagine, avvia azioni';
+  c.innerHTML=`<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd>`;
+  riga.classList.add('con-cerca');riga.appendChild(c);
+  // riga del titolo già piena (es. Radames): resta solo la lente
+  const a=()=>{c.classList.remove('stretto');if(Math.abs(c.getBoundingClientRect().top+c.offsetHeight/2-(h.getBoundingClientRect().top+h.offsetHeight/2))>12)c.classList.add('stretto')};a();requestAnimationFrame(a);
 }
 function renderSalvato(){
   const el=$('#salvato');if(!el)return;

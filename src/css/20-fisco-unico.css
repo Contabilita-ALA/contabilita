@@ -39,3 +39,32 @@
 @media (max-width:1100px){.fs-due{grid-template-columns:1fr}.tq.fsc{height:auto}}
 @media (max-height:700px){.tq.fsc{height:auto}.fs-tab{grid-auto-rows:auto}}
 .fs-acc>em b.no{color:var(--rosso)}.fs-acc>em b.ok{color:var(--verde)}
+/* Paolo 2/1/2027: "Il <anno>" in un riquadro solo: in cima il totale e tre tessere, sotto le specifiche */
+.fs-p-anno{flex:1 1 auto}
+.fs-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:4px}
+.fs-k{background:color-mix(in srgb,var(--c,var(--grigino)) 40%,var(--panna));border-radius:var(--r-mid);padding:5px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.fs-k>small{font-size:var(--f-piccolo);font-weight:700;white-space:nowrap}
+.fs-k>b{font:700 var(--f-medio)/1.25 var(--font-titoli);white-space:nowrap}
+.fs-k>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-sub{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);padding:6px 8px 0}
+.fs-sub .fi-q{width:11px;height:11px}.fs-sub>span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+/* Paolo 2/1/2027 "ricalibra gli spazi": righe della stessa altezza in tutte le tabelle a sinistra (flex-grow = numero di righe), tessere uguali, stacchi uguali */
+.fs-sx>.fs-p{flex-shrink:1;flex-basis:auto}
+.fs-sx .fs-tab{flex-shrink:1;flex-basis:0;min-height:0}
+.fs-kpi,.fs-asp{margin:2px 0 8px}
+.fs-k,.fs-va,.fs-acc{height:60px;box-sizing:border-box;padding:6px 12px;overflow:hidden}
+.fs-sub{padding:8px 8px 2px}
+.fs-p-anno .fs-sub:first-of-type{padding-top:2px}
+.fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
+/* Paolo 2/1/2027: volume e accantonamento in una striscia bassa */
+.fs-p-asp .fs-asp{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.fs-p-asp .fs-va,.fs-p-asp .fs-acc{height:auto;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:4px 12px;white-space:nowrap}
+.fs-p-asp .fs-va>em{margin-left:auto}
+.fs-p-asp .fs-va>b .fi-in{width:110px}
+.fs-p-asp .fs-acc .fi-bar{flex:1;min-width:30px;margin:0;height:8px}
+.fs-p-asp .fs-acc>b{font:700 var(--f-testo) var(--font-titoli)}
+.fs-p-asp .fs-acc>em{flex:none}
+.fs-p-asp .fs-asp{grid-template-columns:auto minmax(0,1fr)}
+.fs-p-asp .fs-va>em{margin-left:0}.fs-dp{font-style:normal}
+.fs-p-asp .fs-acc .fi-bar{display:none}.fs-p-asp .fs-acc>b{margin-left:auto}
+.fs-p-asp .fs-va>small,.fs-p-asp .fs-acc>small{font-size:var(--f-piccolo);font-weight:700}

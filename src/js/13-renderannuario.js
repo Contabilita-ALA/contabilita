@@ -2,12 +2,21 @@ function annuarioTab(){ // Paolo 25/12: l'Annuario è la metà destra del Riepil
   const oggi=new Date().getFullYear(), F=S.fiscale||{}, C=crescitaMinimi(oggi), va=acVaSel(oggi);
   let va27=0;try{va27=datiPrevisione(oggi,pvVaX(oggi+1)).va||0}catch(e){}
   C.daPrev=va27>0.5;
-  FIS_OVR={va:{[oggi]:va,[oggi+1]:C.daPrev?va27:va},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
-  try{return annuarioTab0(C)}finally{FIS_OVR=null}
+  // Paolo 2/1/2027: a inizio anno la Previsione dell'anno dopo è ancora vuota e l'incassato è quasi zero:
+  // la stima usa allora il volume della Previsione dell'anno in corso (fatta sull'anno prima), poi il volume dell'anno prima
+  let vaBase=va;C.base='cor';
+  if(!C.daPrev&&va<0.5){let vp=0;try{vp=datiPrevisione(oggi-1,pvVaX(oggi)).va||0}catch(e){}
+    if(vp>0.5){vaBase=vp;C.base='prevCor'}else{const P=fiscoAnno(oggi-1);if(P&&P.va>0.5){vaBase=P.va;C.base='prima'}}}
+  // anno in corso ancora senza fatture: la colonna mostra la stima (e lo dice)
+  C.corStima=va<0.5&&C.base!=='cor';
+  // l'anno dopo non esiste ancora nei dati fiscali: colonna di stima provvisoria, copiata dall'anno in corso (non salvata)
+  const finto=!F[oggi+1]&&F[oggi];if(finto)S.fiscale[oggi+1]={...F[oggi],va:null,vaPrev:null,o:{stima:1},daAgg:false};
+  FIS_OVR={va:{[oggi]:C.corStima?vaBase:va,[oggi+1]:C.daPrev?va27:vaBase},min:F[oggi+1]&&(F[oggi+1].o||{}).stima?{[oggi+1]:1+C.g}:{}};
+  try{return annuarioTab0(C)}finally{FIS_OVR=null;if(finto)delete S.fiscale[oggi+1]}
 }
 function annuarioTab0(CM){
   const oggi=new Date().getFullYear();
-  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&Z.va>0.5);
+  const AA=Object.keys(S.fiscale||{}).map(Number).filter(y=>y<=oggi).sort((x,y)=>x-y).map(y=>fiscoAnno(y)).filter(Z=>Z&&(Z.va>0.5||Z.a===oggi)); // l'anno in corso c'è sempre, anche a gennaio
   const Z27=AA.some(Z=>Z.a===oggi)?fiscoAnno(oggi+1):null;
   if(!AA.length)return '<p class="fi-nota">Non ci sono ancora anni con il volume d\'affari.</p>';
   const pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
@@ -50,15 +59,18 @@ function annuarioTab0(CM){
   const acVaSel0=b=>{const VF=vaFatture(oggi);return b==='prev'?pvVaPrev(oggi):VF?VF.inc:0};
   const AT=[...(Z27?[Z27]:[]),...AA.slice().reverse()];
   const pcG=v=>numIt(Math.round(v*1000)/10).replace(/0$/,'').replace(/,$/,'');
-  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
+  const tit27=Z27?`Stima: ${CM.daPrev?`volume d'affari dalle entrate della Previsione anno prossimo`:(CM.base==='prevCor'?`nella Previsione ${oggi+1} non ci sono ancora entrate: volume d'affari della Previsione ${oggi}`:CM.base==='prima'?`volume d'affari uguale al ${oggi-1}`:`nella Previsione anno prossimo non ci sono ancora entrate ${oggi+1}: volume d'affari uguale al ${oggi}`)}; minimi Inarcassa ${CM.g?`+${pcG(CM.g)}% (media degli aumenti ${CM.da}–${CM.a})`:'come il '+oggi}; aliquote del ${oggi+1} come nel Riepilogo fiscale`:'';
   const tab=`<div class="ac-scroll" onscroll="this.classList.toggle('mosso',this.scrollLeft>0)"><div class="ac-tab" style="--ny:${AT.length}">
-    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
+    <div class="r hh"><span>importi in €</span>${AT.map(Z=>`<span class="n y ${Z.a===oggi?'cor':Z.a>oggi?'fut':''}${Z.a===S.anno?' sel':''}" data-fis-anno="${Z.a}" title="${Z.a>oggi?esc(tit27)+' · ':''}Mostra a sinistra il ${Z.a}"><b>${Z.a}</b>${Z.a===oggi?`<small>${CM.corStima?'stima':pvBase()==='prev'?'previsto':'incassato'}</small>`:Z.a>oggi?`<small>${CM.daPrev?'dalla Previsione':CM.base==='prevCor'?'Previsione '+oggi:CM.base==='prima'?'volume come '+(oggi-1):'volume come '+oggi}${CM.g?' · minimi +'+pcG(CM.g)+'%':''}</small>`:''}</span>`).join('')}</div>
     ${righe.map(r=>r[0]==='h'?`<div class="sez"><span>${r[1]}</span></div>`:`<div class="r ${r[0]}" ${(r[3]||{}).k?`style="--c:${r[3].k}"`:''}><span class="nm">${(r[3]||{}).q?fq(r[3].q):''}${(r[3]||{}).cod?`<i class="cod">${r[3].cod}</i>`:''}${r[1]}${(r[3]||{}).nota?`<small>${r[3].nota}</small>`:''}</span>${AT.map(Z=>cella(r,Z)).join('')}</div>`).join('')}
   </div></div>`;
   return tab;
 }
 function renderFiscale(){
   const a=S.anno;let X=fiscoAnno(a);
+  // Paolo 2/1/2027: finché l'anno non ha fatture, si parte dagli importi della Previsione di quell'anno
+  let vpA=0;try{vpA=datiPrevisione(a-1,pvVaX(a)).va||0}catch(e){}
+  const daPrevA=!!X&&!X.VF&&X.va<0.5&&vpA>0.5;if(daPrevA)X=fiscoAnno(a,0,vpA);
   if(!X){$('#main').innerHTML=fisPagina(a,`<section class="tq-p"><p>Mancano i dati fiscali del ${a}: le rate minime di Inarcassa e le aliquote.</p><p><button class="btn" data-fis-crea="${a}">Crea il ${a} con le cifre del ${a-1}</button></p></section>`,'');return}
   const d=X.d, P=fiscoAnno(a-1), N=fiscoAnno(a+1)||X, pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
   let O=X.VF?fiscoAnno(a,0,X.VF.inc):X; // ad oggi: solo le fatture incassate (il forfettario conta gli incassi)
@@ -69,7 +81,7 @@ function renderFiscale(){
   const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&isAcc(x)).reduce((s,x)=>s+x.eur,0);
   const percAcc=S.impostazioni.accantonamento[a]??0.25, percDopo=S.impostazioni.accantonamento[a+1];
   // scenario: volume d'affari previsto (si può cambiare)
-  const vaPrev=d.vaPrev!=null?+d.vaPrev:(fiscoAnno(a)||X).va, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
+  const va0=(fiscoAnno(a)||X).va, vaPrev=d.vaPrev!=null?+d.vaPrev:va0>0.5?va0:vpA, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF||vaInc<0.5?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
   const dopo=[['sogg',N.sm,'minimi '+(a+1)],['integr',N.im,'minimi '+(a+1)],['mat',N.mt,'minimi '+(a+1)],...(Y.rate>1?[]:[['sogg',Y.congS,'conguaglio '+a],['integr',Y.congI,'conguaglio '+a]]),['saldo',Y.saldo,'giugno '+(a+1)],['acconti',Y.imposta,'giugno e novembre '+(a+1)]];
   const totDopo=dopo.reduce((s,x)=>s+x[1],0), serve=lordoY?totDopo/lordoY:0, extraAcc=Math.max(0,spostato-accOggi), accY=(!inPrev&&X.VF?accOggi:d.vaPrev!=null?lordoY*percAcc:accPrev)+extraAcc, copre=totDopo?accY/totDopo:0;
   const inp=(k,v,tip,cls)=>`<input class="fi-in ${cls||''}" data-fis="${k}" value="${numIt(v)}" inputmode="decimal" title="${esc(tip||'')}">`;
@@ -79,7 +91,7 @@ function renderFiscale(){
   // Paolo 25/12: una pagina sola. A sinistra Inarcassa, Stato e Cosa ti aspetta (condensati), a destra l'Annuario.
   // Inarcassa dell'anno: una riga per voce
   const rI=(k,al,k1,k2,min,cg,tip)=>`<div class="r" style="--c:${FIS_COL[k]}" title="${esc(tip||'')}"><span class="nm">${fq(k)}${nome(k)}</span><span class="n gr">${al}</span><span class="n" title="rata I ${euro(+d[k1]||0)} + rata II ${euro(+d[k2]||0)}">${euro(min)}</span>${cg==null?'<span class="n gr">—</span>':`<span class="n">${euro(cg)}</span>`}<span class="n fo">${euro(min+(cg||0))}</span></div>`;
-  const inar=`<div class="fs-tab fs-in5">
+  const inar=`<div class="fs-tab fs-in5" style="flex-grow:5">
       <div class="r h"><span></span><span class="n">aliquota</span><span class="n">minimi ${a}</span><span class="n">conguaglio</span><span class="n">totale</span></div>
       ${rI('sogg',pc(d.aS),'s1','s2',X.sm,O.congS,`${pc(d.aS)} del reddito professionale (${euro(O.red)}) meno i minimi`)}
       ${rI('integr','4%','i1','i2',X.im,O.congI,`4% del volume d'affari (${euro(O.va)}) meno i minimi`)}
@@ -88,7 +100,7 @@ function renderFiscale(){
     </div>`;
   // Stato: righe della dichiarazione (gli F24 sono in Cosa ti aspetta)
   const lm=(cod,nm,v,o={})=>`<div class="r ${o.cls||''}" ${o.k?`style="--c:${FIS_COL[o.k]}"`:''} ${o.tip?`title="${esc(o.tip)}"`:''}><span class="nm">${cod?`<i class="cod">${cod}</i>`:'<i class="cod vuoto"></i>'}${nm}${o.nota?`<small>${o.nota}</small>`:''}</span><span class="n">${o.txt??euro(v)}</span></div>`;
-  const stato=`<div class="fs-tab fs-st">
+  const stato=`<div class="fs-tab fs-st" style="flex-grow:6">
       ${lm('LM034','Reddito lordo',O.red,{nota:pc(S.impostazioni.aliquote.reddito||0.78)+" del volume d'affari "+euro(O.va)})}
       ${lm('LM035','Contributi previdenziali',O.lm035,{nota:'Inarcassa pagata nel '+a,tip:X.d.o.lm035!=null?'Scritto a mano (come nel foglio)':`Soggettivi minimi ${euro(X.sm)} + maternità ${euro(X.mt)} + conguaglio soggettivo del ${a-1} ${euro(P?P.congS:0)}`})}
       ${lm('LM036','Reddito netto',O.lm036,{nota:'aliquota '+pc(d.aI)})}
@@ -102,21 +114,27 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'= fatture incassate a oggi':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:`= tutte le fatture del ${a}`}</em></div>
-      <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
-        <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
-        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
+      <div class="fs-va"><small>Volume ${a}</small><b>${!inPrev&&X.VF&&vaInc>0.5?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF&&vaInc>0.5?'':d.vaPrev==null&&va0<0.5&&vpA>0.5?`<i class="fs-dp" title="Finché nel ${a} non ci sono fatture incassate, parte dalla Previsione ${a}">dalla Previsione</i>`:d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
+      <div class="fs-acc ${copre>=0.995?'ok':'no'}" title="copre ${Math.round(copre*100)}% · servirebbe il ${pc(Math.ceil(serve*1000)/1000)}"><small>Accantonamento ${pc(percAcc)}</small><div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div><b>${euro(accY)}</b>
+        <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`}</em></div>
     </div>
-    <div class="fs-tab fs-mesi">
+    <div class="fs-tab fs-mesi" style="flex-grow:7">
       <div class="r h"><span></span>${M4.map(m=>`<span class="n">${m}</span>`).join('')}<span class="n">totale</span></div>
       ${vociA.map(([k,nm,v])=>`<div class="r"><span class="nm">${fq(k)}${nm}</span>${v.map(cel).join('')}<span class="n fo">${euro(v.reduce((s,x)=>s+x,0))}</span></div>`).join('')}
       <div class="r tot"><span class="nm">Totale del mese</span>${totM.map(v=>`<span class="n">${euro(v)}</span>`).join('')}<span class="n">${euro(totDopo)}</span></div>
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-in"><h3>${fq('sogg')} Inarcassa ${a}<small>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`} · minimi nel ${a} · conguaglio nel ${a+1}</small></h3>${inar}</section>
-      <section class="tq-p fs-p fs-p-st"><h3>${fq('imposta')} Stato · imposta sostitutiva<small>si paga con gli F24 del ${a+1}</small></h3>${stato}</section>
-      <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
+      <section class="tq-p fs-p fs-p-anno" style="flex-grow:11"><h3>${ico('calendario')} Il ${a}<small class="fx-tot-h">in tutto <b>${euro(O.inarcassa+O.imposta)}</b></small></h3>
+        <div class="fs-kpi">
+          <div class="fs-k" style="--c:${FIS_COL.sogg}"><small>Inarcassa</small><b>${euro(O.inarcassa)}</b><em title="minimi ${euro(X.minimi)} + conguaglio ${euro(O.cong)}">minimi e conguaglio</em></div>
+          <div class="fs-k" style="--c:${FIS_COL.imposta}"><small>Imposta sostitutiva</small><b>${euro(O.imposta)}</b><em>${O.saldo>=0?'a debito':'a credito'} ${euro(Math.abs(O.saldo))}</em></div>
+          <div class="fs-k"><small>Sul volume d'affari</small><b>${O.va?pc(Math.round((O.inarcassa+O.imposta)/O.va*1000)/1000):'—'}</b><em>volume ${euro(O.va)}</em></div>
+        </div>
+        <div class="fs-sub">${fq('sogg')} Inarcassa ${a}<span>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</span></div>${inar}
+        <div class="fs-sub">${fq('imposta')} Stato · imposta sostitutiva</div>${stato}
+      </section>
+      <section class="tq-p fs-p fs-p-asp" style="flex-grow:7"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
   const sc=$('.ac-scroll');if(sc&&sc.scrollWidth>sc.clientWidth+1)$('.ac-scorri').hidden=false;
@@ -124,9 +142,9 @@ function renderFiscale(){
 function fisPagina(a,sx,conf){
   const oggi=new Date().getFullYear();
   return `<div class="tq fsc">
-    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1><span class="tq-conf">${conf}</span></div>
+    <div class="tq-testa"><h1>Riepilogo fiscale ${a}</h1></div>
     <div class="fs-due">${sx}
-      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima">clicca un anno per vederlo a sinistra<span class="ac-scorri" hidden> · scorri a destra →</span></small></h3>${annuarioTab()}</section>
+      <section class="tq-p fs-ann"><h3>${ico('anno')} Annuario contributi<small title="Per competenza · il ${oggi+1} è una stima · clicca un anno per vederlo a sinistra"><span class="ac-scorri" hidden>scorri a destra →</span></small></h3>${annuarioTab()}</section>
     </div></div>`;
 }
 /* Paolo 19/11: il Revolut del prossimo anno parte da quello che c'è davvero oggi sul conto,
