@@ -151,6 +151,7 @@ document.addEventListener('click',e=>{
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
     case 'per-prec':periodoPasso(-1);break;
+    case 'anno-prec':case 'anno-succ':{const d=act==='anno-prec'?-1:1,an=anniDisponibili(),x=S.anno+d;if(!an.includes(x)){if(x>an[an.length-1])apriNuovoAnno(x);break}S.anno=x;HM=null;salva();render();toast('Stai lavorando sul '+S.anno);break}
     case 'ma-aggiungi':maAggiungi();break;
     case 'per-succ':periodoPasso(1);break;
     case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}

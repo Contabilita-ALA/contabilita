@@ -40,7 +40,7 @@ function renderRadames(){
   const tot=k=>D.reduce((s,x)=>s+x[k],0), emesse=D.filter(x=>x.f).length;
   $('#main').innerHTML=`<div class="tq rd rd4">
     <div class="tq-testa"><h1>Radames ${a}</h1>
-      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}<span class="rd-tool-a">1 clic ½ · 2 clic intera · 3 clic togli</span></div>
+      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}</div><!-- Paolo 2/1/2027: la spiegazione dei clic resta nel suggerimento -->
       <span class="spazio"></span>
       <div class="rd-sum"><span>½ giornata <label class="rd-in sm">€<input data-rad-mezza inputmode="decimal" value="${numIt(R0.mezza)}" title="Valore di una mezza giornata (vale per tutto il ${a})"></label></span><span><b class="neg">${tot('netteM')}</b> mezze scalate (− ${euro(tot('ded')).replace(/,00$/,'')})</span><span title="Di cui lavorate di sabato, domenica o festivi: ${tot('lav')}, recuperano altrettante assenze"><b class="pos">${tot('comp')}</b> compensate</span><span>anno <b>${euro(tot('da')).replace(/,00$/,'')}</b> · ${emesse}/4 fatture</span></div>
     </div>

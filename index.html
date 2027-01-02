@@ -3688,6 +3688,23 @@ kbd{font:600 10px/16px var(--font);color:inherit;opacity:.7;border:1px solid cur
 .bl-mesi button.on{background:var(--giallo);color:var(--inchiostro);font-weight:700;box-shadow:none}
 .bl-mesi .bl-anno{grid-column:1/-1;text-transform:none;text-align:left;padding-left:8px;color:#a9c2ba}
 @media (max-height:860px){.bl-v{height:31px}.bl-gr{padding-top:10px}.bl-mesi button{height:21px}}
+/* Paolo 2/1/2027: niente fascia in alto su computer; anno nella barra laterale, cerca nella riga del titolo */
+body:not(.mob) #top.ba-via{display:none}
+.con-cerca{display:flex;align-items:center}
+#main .cerca-t{flex:none;order:99;margin:0 0 0 auto;height:34px;width:200px;text-transform:none;letter-spacing:0;font:500 var(--f-testo) var(--font);align-self:center}
+#main .con-cerca>.spazio+*,#main .con-cerca>.spazio~.cerca-t{margin-left:0}
+#main .con-cerca>*:not(.cerca-t):last-of-type{margin-right:12px}
+.cerca-t svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.cerca-t span{flex:1;text-align:left}
+.bl-marchio{padding-bottom:8px}
+.bl-anno{display:flex;align-items:center;justify-content:space-between;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-anno b{font:700 var(--f-medio)/1 var(--font-titoli);color:#fff}
+.bl-anno button{width:32px;height:30px;border:0;border-radius:8px;background:none;color:#eef3ee;font-size:18px;cursor:pointer}
+.bl-anno button:hover{background:rgba(255,255,255,.12)}
+.bl-base{display:flex;margin:0 4px 6px;padding:2px;border-radius:10px;background:rgba(255,255,255,.08)}
+.bl-base button{flex:1;height:26px;border:0;border-radius:8px;background:none;color:#cfe0da;font:600 var(--f-piccolo) var(--font);cursor:pointer}
+.bl-base button.on{background:#eef3ee;color:#355b56}
+#main .cerca-t.stretto{width:34px;padding:0;justify-content:center}#main .cerca-t.stretto span,#main .cerca-t.stretto kbd{display:none}
 
 /* ===== Panoramica (revisione 18/12/2026) =====
    Filetto scuro in testa a ogni sezione, niente riquadri; una cifra principale per blocco; tutto in una schermata. */
@@ -4838,7 +4855,7 @@ const NAV={st:[],i:-1};
 const NAV_K=['pagina','mese','trim','annoConto'];
 function navTraccia(){const k=JSON.stringify(NAV_K.map(x=>UI[x]??''));if(NAV.st[NAV.i]===k)return;NAV.st=NAV.st.slice(0,NAV.i+1);NAV.st.push(k);if(NAV.st.length>80)NAV.st.shift();NAV.i=NAV.st.length-1}
 function navVai(d){const j=NAV.i+d;if(j<0||j>=NAV.st.length)return;NAV.i=j;JSON.parse(NAV.st[j]).forEach((v,n)=>UI[NAV_K[n]]=v);salvaUI();render();window.scrollTo(0,0)}
-function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.toggle('chiusa',!!UI.sideChiusa&&innerWidth>900);const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
+function render(){scalaGriglia();annoVisto=S.anno;navTraccia();try{aggiornaAutoFisc()}catch(e){}try{if(rinumeraFatture())salva()}catch(e){}document.querySelector('.app').classList.remove('chiusa');const cc=S.conti.find(c=>c.tipo==='cointestato');document.documentElement.style.setProperty('--coi',cc&&cc.colore||'#b8d8c4');chiudiGruppiEntrando();renderSide();renderTop();renderAvviso();renderPagina();adattaLarghezza();misuraTesta();adattaTesti();piediConti();if(UI.pagina==='anno'||(UI.pagina==='previsione'&&(UI.prevVista||'tabella')==='tabella'))requestAnimationFrame(()=>adattaGruppi(UI.pagina));}
 /* Testi che non ci stanno: prima si rimpicciolisce appena il carattere (fino all’88%, mai sotto 9,5 px), poi resta il "…" con il testo intero al passaggio del mouse */
 function adattaTesti(root){
   const box=root||document.querySelector('#main'); if(!box) return;
@@ -4905,7 +4922,11 @@ function renderSide(){
   const att=sezioneDi(UI.pagina).id;
   const voce=z=>`<a data-sez="${z.id}" class="bl-v ${att===z.id?'on':''}">${svgSide(z.ico)}<span>${esc(z.nomeF?z.nomeF():z.nome)}</span><kbd title="G poi ${TASTI_SEZ[z.id]}">${TASTI_SEZ[z.id]}</kbd></a>`+(z.id==='movimenti'?mesiBarra():'');
   $('#side').className='bl';
-  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>
+  // Paolo 2/1/2027: niente fascia in alto; l'anno (e incassato/previsto nelle analisi) stanno nella barra laterale
+  const A=new Date().getFullYear(), analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(UI.pagina);
+  const anno=`<div class="bl-anno"><button data-act="anno-prec" title="Anno precedente">‹</button><b>${S.anno}</b><button data-act="anno-succ" title="Anno successivo">›</button></div>`
+    +(analisi?`<div class="bl-base" title="Su quale fatturato ${A} fare i conti"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato</button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto</button></div>`:'');
+  $('#side').innerHTML=`<div class="bl-marchio">Contabilità</div>${anno}
    <div class="bl-corpo">${SEZIONI.map(z=>(z.gruppo?`<div class="bl-gr">${z.gruppo}</div>`:'')+voce(z)).join('')}</div>
    <div class="bl-fondo"><a data-pag="impostazioni" class="bl-v ${UI.pagina==='impostazioni'?'on':''}">${svgSide('impostazioni')}<span>Impostazioni</span></a>
    <div class="bl-stato"><span id="salvato"></span><span class="bl-ver">v${APP_VER} ${location.protocol==='file:'?'locale':'web'}</span></div></div>`;
@@ -4933,18 +4954,21 @@ function renderTop(){
     +(mov?`<span class="ba-seg"><button data-act="per-mese" class="${meseMov&&!/^q/.test(meseMov)?'on':''}">Mese</button><button data-act="per-anno" class="${!meseMov?'on':''}">Anno</button></span>`:'');
   const analisi=['anno','trimestre','previsione','fiscale','annuario','conti'].includes(p);
   const base=analisi?`<span class="ba-seg ba-base" title="Su quale fatturato ${A} fare i conti (accantonamento, Previsione, Conti e risparmi, Annuario)"><button data-cr-base="eff" class="${pvBase()==='eff'?'on':''}">incassato<em> ${euro(pvVaEff(A)).replace(/,\d\d$/,'')}</em></button><button data-cr-base="prev" class="${pvBase()==='prev'?'on':''}">previsto<em> ${euro(pvVaPrev(A)).replace(/,\d\d$/,'')}</em></button></span>`:'';
-  let n=0;try{n=datiDaFare().n}catch(e){}
-  $('#top').className='ba';
-  $('#top').innerHTML=`<button class="ba-ico" data-act="menu" title="${UI.sideChiusa?'Apri':'Chiudi'} la barra laterale">☰</button>
-    <span class="ba-nav"><button class="ba-ico" data-act="nav-indietro" title="Indietro" ${NAV.i>0?'':'disabled'}>←</button><button class="ba-ico" data-act="nav-avanti" title="Avanti" ${NAV.i<NAV.st.length-1?'':'disabled'}>→</button></span>
-    ${per}${schede}
-    <button class="ba-cerca" data-act="comandi" title="Cerca movimenti e fatture, apri pagine, avvia azioni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca o scrivi un comando</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd></button>
-    <span class="spazio"></span>${base}
-    ${p==='home'?`<button class="ba-btn" data-act="posso" title="Dimmi quanto costa e ti dico se ci sta nello stipendio di questo mese">Posso permettermelo?</button>`:''}
-    <button class="ba-btn ${n?'ba-avv':''}" data-act="dafare" title="Accantonamento sul Revolut, conto cointestato e deposito">Da fare${n?`<i>${n}</i>`:''}</button>
-    ${p==='home'?'':`<button class="ba-btn" data-act="nuova-fattura" title="Nuova fattura (F)">Fattura <kbd>F</kbd></button>
-    <button class="ba-btn ba-prim" data-act="nuova-spesa" title="Nuovo movimento (N)">+ Movimento <kbd>N</kbd></button>`}`; // Paolo 2/1/2027: in Panoramica c'è la colonna Segna
+  // Paolo 2/1/2027: tolta la fascia in alto (menu, periodo, Da fare, Fattura, + Movimento); il cerca sta nella riga del titolo
+  $('#top').className='ba-via';$('#top').innerHTML='';
+  cercaNelTitolo();
   renderSalvato();
+}
+function cercaNelTitolo(){
+  const main=$('#main');if(!main||document.body.classList.contains('mob'))return;
+  if(!cercaNelTitolo.oss){cercaNelTitolo.oss=new MutationObserver(()=>cercaNelTitolo());cercaNelTitolo.oss.observe(main,{childList:true})}
+  const h=main.querySelector('h1');if(!h)return;const riga=h.classList.contains('tit-mov')?h:h.parentElement;
+  if(riga.querySelector(':scope>#cerca-t'))return;const vecchio=$('#cerca-t');if(vecchio)vecchio.remove();
+  const c=document.createElement('button');c.id='cerca-t';c.type='button';c.className='ba-cerca cerca-t';c.dataset.act='comandi';c.title='Cerca movimenti e fatture, apri pagine, avvia azioni';
+  c.innerHTML=`<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4"/></svg><span>Cerca</span><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd>`;
+  riga.classList.add('con-cerca');riga.appendChild(c);
+  // riga del titolo già piena (es. Radames): resta solo la lente
+  const a=()=>{c.classList.remove('stretto');if(Math.abs(c.getBoundingClientRect().top+c.offsetHeight/2-(h.getBoundingClientRect().top+h.offsetHeight/2))>12)c.classList.add('stretto')};a();requestAnimationFrame(a);
 }
 function renderSalvato(){
   const el=$('#salvato');if(!el)return;
@@ -5638,7 +5662,7 @@ function renderRadames(){
   const tot=k=>D.reduce((s,x)=>s+x[k],0), emesse=D.filter(x=>x.f).length;
   $('#main').innerHTML=`<div class="tq rd rd4">
     <div class="tq-testa"><h1>Radames ${a}</h1>
-      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}<span class="rd-tool-a">1 clic ½ · 2 clic intera · 3 clic togli</span></div>
+      <div class="rd-tool" title="Scegli cosa segnare, poi clicca i giorni: 1 clic mezza giornata, 2 clic giornata intera, 3 clic la togli. I giorni con il numero romano contano in un altro trimestre: il confine si sceglie in cima a ogni trimestre (dal … al …).">${strumenti}</div><!-- Paolo 2/1/2027: la spiegazione dei clic resta nel suggerimento -->
       <span class="spazio"></span>
       <div class="rd-sum"><span>½ giornata <label class="rd-in sm">€<input data-rad-mezza inputmode="decimal" value="${numIt(R0.mezza)}" title="Valore di una mezza giornata (vale per tutto il ${a})"></label></span><span><b class="neg">${tot('netteM')}</b> mezze scalate (− ${euro(tot('ded')).replace(/,00$/,'')})</span><span title="Di cui lavorate di sabato, domenica o festivi: ${tot('lav')}, recuperano altrettante assenze"><b class="pos">${tot('comp')}</b> compensate</span><span>anno <b>${euro(tot('da')).replace(/,00$/,'')}</b> · ${emesse}/4 fatture</span></div>
     </div>
@@ -8421,6 +8445,7 @@ document.addEventListener('click',e=>{
     case 'menu':if(innerWidth>900){UI.sideChiusa=!UI.sideChiusa;salvaUI();render();window.dispatchEvent(new Event('resize'))}else $('#side').classList.toggle('aperto');break;
     case 'nav-indietro':navVai(-1);break;
     case 'per-prec':periodoPasso(-1);break;
+    case 'anno-prec':case 'anno-succ':{const d=act==='anno-prec'?-1:1,an=anniDisponibili(),x=S.anno+d;if(!an.includes(x)){if(x>an[an.length-1])apriNuovoAnno(x);break}S.anno=x;HM=null;salva();render();toast('Stai lavorando sul '+S.anno);break}
     case 'ma-aggiungi':maAggiungi();break;
     case 'per-succ':periodoPasso(1);break;
     case 'per-mese':{const o=new Date();UI.mese=String(o.getFullYear()===S.anno?o.getMonth()+1:1);salvaUI();render();break}
