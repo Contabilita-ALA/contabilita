@@ -6,6 +6,7 @@ function renderTabella(){
   if(MOV_ED!==null)setTimeout(()=>{const tr=trMov(MOV_ED);if(!tr)MOV_ED=null;else if(!tr.contains(document.activeElement))chiudiRigaMov()},0); // ridisegnata durante la modifica: si richiude se il fuoco è altrove
 }
 function renderTotali(){
+  if(!$('#totali'))return;
   const r=filtrati().filter(m=>!m.giro);
   const usc=r.filter(m=>m.eur>0).reduce((a,m)=>a+m.eur,0), ent=-r.filter(m=>m.eur<0).reduce((a,m)=>a+m.eur,0);
   const usP=r.filter(m=>m.eur>0&&m.ok).reduce((a,m)=>a+m.eur,0);
