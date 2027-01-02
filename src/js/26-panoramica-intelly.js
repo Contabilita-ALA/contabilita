@@ -37,7 +37,8 @@ function renderPanoramica(){
       <strong class="pd-qq">Quanto posso ancora spendere?</strong><b class="pn-big pn-hero ${resta<-0.5?'neg':''}">${e0(resta)}</b>
       <div class="pd-sts">${st('','1 · Dallo stipendio',dS-uS,`stipendio € ${n0(P.stip+rimb)} − fisse € ${n0(P.fisse)}`,uS,dS,`usati € ${n0(uS)} di € ${n0(dS)}`)}
       ${st('ris','2 · Poi dai risparmi',ext-uR,'li tocchi quando lo stipendio è finito',uR,ext,ext<0.5&&uR>0.5?`fuori budget: € ${n0(uR)} presi dai risparmi`:uR>0.5?`usati € ${n0(uR)} di € ${n0(ext)}`:`€ ${n0(ext)}, non ancora toccati`)}</div></section>`;
-  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt pd-${PD_PREV}" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}${PD_PREV==='lato'&&pvs?pvs:''}</b>${PD_PREV!=='lato'&&pvs?pvs:''}<p class="pn-sub">${sub}</p></div>`;
+  // Paolo 2/1/2027: tessere centrate come su iPhone, con le stesse righe in tutte (nome, cifra, previsto anche vuoto, spiegazione) così i numeri stanno alla stessa altezza
+  const tl=(bg,att,tit,cifra,sub,neg,pvs)=>`<div class="pd-qt" style="background:var(--${bg})" ${att}><h2>${tit}</h2><b class="pn-big ${neg?'neg':''}">${cifra}</b>${pvs||'<small class="pd-pv">&nbsp;</small>'}<p class="pn-sub">${sub}</p></div>`;
   const qb=(cls,dom,tiles)=>`<section class="pn-p pd-qb ${cls}"><strong class="pd-qq">${dom}</strong><div class="pd-qg">${tiles.join('')}</div></section>`;
   // colonna 2: il mese in corso
   const MM=paMesi(a)[m-1], eM=MM.eP+(prev?MM.eV:0), fisM=P.fisse;
