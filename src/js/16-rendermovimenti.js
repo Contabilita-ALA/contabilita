@@ -18,13 +18,7 @@ function renderMovimenti(){
   <div class="tabwrap mov-tab"><table class="mov"><thead><tr>
     ${thOrd('data','Mese')}${thOrd('data','Data')}${thOrd('det','Dettaglio')}${thOrd('ok',SVG_OK,'th-ico','Pagato / incassato oppure previsto')}${thOrd('eur','€','num')}${thOrd('cat','Categoria')}${thOrd('conto','Conto')}${thOrd('nota','Note')}${thOrd('rip',SVG_RIP,'th-ico','Si ripete ogni anno')}<th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="legenda">
-    <span style="--c:var(--cella)">da compilare</span><span style="--c:var(--calcolato)">calcolato (dalla fattura)</span>
-    ${S.note.filter(n=>n.evidenzia).map(n=>`<span style="--c:${n.colore}">${esc(n.nome.toLowerCase())}</span>`).join('')}
-    <span class="leg-ico tg-ok on">${SVG_OK} pagato / incassato</span><span class="leg-ico tg-ok">${SVG_PREV} previsto (testo grigio)</span><span class="leg-ico tg-rip on">${SVG_RIP} si ricopia l'anno dopo</span>
-    <span style="--c:var(--salvia)">€ negativo = entrata</span>
-  </div>
-  <div class="totali" id="totali"></div>
+  <!-- Paolo 2/1/2027: tolti legenda e totali sotto la tabella (i numeri sono nella colonna a sinistra) -->
   </div></div>
   `;
   $('#f-mese').value=UI.mese;$('#f-cat').value=UI.cat;$('#f-conto').value=UI.conto;$('#f-stato').value=UI.stato;$('#f-nota').value=UI.nota;
@@ -72,7 +66,11 @@ function misuraTesta(){
   // Paolo 30/12: Movimenti a misura di schermo; la colonna dei conti si rimpicciolisce per starci tutta, scorre solo la lista
   const col=$('.mov-col');if(col){const g=typeof gzVis==='function'?gzVis()||1:1,y=(col.getBoundingClientRect().top+scrollY)/g;let H=Math.max(380,innerHeight/g-y-16);
     col.style.setProperty('--col-h',H+'px');const ex=(document.documentElement.scrollHeight-innerHeight)/g;if(ex>0.5){H=Math.max(380,H-ex-1);col.style.setProperty('--col-h',H+'px')}const im=$('.mov-lato>.info-mese');
-    if(im){im.style.zoom=1;const h=im.getBoundingClientRect().height/g;im.style.zoom=h>H-2?Math.max(0.6,(H-2)/h).toFixed(3):1;const hz=im.getBoundingClientRect().height/g;if(hz>H)im.style.zoom=(im.style.zoom*H/hz*0.995).toFixed(3)}}
+    if(im){im.style.zoom=1;im.style.minHeight='0';im.querySelectorAll('.mc-r,.mc-sr,.mc-so,.mc-se,.mc-pt,.mc-cr').forEach(e=>{e.style.paddingTop=e.style.paddingBottom=''});const h=im.getBoundingClientRect().height/g;im.style.zoom=h>H-2?Math.max(0.6,(H-2)/h).toFixed(3):1;const hz=im.getBoundingClientRect().height/g;if(hz>H)im.style.zoom=(im.style.zoom*H/hz*0.995).toFixed(3);
+      // Paolo 2/1/2027: lo spazio libero si divide tra le righe di tutti i riquadri, poi la colonna arriva fino in fondo come la tabella
+      const zz=+im.style.zoom||1,rr=[...im.querySelectorAll('.mc-r,.mc-sr,.mc-so,.mc-se,.mc-pt,.mc-cr')],lib=(H-im.getBoundingClientRect().height/g)/zz-1;
+      if(lib>2&&rr.length){const ex=Math.min(lib/rr.length,30)/2;rr.forEach(e=>{const cs=getComputedStyle(e);e.style.paddingTop=(parseFloat(cs.paddingTop)+ex)+'px';e.style.paddingBottom=(parseFloat(cs.paddingBottom)+ex)+'px'})}
+      im.style.minHeight=(H/zz)+'px'}}
 }
 let tRes;window.addEventListener('resize',()=>{misuraTesta();clearTimeout(tRes);tRes=setTimeout(()=>{if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()},150)});
 if(document.fonts)document.fonts.ready.then(()=>{misuraTesta();if(UI.pagina==='trimestre')renderTrimestri();if(UI.pagina==='home')renderHome();adattaTesti();piediConti()});
@@ -141,5 +139,5 @@ function conStacchi(righe,fRiga){
   if(G.length<2||!G[0].t)return righe.map(fRiga).join('');
   return G.map((g,i)=>{const sp=g.r.filter(m=>!m.giro&&m.eur>0).reduce((s,m)=>s+m.eur,0), en=-g.r.filter(m=>!m.giro&&m.eur<0).reduce((s,m)=>s+m.eur,0);
     const tot=[sp>0.005?`<b>${euro(sp)}</b> uscite`:'',en>0.005?`<b class="pos">${euro(en)}</b> entrate`:''].filter(Boolean).join(' · ');
-    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${g.r.length} ${g.r.length===1?'movimento':'movimenti'}${tot?' · '+tot:''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
+    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${tot||''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
 }

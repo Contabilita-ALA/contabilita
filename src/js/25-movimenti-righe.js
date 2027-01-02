@@ -121,7 +121,7 @@ function rigaNuova(){
   return `<div class="mv-add" id="mv-add" data-no-adatta>
     <span class="mv-add-t">Nuovo</span>
     <input id="ma-data" class="ma-data" value="${dataIt(d)}" placeholder="gg/mm/aaaa" aria-label="Data" title="Data">
-    <input id="ma-det" class="ma-det" list="ma-sugg" placeholder="Dettaglio: scrivi e scegli tra gli ultimi usati" aria-label="Dettaglio" autocomplete="off">
+    <input id="ma-det" class="ma-det" list="ma-sugg" placeholder="Dettaglio" aria-label="Dettaglio" autocomplete="off">
     <datalist id="ma-sugg"></datalist>
     <input id="ma-imp" class="ma-imp num" placeholder="0,00" inputmode="decimal" aria-label="Importo" title="Positivo = uscita · negativo = entrata · puoi scrivere una somma (12+8,50)">
     <select id="ma-cat" aria-label="Categoria">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Categoria…</option>')}</select>

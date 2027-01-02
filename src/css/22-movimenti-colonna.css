@@ -63,3 +63,8 @@ body:not(.mob) .mov-dx .mov-testa{position:static;flex:none}
 .mc-pc{padding:2px 0 5px}.mc-pt{padding:7px 16px 3px;flex-direction:row;align-items:baseline;justify-content:space-between;gap:8px}
 .mc-cr{padding:2px 16px 2px 24px}
 .mc-so{font-size:var(--f-piccolo)}
+/* Paolo 2/1/2027: colonna e tabella allineate fino in fondo; l'ultimo riquadro della colonna si allunga */
+.mov-lato>.info-mese.mcol{box-sizing:border-box}
+/* Paolo 2/1/2027: in Movimenti colonna e tabella scendono fino al margine in basso dello schermo */
+body:not(.mob) main:has(>.mov-col){padding-bottom:var(--g-margine,24px)}
+.mov-lato>.info-mese.mcol>:last-child{flex:1 0 auto}
