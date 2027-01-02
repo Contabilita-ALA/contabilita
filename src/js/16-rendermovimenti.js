@@ -18,12 +18,7 @@ function renderMovimenti(){
   <div class="tabwrap mov-tab"><table class="mov"><thead><tr>
     ${thOrd('data','Mese')}${thOrd('data','Data')}${thOrd('det','Dettaglio')}${thOrd('ok',SVG_OK,'th-ico','Pagato / incassato oppure previsto')}${thOrd('eur','€','num')}${thOrd('cat','Categoria')}${thOrd('conto','Conto')}${thOrd('nota','Note')}${thOrd('rip',SVG_RIP,'th-ico','Si ripete ogni anno')}<th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="legenda">
-    <span style="--c:var(--cella)">da compilare</span><span style="--c:var(--calcolato)">calcolato (dalla fattura)</span>
-    ${S.note.filter(n=>n.evidenzia).map(n=>`<span style="--c:${n.colore}">${esc(n.nome.toLowerCase())}</span>`).join('')}
-    <span class="leg-ico tg-ok on">${SVG_OK} pagato / incassato</span><span class="leg-ico tg-ok">${SVG_PREV} previsto (testo grigio)</span><span class="leg-ico tg-rip on">${SVG_RIP} si ricopia l'anno dopo</span>
-    <span style="--c:var(--salvia)">€ negativo = entrata</span>
-  </div>
+  <!-- Paolo 2/1/2027: tolta la legenda sotto la tabella (meno scritte) -->
   <div class="totali" id="totali"></div>
   </div></div>
   `;
@@ -141,5 +136,5 @@ function conStacchi(righe,fRiga){
   if(G.length<2||!G[0].t)return righe.map(fRiga).join('');
   return G.map((g,i)=>{const sp=g.r.filter(m=>!m.giro&&m.eur>0).reduce((s,m)=>s+m.eur,0), en=-g.r.filter(m=>!m.giro&&m.eur<0).reduce((s,m)=>s+m.eur,0);
     const tot=[sp>0.005?`<b>${euro(sp)}</b> uscite`:'',en>0.005?`<b class="pos">${euro(en)}</b> entrate`:''].filter(Boolean).join(' · ');
-    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${g.r.length} ${g.r.length===1?'movimento':'movimenti'}${tot?' · '+tot:''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
+    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${tot||''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
 }

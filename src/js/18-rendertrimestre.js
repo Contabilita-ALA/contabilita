@@ -293,8 +293,8 @@ function infoMese(){
       const conti=[
         cUni&&{id:cUni.id,cls:'uni',col:cUni.colore||'#b8d8c4',label:'Unicredit',num:eN(uni),sub:carta?`dopo le carte <b>${eK(uni-car)}</b>`:'',neg:uni,
           tip:`Saldo del conto Unicredit ${quando}: ${euro(uni)} (movimenti segnati come fatti). Le carte del mese (${euro(car)}) escono dal conto il mese dopo: tolte quelle restano ${euro(uni-car)}. Clicca per vedere i movimenti del conto.`},
-        cRev&&{id:cRev.id,cls:'rev',col:cRev.colore||'#e6d6bd',label:'Revolut',num:eN(v(cRev)),sub:'accantonati',neg:v(cRev),tip:`Revolut accantonamenti ${quando}: ${euro(v(cRev))}. Clicca per vedere i suoi movimenti.`},
-        cDep&&{id:cDep.id,cls:'dep',col:cDep.colore||'#d2bc9c',label:'Deposito',num:eN(v(cDep)),sub:'Revolut',neg:v(cDep),tip:`Revolut deposito ${quando}: ${euro(v(cDep))}. Clicca per vedere i suoi movimenti.`},
+        cRev&&{id:cRev.id,cls:'rev',col:cRev.colore||'#e6d6bd',label:'Revolut',num:eN(v(cRev)),sub:'',neg:v(cRev),tip:`Revolut accantonamenti ${quando}: ${euro(v(cRev))}. Clicca per vedere i suoi movimenti.`},
+        cDep&&{id:cDep.id,cls:'dep',col:cDep.colore||'#d2bc9c',label:'Deposito',num:eN(v(cDep)),sub:'',neg:v(cDep),tip:`Revolut deposito ${quando}: ${euro(v(cDep))}. Clicca per vedere i suoi movimenti.`},
         cCo&&{id:cCo.id,cls:'coi',col:'var(--coi-forte)',label:'Cointestato',num:eN(coiV),sub:`tua metà <b>${eK(coiV*q)}</b>`,neg:coiV,coi:1,tip:`Conto cointestato ${quando}: ${euro(coiV)}, tua metà ${euro(coiV*q)}. Fuori dai totali. Clicca per vedere le sue voci nella lista.`}].filter(Boolean);
       // Variante A: una sola fila di riquadri bassi (titolo + cifra), barra sottile sul bordo in basso
       const st=(pag,prv,col)=>{const s=Math.max(pag+prv,0.01);return `<div class="tgx-bar"><i style="--b:${col};width:${Math.max(0,pag)/s*100}%"></i><i class="v" style="--b:${col};width:${Math.max(0,prv)/s*100}%"></i></div>`};
@@ -310,7 +310,7 @@ function infoMese(){
       const xE=B.entrate, xF=B.fiscali, tA2=xF.pag+xF.prv, fu2=speseUni(a,mesiP,'fiscali'), uF2=fu2.pag+fu2.prv, limA2=D.rev+uF2, dA2=limA2-tA2;
       const tm=[
         tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
-        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
+        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:'',pill:uF2>0.5&&D.rev<0.5?'':dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
       // entrate, uscite e differenza di ogni conto nel periodo (pagati e previsti); i giroconti escono da un conto ed entrano nell'altro
       const T={};for(const c of S.conti)T[c.id]={e:0,u:0};

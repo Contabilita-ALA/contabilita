@@ -6930,12 +6930,7 @@ function renderMovimenti(){
   <div class="tabwrap mov-tab"><table class="mov"><thead><tr>
     ${thOrd('data','Mese')}${thOrd('data','Data')}${thOrd('det','Dettaglio')}${thOrd('ok',SVG_OK,'th-ico','Pagato / incassato oppure previsto')}${thOrd('eur','€','num')}${thOrd('cat','Categoria')}${thOrd('conto','Conto')}${thOrd('nota','Note')}${thOrd('rip',SVG_RIP,'th-ico','Si ripete ogni anno')}<th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
-  <div class="legenda">
-    <span style="--c:var(--cella)">da compilare</span><span style="--c:var(--calcolato)">calcolato (dalla fattura)</span>
-    ${S.note.filter(n=>n.evidenzia).map(n=>`<span style="--c:${n.colore}">${esc(n.nome.toLowerCase())}</span>`).join('')}
-    <span class="leg-ico tg-ok on">${SVG_OK} pagato / incassato</span><span class="leg-ico tg-ok">${SVG_PREV} previsto (testo grigio)</span><span class="leg-ico tg-rip on">${SVG_RIP} si ricopia l'anno dopo</span>
-    <span style="--c:var(--salvia)">€ negativo = entrata</span>
-  </div>
+  <!-- Paolo 2/1/2027: tolta la legenda sotto la tabella (meno scritte) -->
   <div class="totali" id="totali"></div>
   </div></div>
   `;
@@ -7053,7 +7048,7 @@ function conStacchi(righe,fRiga){
   if(G.length<2||!G[0].t)return righe.map(fRiga).join('');
   return G.map((g,i)=>{const sp=g.r.filter(m=>!m.giro&&m.eur>0).reduce((s,m)=>s+m.eur,0), en=-g.r.filter(m=>!m.giro&&m.eur<0).reduce((s,m)=>s+m.eur,0);
     const tot=[sp>0.005?`<b>${euro(sp)}</b> uscite`:'',en>0.005?`<b class="pos">${euro(en)}</b> entrate`:''].filter(Boolean).join(' · ');
-    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${g.r.length} ${g.r.length===1?'movimento':'movimenti'}${tot?' · '+tot:''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
+    return `<tr class="mov-gr${i?'':' primo'}"><td colspan="10"><span class="mg-t"${g.col?` style="--b:${g.col}"`:''}>${g.col?'<i></i>':''}${esc(g.t)}</span><span class="mg-n">${tot||''}</span></td></tr>`+g.r.map(fRiga).join('')}).join('');
 }
 function renderTabella(){
   const OC=opzioniCat(),OK=opzioniConto(),ON=opzioniNota();
@@ -7068,7 +7063,7 @@ function renderTotali(){
   const usP=r.filter(m=>m.eur>0&&m.ok).reduce((a,m)=>a+m.eur,0);
   $('#totali').innerHTML=`<span>${r.length} movimenti</span>
     <span>Uscite <b>${euro(usc)}</b> <small>(pagate ${euro(usP)})</small></span>
-    <span>Entrate <b class="pos">${euro(ent)}</b></span>${(()=>{const n=righeCoi().length;return n?`<span class="coi-nota">+ ${n} ${n===1?'voce':'voci'} del cointestato, fuori dai totali</span>`:''})()}`;
+    <span>Entrate <b class="pos">${euro(ent)}</b></span>${(()=>{const n=righeCoi().length;return false&&n?`<span class="coi-nota">+ ${n} ${n===1?'voce':'voci'} del cointestato, fuori dai totali</span>`:''})()}`;
 }
 function infoOggi(){
   const oggi=oggiISO(), mc=annoDi(oggi)===S.anno?meseDi(oggi):(annoDi(oggi)>S.anno?12:1);
@@ -7517,8 +7512,8 @@ function infoMese(){
       const conti=[
         cUni&&{id:cUni.id,cls:'uni',col:cUni.colore||'#b8d8c4',label:'Unicredit',num:eN(uni),sub:carta?`dopo le carte <b>${eK(uni-car)}</b>`:'',neg:uni,
           tip:`Saldo del conto Unicredit ${quando}: ${euro(uni)} (movimenti segnati come fatti). Le carte del mese (${euro(car)}) escono dal conto il mese dopo: tolte quelle restano ${euro(uni-car)}. Clicca per vedere i movimenti del conto.`},
-        cRev&&{id:cRev.id,cls:'rev',col:cRev.colore||'#e6d6bd',label:'Revolut',num:eN(v(cRev)),sub:'accantonati',neg:v(cRev),tip:`Revolut accantonamenti ${quando}: ${euro(v(cRev))}. Clicca per vedere i suoi movimenti.`},
-        cDep&&{id:cDep.id,cls:'dep',col:cDep.colore||'#d2bc9c',label:'Deposito',num:eN(v(cDep)),sub:'Revolut',neg:v(cDep),tip:`Revolut deposito ${quando}: ${euro(v(cDep))}. Clicca per vedere i suoi movimenti.`},
+        cRev&&{id:cRev.id,cls:'rev',col:cRev.colore||'#e6d6bd',label:'Revolut',num:eN(v(cRev)),sub:'',neg:v(cRev),tip:`Revolut accantonamenti ${quando}: ${euro(v(cRev))}. Clicca per vedere i suoi movimenti.`},
+        cDep&&{id:cDep.id,cls:'dep',col:cDep.colore||'#d2bc9c',label:'Deposito',num:eN(v(cDep)),sub:'',neg:v(cDep),tip:`Revolut deposito ${quando}: ${euro(v(cDep))}. Clicca per vedere i suoi movimenti.`},
         cCo&&{id:cCo.id,cls:'coi',col:'var(--coi-forte)',label:'Cointestato',num:eN(coiV),sub:`tua metà <b>${eK(coiV*q)}</b>`,neg:coiV,coi:1,tip:`Conto cointestato ${quando}: ${euro(coiV)}, tua metà ${euro(coiV*q)}. Fuori dai totali. Clicca per vedere le sue voci nella lista.`}].filter(Boolean);
       // Variante A: una sola fila di riquadri bassi (titolo + cifra), barra sottile sul bordo in basso
       const st=(pag,prv,col)=>{const s=Math.max(pag+prv,0.01);return `<div class="tgx-bar"><i style="--b:${col};width:${Math.max(0,pag)/s*100}%"></i><i class="v" style="--b:${col};width:${Math.max(0,prv)/s*100}%"></i></div>`};
@@ -7534,7 +7529,7 @@ function infoMese(){
       const xE=B.entrate, xF=B.fiscali, tA2=xF.pag+xF.prv, fu2=speseUni(a,mesiP,'fiscali'), uF2=fu2.pag+fu2.prv, limA2=D.rev+uF2, dA2=limA2-tA2;
       const tm=[
         tile({cls:'ent',col:'var(--salvia)',label:'Entrate',num:eN(xE.pag),sub:xE.prv>0.5?`in tutto <b>${eK(entr)}</b>`:'tutte incassate',pill:xE.prv>0.5?pillS('att','+\u00a0'+eK(xE.prv)):'',bar:st(xE.pag,xE.prv,'var(--salvia)'),attr:'data-bolla-mov="entrate"',sel:UI.cat==='b:entrate',tip:`Entrate incassate ${euro(xE.pag)}; con quelle previste ${euro(entr)}. Clicca per vederle.`}),
-        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:uF2>0.5&&D.rev<0.5?'da Unicredit':`dal Revolut`,pill:uF2>0.5&&D.rev<0.5?pillS('ok','tolte dal netto'):dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
+        tile({cls:'att',col:bA.colore,label:'Per attività',num:eN(tA2),sub:'',pill:uF2>0.5&&D.rev<0.5?'':dA2>=-0.5?pillS('ok','restano '+eK(dA2)):pillS('no','sfori '+eK(-dA2)),bar:st(xF.pag,xF.prv,bA.colore),attr:'data-bolla-mov="fiscali"',sel:UI.cat==='b:fiscali',
           tip:`Spese per attività ${euro(tA2)}. Disponibile sul Revolut: ${euro(D.rev)}. Clicca per vederle.`})].join('');
       // entrate, uscite e differenza di ogni conto nel periodo (pagati e previsti); i giroconti escono da un conto ed entrano nell'altro
       const T={};for(const c of S.conti)T[c.id]={e:0,u:0};
@@ -8821,7 +8816,7 @@ function rigaNuova(){
   return `<div class="mv-add" id="mv-add" data-no-adatta>
     <span class="mv-add-t">Nuovo</span>
     <input id="ma-data" class="ma-data" value="${dataIt(d)}" placeholder="gg/mm/aaaa" aria-label="Data" title="Data">
-    <input id="ma-det" class="ma-det" list="ma-sugg" placeholder="Dettaglio: scrivi e scegli tra gli ultimi usati" aria-label="Dettaglio" autocomplete="off">
+    <input id="ma-det" class="ma-det" list="ma-sugg" placeholder="Dettaglio" aria-label="Dettaglio" autocomplete="off">
     <datalist id="ma-sugg"></datalist>
     <input id="ma-imp" class="ma-imp num" placeholder="0,00" inputmode="decimal" aria-label="Importo" title="Positivo = uscita · negativo = entrata · puoi scrivere una somma (12+8,50)">
     <select id="ma-cat" aria-label="Categoria">${opzioniCat().replace('<option value=""></option>','<option value="" disabled selected>Categoria…</option>')}</select>

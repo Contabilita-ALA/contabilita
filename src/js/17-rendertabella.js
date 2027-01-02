@@ -11,7 +11,7 @@ function renderTotali(){
   const usP=r.filter(m=>m.eur>0&&m.ok).reduce((a,m)=>a+m.eur,0);
   $('#totali').innerHTML=`<span>${r.length} movimenti</span>
     <span>Uscite <b>${euro(usc)}</b> <small>(pagate ${euro(usP)})</small></span>
-    <span>Entrate <b class="pos">${euro(ent)}</b></span>${(()=>{const n=righeCoi().length;return n?`<span class="coi-nota">+ ${n} ${n===1?'voce':'voci'} del cointestato, fuori dai totali</span>`:''})()}`;
+    <span>Entrate <b class="pos">${euro(ent)}</b></span>${(()=>{const n=righeCoi().length;return false&&n?`<span class="coi-nota">+ ${n} ${n===1?'voce':'voci'} del cointestato, fuori dai totali</span>`:''})()}`;
 }
 function infoOggi(){
   const oggi=oggiISO(), mc=annoDi(oggi)===S.anno?meseDi(oggi):(annoDi(oggi)>S.anno?12:1);
