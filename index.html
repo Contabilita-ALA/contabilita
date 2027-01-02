@@ -4570,6 +4570,9 @@ body:not(.mob) main:has(>.mov-col){padding-bottom:var(--g-margine,24px)}
 .pn .pd-q1{background:#355b56!important}
 /* Paolo 2/1/2027: tutti i titoli dei riquadri in maiuscolo */
 #main .tq-p>h3,#main .pn-p>.pd-qq,#main .pn-p>header>:first-child,#main .tb-meta .tq-meta-t,#main .pn-p>h3,#main section>h3{text-transform:uppercase!important}
+/* Paolo 2/1/2027: in Home prima i conti ad oggi, sotto le tre domande */
+body:not(.mob) .pn.pn{grid-template-rows:auto auto minmax(0,clamp(230px,calc(32vh*var(--vhk,1)),300px)) minmax(0,1fr)}
+body:not(.mob) .pn .pd-q1,body:not(.mob) .pn .pd-qb{grid-row:3}body:not(.mob) .pn .pd-qb.pd-conti{grid-row:2}
 
 </style>
 </head>
