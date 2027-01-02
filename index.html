@@ -6331,6 +6331,9 @@ function annuarioTab0(CM){
 }
 function renderFiscale(){
   const a=S.anno;let X=fiscoAnno(a);
+  // Paolo 2/1/2027: finché l'anno non ha fatture, si parte dagli importi della Previsione di quell'anno
+  let vpA=0;try{vpA=datiPrevisione(a-1,pvVaX(a)).va||0}catch(e){}
+  const daPrevA=!!X&&!X.VF&&X.va<0.5&&vpA>0.5;if(daPrevA)X=fiscoAnno(a,0,vpA);
   if(!X){$('#main').innerHTML=fisPagina(a,`<section class="tq-p"><p>Mancano i dati fiscali del ${a}: le rate minime di Inarcassa e le aliquote.</p><p><button class="btn" data-fis-crea="${a}">Crea il ${a} con le cifre del ${a-1}</button></p></section>`,'');return}
   const d=X.d, P=fiscoAnno(a-1), N=fiscoAnno(a+1)||X, pc=v=>numIt(v*100).replace(/,00$/,'').replace(/,(\d)0$/,',$1')+'%';
   let O=X.VF?fiscoAnno(a,0,X.VF.inc):X; // ad oggi: solo le fatture incassate (il forfettario conta gli incassi)
@@ -6341,7 +6344,7 @@ function renderFiscale(){
   const spostato=S.movimenti.filter(x=>annoDi(x.data)===a&&x.giro&&x.ok&&isAcc(x)).reduce((s,x)=>s+x.eur,0);
   const percAcc=S.impostazioni.accantonamento[a]??0.25, percDopo=S.impostazioni.accantonamento[a+1];
   // scenario: volume d'affari previsto (si può cambiare)
-  const vaPrev=d.vaPrev!=null?+d.vaPrev:(fiscoAnno(a)||X).va, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
+  const va0=(fiscoAnno(a)||X).va, vaPrev=d.vaPrev!=null?+d.vaPrev:va0>0.5?va0:vpA, vaInc=X.VF?X.VF.inc:vaPrev, vaY=inPrev||!X.VF||vaInc<0.5?vaPrev:vaInc, Y=fiscoAnno(a,0,vaY), lordoY=vaY*(1+(S.impostazioni.aliquote.integrativo||0.04));
   const dopo=[['sogg',N.sm,'minimi '+(a+1)],['integr',N.im,'minimi '+(a+1)],['mat',N.mt,'minimi '+(a+1)],...(Y.rate>1?[]:[['sogg',Y.congS,'conguaglio '+a],['integr',Y.congI,'conguaglio '+a]]),['saldo',Y.saldo,'giugno '+(a+1)],['acconti',Y.imposta,'giugno e novembre '+(a+1)]];
   const totDopo=dopo.reduce((s,x)=>s+x[1],0), serve=lordoY?totDopo/lordoY:0, extraAcc=Math.max(0,spostato-accOggi), accY=(!inPrev&&X.VF?accOggi:d.vaPrev!=null?lordoY*percAcc:accPrev)+extraAcc, copre=totDopo?accY/totDopo:0;
   const inp=(k,v,tip,cls)=>`<input class="fi-in ${cls||''}" data-fis="${k}" value="${numIt(v)}" inputmode="decimal" title="${esc(tip||'')}">`;
@@ -6374,7 +6377,7 @@ function renderFiscale(){
     ['sogg','Soggettivo',[+N.d.s1||0,+N.d.s2||0,0,rt?0:Y.congS]],['integr','Integrativo',[+N.d.i1||0,+N.d.i2||0,0,rt?0:Y.congI]],['mat','Maternità',[+N.d.m1||0,+N.d.m2||0,0,0]]];
   const totM=M4.map((_,i)=>vociA.reduce((s,v)=>s+v[2][i],0));
   const asp=`<div class="fs-asp">
-      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF?'':d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
+      <div class="fs-va"><small>Se il volume d'affari ${a} è</small><b>${!inPrev&&X.VF&&vaInc>0.5?`<span class="fi-inc" title="Fatture già incassate. Metti il tasto in alto su &quot;previsto&quot; per scrivere il volume che pensi di fare">${euro(vaInc)}</span>`:inp('vaPrev',vaPrev,"Scrivi quanto pensi di fatturare in tutto il "+a+" (prestazioni + bollo)",'gr')}</b><em>${!inPrev&&X.VF&&vaInc>0.5?'':d.vaPrev==null&&va0<0.5&&vpA>0.5?'dalla Previsione '+a:d.vaPrev!=null?`<button class="fi-reset" data-fis-reset title="Torna al totale delle fatture del ${a}">↺ torna alle fatture</button>`:''}</em></div>
       <div class="fs-acc ${copre>=0.995?'ok':'no'}"><div class="fs-acc-t"><small>Accantonamento ${pc(percAcc)}</small><b>${euro(accY)}</b></div>
         <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
         <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
