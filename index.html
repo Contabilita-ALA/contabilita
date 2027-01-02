@@ -4383,6 +4383,14 @@ input[type="date"]::-webkit-calendar-picker-indicator{display:none}
 .fs-k>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fs-sub{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);padding:6px 8px 0}
 .fs-sub .fi-q{width:11px;height:11px}.fs-sub>span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+/* Paolo 2/1/2027 "ricalibra gli spazi": righe della stessa altezza in tutte le tabelle a sinistra (flex-grow = numero di righe), tessere uguali, stacchi uguali */
+.fs-sx>.fs-p{flex-shrink:1;flex-basis:auto}
+.fs-sx .fs-tab{flex-shrink:1;flex-basis:0;min-height:0}
+.fs-kpi,.fs-asp{margin:2px 0 8px}
+.fs-k,.fs-va,.fs-acc{height:60px;box-sizing:border-box;padding:6px 12px;overflow:hidden}
+.fs-sub{padding:8px 8px 2px}
+.fs-p-anno .fs-sub:first-of-type{padding-top:2px}
+.fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
 
 /* ===== Griglia unica (Paolo 25/12/2026): nessuna parola tagliata, stesse misure su ogni schermo ===== */
 /* Movimenti, testa con i conti e il periodo: ogni riquadro largo quanto serve alla sua cifra; se un giorno le cifre
@@ -6363,7 +6371,7 @@ function renderFiscale(){
   // Paolo 25/12: una pagina sola. A sinistra Inarcassa, Stato e Cosa ti aspetta (condensati), a destra l'Annuario.
   // Inarcassa dell'anno: una riga per voce
   const rI=(k,al,k1,k2,min,cg,tip)=>`<div class="r" style="--c:${FIS_COL[k]}" title="${esc(tip||'')}"><span class="nm">${fq(k)}${nome(k)}</span><span class="n gr">${al}</span><span class="n" title="rata I ${euro(+d[k1]||0)} + rata II ${euro(+d[k2]||0)}">${euro(min)}</span>${cg==null?'<span class="n gr">—</span>':`<span class="n">${euro(cg)}</span>`}<span class="n fo">${euro(min+(cg||0))}</span></div>`;
-  const inar=`<div class="fs-tab fs-in5">
+  const inar=`<div class="fs-tab fs-in5" style="flex-grow:5">
       <div class="r h"><span></span><span class="n">aliquota</span><span class="n">minimi ${a}</span><span class="n">conguaglio</span><span class="n">totale</span></div>
       ${rI('sogg',pc(d.aS),'s1','s2',X.sm,O.congS,`${pc(d.aS)} del reddito professionale (${euro(O.red)}) meno i minimi`)}
       ${rI('integr','4%','i1','i2',X.im,O.congI,`4% del volume d'affari (${euro(O.va)}) meno i minimi`)}
@@ -6372,7 +6380,7 @@ function renderFiscale(){
     </div>`;
   // Stato: righe della dichiarazione (gli F24 sono in Cosa ti aspetta)
   const lm=(cod,nm,v,o={})=>`<div class="r ${o.cls||''}" ${o.k?`style="--c:${FIS_COL[o.k]}"`:''} ${o.tip?`title="${esc(o.tip)}"`:''}><span class="nm">${cod?`<i class="cod">${cod}</i>`:'<i class="cod vuoto"></i>'}${nm}${o.nota?`<small>${o.nota}</small>`:''}</span><span class="n">${o.txt??euro(v)}</span></div>`;
-  const stato=`<div class="fs-tab fs-st">
+  const stato=`<div class="fs-tab fs-st" style="flex-grow:6">
       ${lm('LM034','Reddito lordo',O.red,{nota:pc(S.impostazioni.aliquote.reddito||0.78)+" del volume d'affari "+euro(O.va)})}
       ${lm('LM035','Contributi previdenziali',O.lm035,{nota:'Inarcassa pagata nel '+a,tip:X.d.o.lm035!=null?'Scritto a mano (come nel foglio)':`Soggettivi minimi ${euro(X.sm)} + maternità ${euro(X.mt)} + conguaglio soggettivo del ${a-1} ${euro(P?P.congS:0)}`})}
       ${lm('LM036','Reddito netto',O.lm036,{nota:'aliquota '+pc(d.aI)})}
@@ -6391,14 +6399,14 @@ function renderFiscale(){
         <div class="fi-bar"><i style="width:${Math.min(100,copre*100)}%"></i>${copre<1?`<em style="left:${copre*100}%;width:${100-copre*100}%"></em>`:''}</div>
         <em>${copre>=0.995?(accY-totDopo>=1?`<b class="ok">avanzano ${euro(accY-totDopo)}</b>`:'<b class="ok">basta</b>'):`<b class="no">mancano ${euro(totDopo-accY)}</b>`} · copre ${(n=>n===1||n===11||/^8/.test(String(n))?"l'":'il ')(Math.round(copre*100))}<b>${Math.round(copre*100)}%</b> · servirebbe il <b>${pc(Math.ceil(serve*1000)/1000)}</b></em></div>
     </div>
-    <div class="fs-tab fs-mesi">
+    <div class="fs-tab fs-mesi" style="flex-grow:7">
       <div class="r h"><span></span>${M4.map(m=>`<span class="n">${m}</span>`).join('')}<span class="n">totale</span></div>
       ${vociA.map(([k,nm,v])=>`<div class="r"><span class="nm">${fq(k)}${nm}</span>${v.map(cel).join('')}<span class="n fo">${euro(v.reduce((s,x)=>s+x,0))}</span></div>`).join('')}
       <div class="r tot"><span class="nm">Totale del mese</span>${totM.map(v=>`<span class="n">${euro(v)}</span>`).join('')}<span class="n">${euro(totDopo)}</span></div>
       ${rt?`<div class="sep">Conguaglio Inarcassa ${a} rateizzato: ${Y.rate} rate da <b>${euro((Y.cong+Y.intCong)/Y.rate)}</b> nel ${a+2} (marzo, luglio, novembre)</div>`:''}
     </div>`;
   const sx=`<div class="fs-sx">
-      <section class="tq-p fs-p fs-p-anno"><h3>${ico('calendario')} Il ${a}<small class="fx-tot-h">in tutto <b>${euro(O.inarcassa+O.imposta)}</b></small></h3>
+      <section class="tq-p fs-p fs-p-anno" style="flex-grow:11"><h3>${ico('calendario')} Il ${a}<small class="fx-tot-h">in tutto <b>${euro(O.inarcassa+O.imposta)}</b></small></h3>
         <div class="fs-kpi">
           <div class="fs-k" style="--c:${FIS_COL.sogg}"><small>Inarcassa</small><b>${euro(O.inarcassa)}</b><em title="minimi ${euro(X.minimi)} + conguaglio ${euro(O.cong)}">minimi e conguaglio</em></div>
           <div class="fs-k" style="--c:${FIS_COL.imposta}"><small>Imposta sostitutiva</small><b>${euro(O.imposta)}</b><em>${O.saldo>=0?'a debito':'a credito'} ${euro(Math.abs(O.saldo))}</em></div>
@@ -6407,7 +6415,7 @@ function renderFiscale(){
         <div class="fs-sub">${fq('sogg')} Inarcassa ${a}<span>${d.daAgg?`<a class="fi-agg" data-pag="impostazioni" title="Sono ancora le cifre del ${a-1}: aggiornale in Impostazioni">da aggiornare</a>`:`<a class="fi-mod" data-pag="impostazioni" title="Rate e aliquote si cambiano in Impostazioni">modifica in Impostazioni</a>`}</span></div>${inar}
         <div class="fs-sub">${fq('imposta')} Stato · imposta sostitutiva</div>${stato}
       </section>
-      <section class="tq-p fs-p fs-p-asp"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
+      <section class="tq-p fs-p fs-p-asp" style="flex-grow:7"><h3>${ico('calendario')} Cosa ti aspetta nel ${a+1}<small class="fx-tot-h">in tutto <b>${euro(totDopo)}</b></small></h3>${asp}</section>
     </div>`;
   $('#main').innerHTML=fisPagina(a,sx,`regime forfettario · ${inPrev?`previsto: tutte le fatture del ${a}`:`incassato: solo le fatture già incassate`} · i campi chiari si possono modificare`);
   const sc=$('.ac-scroll');if(sc&&sc.scrollWidth>sc.clientWidth+1)$('.ac-scorri').hidden=false;

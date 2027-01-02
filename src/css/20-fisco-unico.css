@@ -48,3 +48,11 @@
 .fs-k>em{font-style:normal;font-size:var(--f-mini);color:var(--grigio);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fs-sub{display:flex;align-items:center;gap:6px;flex:none;font-size:var(--f-mini);font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--grigio);padding:6px 8px 0}
 .fs-sub .fi-q{width:11px;height:11px}.fs-sub>span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+/* Paolo 2/1/2027 "ricalibra gli spazi": righe della stessa altezza in tutte le tabelle a sinistra (flex-grow = numero di righe), tessere uguali, stacchi uguali */
+.fs-sx>.fs-p{flex-shrink:1;flex-basis:auto}
+.fs-sx .fs-tab{flex-shrink:1;flex-basis:0;min-height:0}
+.fs-kpi,.fs-asp{margin:2px 0 8px}
+.fs-k,.fs-va,.fs-acc{height:60px;box-sizing:border-box;padding:6px 12px;overflow:hidden}
+.fs-sub{padding:8px 8px 2px}
+.fs-p-anno .fs-sub:first-of-type{padding-top:2px}
+.fs-va{gap:0}.fs-va>b{line-height:1.1}.fs-va>b .fi-in{padding:0 6px;height:auto;line-height:1.2}
